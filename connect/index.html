@@ -77,6 +77,13 @@ document.addEventListener('DOMContentLoaded',function(){
     label();
   });
 });
+/* PAPER IS WHITE. Printed from dark mode, the text came out pale grey, so the page prints in its
+   light colours and then goes back. */
+(function(){var R=document.documentElement,had=null,on=false;
+window.addEventListener('beforeprint',function(){if(on)return;on=true;
+  had=R.getAttribute('data-theme');R.setAttribute('data-theme','light');});
+window.addEventListener('afterprint',function(){if(!on)return;on=false;
+  if(had===null)R.removeAttribute('data-theme');else R.setAttribute('data-theme',had);});})();
 </script>
 </head>
 <body>

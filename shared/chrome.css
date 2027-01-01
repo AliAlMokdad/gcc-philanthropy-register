@@ -76,7 +76,8 @@
 
 @media print{
   .pbar{background:none;border-bottom:1px solid #999}
-  .pbar-brand,.pbar-nav a{color:#000}
+  .pbar-brand,.pbar-nav a,.pbar-nav a[aria-current]{color:#000}
+  .pbar-nav a[aria-current]{border-bottom-color:#000}
 }
 
 
@@ -121,7 +122,12 @@ header.top::before, .gccp-top::before{
   /* the strokes carry their own alpha; this is the one dial for the whole wash */
   opacity:.30;
 }
-@media print{ header.top::before, .gccp-top::before{display:none} }
+@media print{
+  header.top::before, .gccp-top::before{display:none}
+  /* the band is ink, and the words on it are near-white. Paper keeps neither */
+  header.top, .gccp-top{background:none !important}
+  header.top *, .gccp-top *{color:#000 !important}
+}
 
 /* ============================================================ THE PAGE TAB
  * The orange tab that names the surface you are on, hanging off the lower edge of the masthead.
@@ -160,6 +166,8 @@ header.top::before, .gccp-top::before{
 @media (prefers-color-scheme:dark){ :root:not([data-theme='light']) .pagetab{color:#171A2B}}
 
 @media print{ .pagetab{display:none} }
+/* before a view is known, and when the register cannot load, there is no word to put on it */
+.pagetab:empty{display:none}
 
 /* ==========================================================================
    THE SITE SIGNATURE FOOTER, ONE IMPLEMENTATION FOR ALL PAGES.

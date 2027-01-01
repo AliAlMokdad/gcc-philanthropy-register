@@ -3133,6 +3133,13 @@ document.addEventListener('DOMContentLoaded',function(){
     label();
   });
 });
+/* PAPER IS WHITE. Printed from dark mode, the text came out pale grey, so the page prints in its
+   light colours and then goes back. */
+(function(){var R=document.documentElement,had=null,on=false;
+window.addEventListener('beforeprint',function(){if(on)return;on=true;
+  had=R.getAttribute('data-theme');R.setAttribute('data-theme','light');});
+window.addEventListener('afterprint',function(){if(!on)return;on=false;
+  if(had===null)R.removeAttribute('data-theme');else R.setAttribute('data-theme',had);});})();
 </script>
 </head>
 <body>
@@ -3778,13 +3785,19 @@ var COUNTRY_THEME={
   "oman":{ac:"#C8102E",acD:"#F58A97",a2:"#9E0C24",a2D:"#F8A6B0",soft:"rgba(200,16,46,.10)",line:"rgba(200,16,46,.24)",mast:"#5A0A16",bga:"rgba(200,16,46,.11)",bgb:"rgba(2,128,2,.06)",cw1:"#C8102E",cw2:"#028002"}
 };
 var themedCountry=null;
+/* what is on screen now: the reader's own choice when there is one, otherwise the machine's. Asking
+   the machine alone put the pale accent on a light page for anyone who had used the button. */
+function isDarkNow(){
+  var a=document.documentElement.getAttribute("data-theme");
+  return a ? a==="dark" : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme:dark)").matches);
+}
 function paintPage(countryName){
   themedCountry=countryName||null;
   var b=document.body,
       keys=["--accent","--accent-2","--accent-soft","--accent-line","--slate","--focus","--mast","--bg-a","--bg-b","--cw1","--cw2"];
   var t=countryName && COUNTRY_THEME[norm(countryName)];
   if(!t){ keys.forEach(function(k){ b.style.removeProperty(k); }); b.classList.remove("country-view"); return; }
-  var dark=window.matchMedia && window.matchMedia("(prefers-color-scheme:dark)").matches;
+  var dark=isDarkNow();
   var ac=dark ? t.acD : t.ac;
   b.style.setProperty("--accent",ac);
   b.style.setProperty("--accent-2",dark ? t.a2D : t.a2);
@@ -5995,10 +6008,13 @@ function wire(){
   /* clicking the signature portrait or name plays a short elegant flourish */
   var sig=document.querySelector("footer.sig");
   if(sig){ sig.addEventListener("click",function(e){ if(e.target.closest("a")) sigChime(); }); }
-  /* keep a themed country page at AA if the reader flips the system colour scheme */
+  /* keep a themed country page at AA when the colours flip: by the system, by the button, or
+     because the page is being printed */
+  var _relay=function(){ if(themedCountry) paintPage(themedCountry); };
+  if(window.MutationObserver)
+    new MutationObserver(_relay).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   if(window.matchMedia){
     var _mq=window.matchMedia("(prefers-color-scheme:dark)");
-    var _relay=function(){ if(themedCountry) paintPage(themedCountry); };
     if(_mq.addEventListener) _mq.addEventListener("change",_relay);
     else if(_mq.addListener) _mq.addListener(_relay);
   }
