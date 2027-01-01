@@ -4461,8 +4461,13 @@ function computeFiltered(sel,c){
        browsing order was a deliberate earlier decision and 1,862 rows are unfindable
        without it. */
     /* an organisation typed by its exact name is the answer, however many others share its words.
-       Its short name or a former one counts too, one step behind. */
-    var exact=function(r){ var n=NORM.get(r); return n.nm===P.q ? 2 : n.names.indexOf(P.q)>-1 ? 1 : 0; };
+       Its short name or a former one counts too, one step behind, and then the names that begin
+       with the words typed: no entry is called "Qatar Foundation" and nothing more. */
+    var exact=function(r){
+      var n=NORM.get(r);
+      return n.nm===P.q ? 3 : n.names.indexOf(P.q)>-1 ? 2
+        : P.q.indexOf(" ")>0 && (n.nm+" ").indexOf(P.q+" ")===0 ? 1 : 0;
+    };
     out.sort(function(a,b){
       var x=SC.get(a), y=SC.get(b);
       return exact(b)-exact(a) || (y.s-x.s) || val(a,"name").localeCompare(val(b,"name"),"en",{sensitivity:"base"});
@@ -5646,16 +5651,17 @@ function rationale(rowsShown, q){
 }
 
 /* how directly the query names this organisation: its full name, then its short or former name,
-   then the start of one of them, then all of its words somewhere in them */
+   then the start of its name, of a short or former one, then all of its words somewhere in them */
 function lexicalPin(r, q){
   var n = NORM.get(r), qq = norm(q);
-  if(!qq) return 4;
+  if(!qq) return 5;
   if(n.nm === qq) return 0;
   if(n.names.indexOf(qq) > -1) return 1;
-  if(n.names.some(function(x){ return x.indexOf(qq) === 0; })) return 2;
+  if(n.nm.indexOf(qq) === 0) return 2;
+  if(n.names.some(function(x){ return x.indexOf(qq) === 0; })) return 3;
   var toks = qq.split(" ");
-  for(var i = 0; i < toks.length; i++) if(n.npad.indexOf(toks[i]) === -1) return 4;
-  return 3;
+  for(var i = 0; i < toks.length; i++) if(n.npad.indexOf(toks[i]) === -1) return 5;
+  return 4;
 }
 
 /* The search is doing real work between keystroke and answer, and in silence that
