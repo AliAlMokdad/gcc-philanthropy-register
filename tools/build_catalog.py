@@ -65,7 +65,6 @@ def load(rel):
 def main():
     reg = load("data.json")
     flows = load("flows.json")
-    news = load("news-feed.json")
     oecd = load("oecd.json")
     notes = load("toolkit/notes.json")
 
@@ -104,14 +103,19 @@ def main():
     tk_juris = Counter()
     tk_papers = {}
     for n in notes["notes"]:
-        for j in (n.get("jurisdictions") or []):
+        juris = list(n.get("jurisdictions") or [])
+        # Dubai is an emirate, so its papers are the country's too. toolkit/index.html files them
+        # under both, and the country page used to list one paper fewer than the link beside it.
+        if "Dubai" in juris and "United Arab Emirates" not in juris:
+            juris.append("United Arab Emirates")
+        for j in juris:
             tk_juris[j] += 1
             tk_papers.setdefault(j, []).append(
                 {"slug": n.get("slug"), "title": n.get("title"), "minutes": n.get("minutes")})
 
     flow_rows = Counter(r["state"] for r in flows["rows"])
-    news_primary = Counter(i["primary_gcc_country"] for i in news["items"]
-                           if i.get("primary_gcc_country"))
+    # NO NEWS COUNT. The feed is rebuilt every day on its own branch and this file is not, so a
+    # count written here was August's figure under a "last 180 days" label.
 
     countries = {}
     for name, iso3 in ISO.items():
@@ -142,10 +146,6 @@ def main():
                     "itemised_rows": flow_rows.get(name, 0),
                     "reported_usd": st.get("usd"),
                     "reported_flows": st.get("flows")},
-                "news": {
-                    "status": "covered" if news_primary.get(name) else "no_observations",
-                    "count": news_primary.get(name, 0),
-                    "window_days": news.get("horizon_days")},
                 "toolkit": {
                     "status": "covered" if tk_juris.get(name) else "not_authored",
                     "count": tk_juris.get(name, 0)},
@@ -179,7 +179,6 @@ def main():
         "generated_from": {
             "data.json": len(reg["rows"]),
             "flows.json": flows["meta"].get("built"),
-            "news-feed.json": news.get("generated_at"),
             "oecd.json": (oecd.get("meta") or {}).get("built"),
             "toolkit/notes.json": notes.get("compiled"),
         },
@@ -191,9 +190,9 @@ def main():
     print("countries          : %d" % len(countries))
     for iso3, c in sorted(countries.items(), key=lambda kv: -kv[1]["coverage"]["register"]["count"]):
         cv = c["coverage"]
-        print("  %s %-22s reg %4d  flows %-14s news %2d  toolkit %2d  slug %-6s tk %s"
+        print("  %s %-22s reg %4d  flows %-14s toolkit %2d  slug %-6s tk %s"
               % (iso3, c["label"], cv["register"]["count"], cv["flows"]["status"],
-                 cv["news"]["count"], cv["toolkit"]["count"],
+                 cv["toolkit"]["count"],
                  c["member_slug"], c["toolkit_section"]))
     print("places             : %d" % len(places))
     for k, v in sorted(places.items()):

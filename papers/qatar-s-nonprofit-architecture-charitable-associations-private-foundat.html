@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -127,12 +138,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>RACA's register provides basic information about charitable associations, private charitable foundations, and other NPOs. It is useful for verifying identity, classification, and registering authority. It cannot by itself establish a current campaign permit, a bank's acceptance, or the authority of a particular contact to approve a partnership (Regulatory Authority for Charitable Activities, 2025).</p>
 <p>Institutional mapping should therefore combine the register with the governing law, the entity's own published mandate, and direct verification of decision authority.</p>
 <h2>The Qatar classification record</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Purpose</th><td>Distinguish charitable activity from other public-benefit purposes.</td></tr>
+<tr><th scope="row">Form</th><td>Identify association, foundation, center, or QFC structure.</td></tr>
+<tr><th scope="row">Registrar</th><td>Record the authority that created or licensed the entity.</td></tr>
+<tr><th scope="row">Supervision</th><td>Record donation and AML/CFT oversight.</td></tr>
+<tr><th scope="row">Authority</th><td>Verify who may approve the proposed relationship.</td></tr>
+</tbody></table></div>
 <h2>Maintaining a verified Qatar map</h2>
 <p>Use RACA's register as the starting index, then preserve a dated source for the governing law, registration authority, public mandate, and contact role. Recheck records before any solicitation, transfer, or formal representation because registration and operating permissions can change.</p>
 <h2>Conclusion</h2>
 <p>Qatar's nonprofit architecture is plural but traceable. The reliable unit of analysis is the combination of legal form, registering authority, charitable or other purpose, supervisory regime, and current operating permission.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Qatar Financial Centre. (n.d.). Foundation regulations. https://qfcra-en.thomsonreuters.com/sites/default/files/net_file_store/QFCRA_11116_VER1.pdf</li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</li><li>Regulatory Authority for Charitable Activities. (n.d.). Register of non-profit organizations [Arabic]. https://raca.gov.qa/Arabic/Charities/Pages/CharitiesList.aspx?categoryID=3</li><li>State of Qatar. (2020). Decree-Law No. 21 of 2020 on private associations and foundations, repealing Law No. 12 of 2004. Al Meezan Qatar Legal Portal. https://almeezan.qa/EnglishLaws/Decree-Law%20No.%20(21)%20of%202020%20on%20Private%20Associations%20and%20Foundations.pdf</li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Qatar Financial Centre. (n.d.). Foundation regulations. <a href="https://qfcra-en.thomsonreuters.com/sites/default/files/net_file_store/QFCRA_11116_VER1.pdf" target="_blank" rel="noopener noreferrer">https://qfcra-en.thomsonreuters.com/sites/default/files/net_file_store/QFCRA_11116_VER1.pdf</a></li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. <a href="https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf" target="_blank" rel="noopener noreferrer">https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</a></li><li>Regulatory Authority for Charitable Activities. (n.d.). Register of non-profit organizations [Arabic]. <a href="https://raca.gov.qa/Arabic/Charities/Pages/CharitiesList.aspx?categoryID=3" target="_blank" rel="noopener noreferrer">https://raca.gov.qa/Arabic/Charities/Pages/CharitiesList.aspx?categoryID=3</a></li><li>State of Qatar. (2020). Decree-Law No. 21 of 2020 on private associations and foundations, repealing Law No. 12 of 2004. Al Meezan Qatar Legal Portal. <a href="https://almeezan.qa/EnglishLaws/Decree-Law%20No.%20(21)%20of%202020%20on%20Private%20Associations%20and%20Foundations.pdf" target="_blank" rel="noopener noreferrer">https://almeezan.qa/EnglishLaws/Decree-Law%20No.%20(21)%20of%202020%20on%20Private%20Associations%20and%20Foundations.pdf</a></li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. <a href="https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=" target="_blank" rel="noopener noreferrer">https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/qatar/qatar-s-nonprofit-architecture-charitable-associations-private-foundat">Read in the interactive toolkit</a>
   </div>
@@ -142,7 +159,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

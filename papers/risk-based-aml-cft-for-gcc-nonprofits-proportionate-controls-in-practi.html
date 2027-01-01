@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>FATF Recommendation 8 does not classify the entire nonprofit sector as inherently high risk. Its 2023 best-practices paper calls for countries to identify the subset of organizations exposed to terrorist-financing abuse and to apply focused, proportionate measures. Saudi NCNP guidance and Qatar's amended charitable-activities law likewise connect nonprofit governance with AML/CFT and targeted-financial-sanctions controls (Financial Action Task Force, 2023; National Center for Non-Profit Sector, 2025; State of Qatar, 2014).</p>
 <p>This distinction changes control design. A risk assessment must identify the specific exposure, show how controls alter that exposure, and record residual risk. Geography or nonprofit status alone is not a sufficient conclusion. Neither is a low-risk score a substitute for legal identity, authority, sanctions, account, purpose, and beneficiary checks.</p>
 <h2>The risk-control cycle</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Assess</th><td>Rate geography, party, instrument, and delivery exposure.</td></tr>
+<tr><th scope="row">Verify</th><td>Establish identity, authority, accounts, and purpose.</td></tr>
+<tr><th scope="row">Enhance</th><td>Add measures targeted to specific risk drivers.</td></tr>
+<tr><th scope="row">Monitor</th><td>Combine financial and program evidence.</td></tr>
+<tr><th scope="row">Review</th><td>Test both protection and unintended exclusion.</td></tr>
+</tbody></table></div>
 <h2>Calibrating controls against real cases</h2>
 <p>Calibration should be tested against real portfolio cases. Select examples across value, geography, partner maturity, delivery modality, and urgency. Compare the assigned risk rating, controls, approval level, and actual outcome. If all cases receive the same treatment, the system is not risk based. If similar cases receive inconsistent treatment, guidance or training is weak. The review should also examine declined opportunities to identify whether controls are producing unjustified exclusion.</p>
 <h2>Conclusion</h2>
 <p>FATF's current framework requires focused measures for the subset of nonprofits exposed to terrorist-financing abuse, not blanket classification of the sector as high risk. A defensible control system links identified risk drivers to specific mitigations, records residual risk, monitors change, and tests whether controls exclude legitimate activity without justification.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</li><li>National Center for Non-Profit Sector. (2025). Guidance for compliance with anti-money-laundering and counter-terrorist-financing requirements [Arabic]. https://ncnp.gov.sa/ar/evidence-procedures</li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. <a href="https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf" target="_blank" rel="noopener noreferrer">https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</a></li><li>National Center for Non-Profit Sector. (2025). Guidance for compliance with anti-money-laundering and counter-terrorist-financing requirements [Arabic]. <a href="https://ncnp.gov.sa/ar/evidence-procedures" target="_blank" rel="noopener noreferrer">https://ncnp.gov.sa/ar/evidence-procedures</a></li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. <a href="https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=" target="_blank" rel="noopener noreferrer">https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/regulation/risk-based-aml-cft-for-gcc-nonprofits-proportionate-controls-in-practi">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

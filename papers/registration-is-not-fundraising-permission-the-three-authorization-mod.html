@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -127,12 +138,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Qatar and the UAE both regulate charitable collection separately from ordinary legal existence, while Saudi Arabia maintains a distinct donation-collection framework under the National Center for Non-Profit Sector. The details differ, so no regional permit or registration can be inferred from a license in another GCC jurisdiction (National Center for Non-Profit Sector, 2026; State of Qatar, 2014; United Arab Emirates, 2023).</p>
 <p>The three-authorization model is an analytical control. It identifies which official answer is missing; it does not supply that answer.</p>
 <h2>The authorization ledger</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Entity</th><td>Record legal name, number, form, and signatories.</td></tr>
+<tr><th scope="row">Activity</th><td>Record the permitted program, service, or event.</td></tr>
+<tr><th scope="row">Collection</th><td>Record purpose, channel, account, dates, and limits.</td></tr>
+<tr><th scope="row">Transfer</th><td>Record foreign-receipt and outward-payment approvals.</td></tr>
+<tr><th scope="row">Closure</th><td>Reconcile funds, reporting, refunds, and expiry.</td></tr>
+</tbody></table></div>
 <h2>Testing one real transaction</h2>
 <p>Select one proposed donation and trace it from the public statement to the receiving account, ledger, onward payment, beneficiary use, and final report. Any point supported only by assumption becomes a pre-launch condition with an owner and deadline.</p>
 <h2>Conclusion</h2>
 <p>Registration establishes an organization, not an unlimited right to act or collect. A three-authorization record makes the legal entity, the permitted activity, and the approved movement of funds independently verifiable.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Community Development Authority. (n.d.). Issue civil organization license. https://www.cda.gov.ae/en/SocialRegulatoryAndLicensing/LicensingSocialClubs/pages/new-social-club.aspx</li><li>Islamic Affairs and Charitable Activities Department. (2026). New charitable institution licence [Arabic]. https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities</li><li>National Center for Non-Profit Sector. (2026). Donation collection law [Arabic]. https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA</li><li>National Center for Non-Profit Sector. (n.d.). Law of civil associations and institutions [Arabic]. https://ncnp.gov.sa/ar/regulations</li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2181</li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2792</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Community Development Authority. (n.d.). Issue civil organization license. <a href="https://www.cda.gov.ae/en/services/social-regulations/civil-organization/issue-civil-organization-license" target="_blank" rel="noopener noreferrer">https://www.cda.gov.ae/en/services/social-regulations/civil-organization/issue-civil-organization-license</a></li><li>Islamic Affairs and Charitable Activities Department. (2026). New charitable institution licence [Arabic]. <a href="https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities" target="_blank" rel="noopener noreferrer">https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities</a></li><li>National Center for Non-Profit Sector. (2026). Donation collection law [Arabic]. <a href="https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA" target="_blank" rel="noopener noreferrer">https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA</a></li><li>National Center for Non-Profit Sector. (n.d.). Law of civil associations and institutions [Arabic]. <a href="https://ncnp.gov.sa/ar/regulations" target="_blank" rel="noopener noreferrer">https://ncnp.gov.sa/ar/regulations</a></li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. <a href="https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf" target="_blank" rel="noopener noreferrer">https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</a></li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. <a href="https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=" target="_blank" rel="noopener noreferrer">https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</a></li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2181" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2181</a></li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2792" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2792</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/gcc/registration-is-not-fundraising-permission-the-three-authorization-mod">Read in the interactive toolkit</a>
   </div>
@@ -142,7 +159,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

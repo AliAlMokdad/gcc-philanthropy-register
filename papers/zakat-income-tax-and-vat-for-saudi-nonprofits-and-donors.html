@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -130,12 +141,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>The official materials support conditional nonprofit relief and activity-based VAT analysis. They do not support a general statement that Saudi nonprofits pay no tax or that all charitable payments reduce zakat or income tax (Zakat, Tax and Customs Authority, 2021, 2026).</p>
 <p>Mixed ownership, foreign participation, commercial activity, related entities, and cross-border payments require specific analysis under the rules in force for the relevant period.</p>
 <h2>The Saudi tax classification record</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Status</th><td>Confirm licence, legal form, ownership, and exemptions.</td></tr>
+<tr><th scope="row">Revenue</th><td>Separate donations, grants, supplies, and investments.</td></tr>
+<tr><th scope="row">Activity</th><td>Test economic activity and VAT registration.</td></tr>
+<tr><th scope="row">Foreign</th><td>Assess presence, source, and withholding obligations.</td></tr>
+<tr><th scope="row">Calendar</th><td>Track annual relief requests, returns, and evidence.</td></tr>
+</tbody></table></div>
 <h2>Reconciling legal and tax records</h2>
 <p>Compare the entity's licence and constitutional purposes with its general ledger revenue codes, contracts, invoices, and bank receipts. Any revenue stream not clearly supported by the legal purpose and tax classification should be escalated before filing or donor communication.</p>
 <h2>Conclusion</h2>
 <p>Saudi nonprofit tax practice requires separate decisions on zakat status, income-tax exposure, VAT activity, and donor treatment. The reliable method is classification supported by current official evidence and transaction records.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Zakat, Tax and Customs Authority. (2021). VAT guideline: Economic activity. https://www.zatca.gov.sa/en/HelpCenter/guidelines/Documents/Economic%20Activity.pdf</li><li>Zakat, Tax and Customs Authority. (2026). Implementing regulations for zakat collection. https://www.zatca.gov.sa/en/RulesRegulations/Documents/ZAKAT%20COLLECTION.pdf</li><li>Zakat, Tax and Customs Authority. (n.d.). Frequently asked questions: Tax treatment of a foreign nonprofit organization operating in Saudi Arabia. https://zatca.gov.sa/en/HelpCenter/FAQs/Pages/FAQArchiveEservices.aspx?cat=2</li><li>Zakat, Tax and Customs Authority. (n.d.). VAT refund registration for eligible persons. https://zatca.gov.sa/en/eServices/Pages/eservices-056.aspx</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Zakat, Tax and Customs Authority. (2021). VAT guideline: Economic activity. <a href="https://www.zatca.gov.sa/en/HelpCenter/guidelines/Documents/Economic%20Activity.pdf" target="_blank" rel="noopener noreferrer">https://www.zatca.gov.sa/en/HelpCenter/guidelines/Documents/Economic%20Activity.pdf</a></li><li>Zakat, Tax and Customs Authority. (2026). Implementing regulations for zakat collection. <a href="https://www.zatca.gov.sa/en/RulesRegulations/Documents/ZAKAT%20COLLECTION.pdf" target="_blank" rel="noopener noreferrer">https://www.zatca.gov.sa/en/RulesRegulations/Documents/ZAKAT%20COLLECTION.pdf</a></li><li>Zakat, Tax and Customs Authority. (n.d.). Frequently asked questions: Tax treatment of a foreign nonprofit organization operating in Saudi Arabia. <a href="https://zatca.gov.sa/en/HelpCenter/FAQs/Pages/FAQArchiveEservices.aspx?cat=2" target="_blank" rel="noopener noreferrer">https://zatca.gov.sa/en/HelpCenter/FAQs/Pages/FAQArchiveEservices.aspx?cat=2</a></li><li>Zakat, Tax and Customs Authority. (n.d.). VAT refund registration for eligible persons. <a href="https://zatca.gov.sa/en/eServices/Pages/eservices-056.aspx" target="_blank" rel="noopener noreferrer">https://zatca.gov.sa/en/eServices/Pages/eservices-056.aspx</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/saudi/zakat-income-tax-and-vat-for-saudi-nonprofits-and-donors">Read in the interactive toolkit</a>
   </div>
@@ -145,7 +162,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

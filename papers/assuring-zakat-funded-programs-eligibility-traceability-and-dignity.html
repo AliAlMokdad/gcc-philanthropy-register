@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>UNHCR's Refugee Zakat Fund documents a specific institutional assurance model using scholarly opinions, dedicated financial arrangements, beneficiary eligibility, monitoring, internal and external compliance review, and public reporting. The academic literature confirms that zakat administration varies across legal and institutional settings (Singer, 2008; UNHCR, 2026; World Bank Group &amp; Islamic Development Bank Group, 2017).</p>
 <p>Assurance must test more than the ledger total. It must connect the adopted interpretation to recipient eligibility, timing, transfer evidence, failed payments, reversals, costs, complaints, and beneficiary experience. A transaction may be financially reconciled yet inconsistent with the adopted religious rule, or religiously eligible yet delivered in a harmful or inaccessible way.</p>
 <h2>The zakat assurance chain</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Opinion</th><td>Document the Sharia basis and governance.</td></tr>
+<tr><th scope="row">Eligibility</th><td>Define and verify recipient criteria.</td></tr>
+<tr><th scope="row">Segregation</th><td>Trace receipt, allocation, transfer, and reversal.</td></tr>
+<tr><th scope="row">Dignity</th><td>Use proportionate evidence and accessible complaints.</td></tr>
+<tr><th scope="row">Review</th><td>Combine financial, program, and Sharia assurance.</td></tr>
+</tbody></table></div>
 <h2>Sampling the full assurance chain</h2>
 <p>The assurance plan should sample the whole chain rather than only checking totals. Select receipts, donor restrictions, eligibility files, payment records, failed transactions, beneficiary confirmations, complaints, and ledger entries. Reperform reconciliations and test timing. The Sharia reviewer, finance assurance function, and program monitor should compare findings because a transaction can be financially accurate but religiously ineligible, or religiously eligible but operationally harmful.</p>
 <h2>Conclusion</h2>
 <p>UNHCR provides evidence of one institutional model linking scholarly opinions, financial controls, eligibility, monitoring, and reporting. The model does not settle all jurisprudential questions. A complete assurance chain must test the adopted interpretation, restricted accounting, delivery evidence, exceptions, costs, and beneficiary experience together.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Singer, A. (2008). Charity in Islamic societies. Cambridge University Press.</li><li>United Nations High Commissioner for Refugees. (2026). Islamic philanthropy annual report: Impact 2025. https://zakat.unhcr.org/annualreport/annual-2025/wp-content/uploads/sites/6/2026/02/UNHCR-IP-Report-Impact-2025.pdf</li><li>World Bank Group &amp; Islamic Development Bank Group. (2017). Global report on Islamic finance: Islamic finance, a catalyst for shared prosperity? World Bank. https://doi.org/10.1596/978-1-4648-0926-2</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Singer, A. (2008). Charity in Islamic societies. Cambridge University Press.</li><li>United Nations High Commissioner for Refugees. (2026). Islamic philanthropy annual report: Impact 2025. <a href="https://zakat.unhcr.org/annualreport/wp-content/uploads/sites/3/2026/02/UNHCR-IP-Report-Impact-2025.pdf" target="_blank" rel="noopener noreferrer">https://zakat.unhcr.org/annualreport/wp-content/uploads/sites/3/2026/02/UNHCR-IP-Report-Impact-2025.pdf</a></li><li>World Bank Group &amp; Islamic Development Bank Group. (2017). Global report on Islamic finance: Islamic finance, a catalyst for shared prosperity? World Bank. <a href="https://doi.org/10.1596/978-1-4648-0926-2" target="_blank" rel="noopener noreferrer">https://doi.org/10.1596/978-1-4648-0926-2</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/impact/assuring-zakat-funded-programs-eligibility-traceability-and-dignity">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

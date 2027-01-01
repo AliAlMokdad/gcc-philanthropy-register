@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>The federal law and executive regulations establish the architecture, while competent-authority service pages supply current forms, channels, fees, and processing information. Because those administrative details change more frequently, applicants should preserve a dated copy of the live requirements used for filing (United Arab Emirates, 2023, 2025).</p>
 <p>The official Arabic text prevails where the English translation differs. Material ambiguity should be resolved with the competent authority or qualified UAE counsel.</p>
 <h2>The UAE registration file</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Route</th><td>Confirm emirate, authority, form, and activity.</td></tr>
+<tr><th scope="row">Founders</th><td>Evidence identity, capacity, and approvals.</td></tr>
+<tr><th scope="row">Constitution</th><td>Align purpose, governance, finance, and dissolution.</td></tr>
+<tr><th scope="row">Licence</th><td>Track review, conditions, publication, and validity.</td></tr>
+<tr><th scope="row">Operations</th><td>Implement fundraising, tax, banking, and reporting controls.</td></tr>
+</tbody></table></div>
 <h2>Keeping a dated requirements baseline</h2>
 <p>On the submission date, save the governing law, executive regulation, service description, forms, and authority correspondence used. Create a requirement-to-document index so every submitted item and later amendment can be traced.</p>
 <h2>Conclusion</h2>
 <p>UAE registration is a routed process rather than one national form. The reliable sequence is to identify competence, select the statutory form, establish founder and constitutional compliance, obtain the licence, and then activate separate operating permissions.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Community Development Authority. (n.d.). Issue civil organization license. https://www.cda.gov.ae/en/SocialRegulatoryAndLicensing/LicensingSocialClubs/pages/new-social-club.aspx</li><li>Federal Tax Authority. (2020). Charities VAT guide (VATGCH1). https://tax.gov.ae/DownloadOpenTextFile?fileUrl=en%2FVAT_VAT_Guides%2FCharities_Guide%2FCharities_VAT_Guide_VATGCH1_EN_29_04_2020_EN.pdf</li><li>Federal Tax Authority. (2023). Corporate tax guide: Public benefit entities, pension funds and social security funds. https://tax.gov.ae/Datafolder/Files/Guides/CT/Exempt%20Persons%20-%20Public%20Benefit%20Entities%20Pension%20Funds%20and%20Social%20Security%20Funds%20-%2001%2012%202023.pdf</li><li>Islamic Affairs and Charitable Activities Department. (2026). New charitable institution licence [Arabic]. https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities</li><li>Ministry of Community Empowerment. (n.d.). Nonprofit-sector services and national register. https://www.moce.gov.ae/en/</li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2181</li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2792</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Community Development Authority. (n.d.). Issue civil organization license. <a href="https://www.cda.gov.ae/en/services/social-regulations/civil-organization/issue-civil-organization-license" target="_blank" rel="noopener noreferrer">https://www.cda.gov.ae/en/services/social-regulations/civil-organization/issue-civil-organization-license</a></li><li>Federal Tax Authority. (2020). Charities VAT guide (VATGCH1). <a href="https://tax.gov.ae/DownloadOpenTextFile?fileUrl=en%2FVAT_VAT_Guides%2FCharities_Guide%2FCharities_VAT_Guide_VATGCH1_EN_29_04_2020_EN.pdf" target="_blank" rel="noopener noreferrer">https://tax.gov.ae/DownloadOpenTextFile?fileUrl=en%2FVAT_VAT_Guides%2FCharities_Guide%2FCharities_VAT_Guide_VATGCH1_EN_29_04_2020_EN.pdf</a></li><li>Federal Tax Authority. (2023). Corporate tax guide: Public benefit entities, pension funds and social security funds. <a href="https://tax.gov.ae/Datafolder/Files/Guides/CT/Exempt%20Persons%20-%20Public%20Benefit%20Entities%20Pension%20Funds%20and%20Social%20Security%20Funds%20-%2001%2012%202023.pdf" target="_blank" rel="noopener noreferrer">https://tax.gov.ae/Datafolder/Files/Guides/CT/Exempt%20Persons%20-%20Public%20Benefit%20Entities%20Pension%20Funds%20and%20Social%20Security%20Funds%20-%2001%2012%202023.pdf</a></li><li>Islamic Affairs and Charitable Activities Department. (2026). New charitable institution licence [Arabic]. <a href="https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities" target="_blank" rel="noopener noreferrer">https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities</a></li><li>Ministry of Community Empowerment. (n.d.). Nonprofit-sector services and national register. <a href="https://www.moce.gov.ae/en/" target="_blank" rel="noopener noreferrer">https://www.moce.gov.ae/en/</a></li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2181" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2181</a></li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2792" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2792</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/uae/registering-a-public-benefit-organization-in-the-uae-federal-and-emira">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

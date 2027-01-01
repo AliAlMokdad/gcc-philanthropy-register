@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Regional research identifies corporate giving as a mix of donations, sponsorship, employee engagement, in-kind support, foundation activity, and social investment. These categories are economically and legally different. A payment tied to advertising, deliverables, or commercial benefit should not be described or receipted automatically as a charitable donation (Centre for Strategic Philanthropy &amp; LGT Private Banking, 2022; United Arab Emirates, 2021).</p>
 <p>The three-layer model separates financial value, operational capability, and human contribution so that none is double counted. Outcome evidence must also be separated from corporate exposure metrics: employee hours, media reach, and money contributed describe inputs or engagement, not changes in beneficiary conditions (OECD, 2021).</p>
 <h2>The corporate contribution test</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Social need</th><td>Define the outcome and affected population.</td></tr>
+<tr><th scope="row">Capability</th><td>Identify relevant corporate assets and expertise.</td></tr>
+<tr><th scope="row">Transaction</th><td>Classify donation, sponsorship, service, or in-kind support.</td></tr>
+<tr><th scope="row">Safeguards</th><td>Protect dignity, independence, data, and compliance.</td></tr>
+<tr><th scope="row">Value</th><td>Report social and corporate results separately.</td></tr>
+</tbody></table></div>
 <h2>Reviewing the partnership across functions</h2>
 <p>The partnership should be reviewed by program, legal, tax, finance, communications, safeguarding, and data owners before launch. Their questions differ and should not be collapsed into one approval. Program teams test social value; legal and tax teams classify the transaction; communications define recognition; data teams protect information; finance confirms valuation and accounting. A post-partnership review should compare promised and realized value on both the social and corporate sides.</p>
 <h2>Conclusion</h2>
 <p>Regional evidence supports several distinct forms of corporate contribution. Accurate design begins by classifying the transaction and separating social outcomes from company inputs or exposure metrics. Claims about beneficiary change require an evidence chain and cannot be inferred from money contributed, volunteer hours, or media reach alone.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Centre for Strategic Philanthropy &amp; LGT Private Banking. (2022). Giving in the Gulf Cooperation Council: Evolving towards strategic philanthropy. University of Cambridge Judge Business School. https://www.jbs.cam.ac.uk/wp-content/uploads/2022/10/2022-csp-giving-in-the-gcc.pdf</li><li>Organisation for Economic Co-operation and Development. (2021). Applying evaluation criteria thoughtfully. OECD Publishing. https://doi.org/10.1787/543e84ed-en</li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/1500/download</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Centre for Strategic Philanthropy &amp; LGT Private Banking. (2022). Giving in the Gulf Cooperation Council: Evolving towards strategic philanthropy. University of Cambridge Judge Business School. <a href="https://www.jbs.cam.ac.uk/wp-content/uploads/2022/10/2022-csp-giving-in-the-gcc.pdf" target="_blank" rel="noopener noreferrer">https://www.jbs.cam.ac.uk/wp-content/uploads/2022/10/2022-csp-giving-in-the-gcc.pdf</a></li><li>Organisation for Economic Co-operation and Development. (2021). Applying evaluation criteria thoughtfully. OECD Publishing. <a href="https://doi.org/10.1787/543e84ed-en" target="_blank" rel="noopener noreferrer">https://doi.org/10.1787/543e84ed-en</a></li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/1500/download" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/1500/download</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/capital/corporate-philanthropy-in-the-gcc-donation-sponsorship-or-strategic-co">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"
