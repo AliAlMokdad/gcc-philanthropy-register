@@ -7123,11 +7123,31 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     cr.appendChild(cempty);
     var cnote=el("p",{cls:"i-note"});
 
+    /* the names people type, where the source files the country under another one: "Palestine"
+       and "Turkey" both said there was no such country. Lower case, as cnorm leaves them, and
+       matched from the start of a word. */
+    var CTY_ALSO={
+      "Occupied Palestinian Territory":"palestine gaza strip west bank",
+      "T\u00fcrkiye":"turkey",
+      "Viet Nam":"vietnam",
+      "C\u00f4te d'Ivoire":"ivory coast",
+      "United Arab Emirates":"uae",
+      "Democratic Republic of the Congo":"drc dr congo",
+      "Central African Republic":"car",
+      "United States":"usa united states of america",
+      "United Kingdom":"uk great britain",
+      "Myanmar":"burma",
+      "Eswatini":"swaziland",
+      "Timor-Leste":"east timor"
+    };
+    function ctyHit(n,q){
+      return cnorm(n).indexOf(q)>-1 || (" "+(CTY_ALSO[n]||"")).indexOf(" "+q)>-1;
+    }
     function drawCty(){
       var q=cnorm(fil.value||"");
       var floor=Number(thr.value)||0;
       var list=ctyRanked.filter(function(r){
-        return r.v>=floor && (!q || cnorm(r.n).indexOf(q)>-1);
+        return r.v>=floor && (!q || ctyHit(r.n,q));
       });
       ctb.textContent="";
       list.forEach(function(r){
