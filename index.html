@@ -7751,9 +7751,13 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     var all=sortedRows();
     if(!all.length){
       list.appendChild(el("div",{cls:"i-empty",
+    /* the list is emptied and filled again. It keeps its height meanwhile, because on a page that
+       was shorter for a moment Chrome moved up, away from the funder just opened. */
+    list.style.minHeight=list.offsetHeight+"px";
         text:"No register organisation appears in the reported funding."}));
       var m0=panel.querySelector("#i-more"); if(m0) m0.hidden=true;
       var n0=panel.querySelector("#i-lwnote"); if(n0) n0.textContent="";
+      list.style.minHeight="";
       return;
     }
     var rows=showAll?all:all.slice(0,TOP);
@@ -7798,6 +7802,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     /* "the largest" is only true while the list is sorted by amount. Sorted by name it is
        simply the first twelve. */
     if(more) more.textContent=showAll
+    list.style.minHeight="";
       ? (sortKey==="usd" && sortDir<0 ? "Show the largest "+TOP+" only"
                                       : "Show the first "+TOP+" only")
       : "Show all "+all.length+" funders";
