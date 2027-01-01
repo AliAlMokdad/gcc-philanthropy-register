@@ -243,16 +243,21 @@
     "deaf",
     "hearing",
     "wheelchair",
-    "rehabilitation",
     "special needs",
+    "people of determination",
+    "visually impaired",
+    "cerebral palsy",
+    "learning differences",
     "inclusive",
-    "down"
+    "down",
+    "medical rehabilitation",
+    "rehabilitation and long-term medical care"
    ],
    "crosswalk": {
     "dac": null,
     "fts": "Protection"
    },
-   "rows": 121
+   "rows": 131
   },
   {
    "key": "women",
@@ -743,6 +748,7 @@
    "name": "Emirates NBD",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education",
     "environment"
    ],
@@ -752,6 +758,9 @@
     ],
     "environment": [
      "sustainability"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -969,8 +978,7 @@
      "zakat"
     ],
     "disability": [
-     "disabilities",
-     "rehabilitation"
+     "disabilities"
     ],
     "enterprise": [
      "employment"
@@ -1036,8 +1044,7 @@
      "housing"
     ],
     "disability": [
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -1054,7 +1061,7 @@
      "medical"
     ],
     "disability": [
-     "rehabilitation"
+     "rehabilitation and long-term medical care"
     ]
    }
   },
@@ -1216,7 +1223,7 @@
      "children"
     ],
     "disability": [
-     "rehabilitation"
+     "medical rehabilitation"
     ]
    }
   },
@@ -1380,7 +1387,6 @@
    "name": "Abu Dhabi Social Support Authority (SSA)",
    "country": "United Arab Emirates",
    "themes": [
-    "disability",
     "education",
     "welfare"
    ],
@@ -1390,9 +1396,6 @@
     ],
     "welfare": [
      "low-income"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -1580,8 +1583,7 @@
      "children"
     ],
     "disability": [
-     "disabilities",
-     "rehabilitation"
+     "disabilities"
     ]
    }
   },
@@ -2562,7 +2564,7 @@
     ],
     "disability": [
      "disabilities",
-     "rehabilitation"
+     "medical rehabilitation"
     ]
    }
   },
@@ -2829,7 +2831,7 @@
     ],
     "disability": [
      "blind",
-     "rehabilitation"
+     "visually impaired"
     ]
    }
   },
@@ -2838,6 +2840,7 @@
    "name": "Al Noor Rehabilitation & Welfare Association for People of Determination",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "enterprise",
     "welfare"
    ],
@@ -2845,8 +2848,24 @@
     "welfare": [
      "welfare"
     ],
+    "disability": [
+     "people of determination"
+    ],
     "enterprise": [
      "enterprise"
+    ]
+   }
+  },
+  {
+   "i": 156,
+   "name": "Al Noor Training Centre for Persons with Disabilities",
+   "country": "United Arab Emirates",
+   "themes": [
+    "disability"
+   ],
+   "evidence": {
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -2978,7 +2997,7 @@
      "medical"
     ],
     "disability": [
-     "rehabilitation"
+     "medical rehabilitation"
     ]
    }
   },
@@ -3273,15 +3292,11 @@
    "country": "Qatar",
    "themes": [
     "children",
-    "disability",
     "women"
    ],
    "evidence": {
     "children": [
      "children"
-    ],
-    "disability": [
-     "rehabilitation"
     ],
     "women": [
      "women"
@@ -3905,6 +3920,7 @@
    "name": "City University Ajman",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education",
     "welfare"
    ],
@@ -3915,6 +3931,9 @@
     ],
     "welfare": [
      "hardship"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -3999,8 +4018,7 @@
      "education"
     ],
     "disability": [
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -4105,7 +4123,6 @@
    "country": "United Arab Emirates",
    "themes": [
     "children",
-    "disability",
     "relief",
     "women"
    ],
@@ -4115,9 +4132,6 @@
     ],
     "children": [
      "children"
-    ],
-    "disability": [
-     "rehabilitation"
     ],
     "women": [
      "women"
@@ -4169,6 +4183,7 @@
    "name": "Dulsco Group",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education",
     "environment",
     "health",
@@ -4187,6 +4202,9 @@
     "environment": [
      "environment",
      "sustainability"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -4342,8 +4360,7 @@
      "arts"
     ],
     "disability": [
-     "down",
-     "rehabilitation"
+     "down"
     ],
     "enterprise": [
      "employment"
@@ -5102,19 +5119,6 @@
    }
   },
   {
-   "i": 303,
-   "name": "Hayat Post-Care Association (Hayat Care Society)",
-   "country": "United Arab Emirates",
-   "themes": [
-    "disability"
-   ],
-   "evidence": {
-    "disability": [
-     "rehabilitation"
-    ]
-   }
-  },
-  {
    "i": 304,
    "name": "Heart Friends Charitable Society",
    "country": "Saudi Arabia",
@@ -5214,8 +5218,7 @@
    ],
    "evidence": {
     "disability": [
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -5224,6 +5227,7 @@
    "name": "Imdaad",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education",
     "environment",
     "welfare"
@@ -5239,6 +5243,9 @@
     "environment": [
      "environmental",
      "sustainability"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -5885,8 +5892,7 @@
      "treatment"
     ],
     "disability": [
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -6076,6 +6082,19 @@
     ],
     "women": [
      "women"
+    ]
+   }
+  },
+  {
+   "i": 368,
+   "name": "Manzil Center",
+   "country": "United Arab Emirates",
+   "themes": [
+    "disability"
+   ],
+   "evidence": {
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -6988,8 +7007,7 @@
    ],
    "evidence": {
     "disability": [
-     "disabilities",
-     "rehabilitation"
+     "disabilities"
     ]
    }
   },
@@ -7664,8 +7682,7 @@
     ],
     "disability": [
      "autism",
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -8936,7 +8953,6 @@
      "cancer"
     ],
     "disability": [
-     "rehabilitation",
      "special needs"
     ]
    }
@@ -10242,6 +10258,7 @@
    "name": "AWPOD AD Association (Abu Dhabi Association for Welfare of People of Determination)",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "relief",
     "welfare"
    ],
@@ -10251,6 +10268,9 @@
     ],
     "welfare": [
      "welfare"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -10263,8 +10283,7 @@
    ],
    "evidence": {
     "disability": [
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -10333,7 +10352,6 @@
    "name": "Benaa Association for Orphan Care (Eastern Province)",
    "country": "Saudi Arabia",
    "themes": [
-    "disability",
     "education",
     "islamic"
    ],
@@ -10343,9 +10361,6 @@
     ],
     "islamic": [
      "orphan"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -10354,16 +10369,12 @@
    "name": "Bupa Arabia - Community Initiatives Programme",
    "country": "Saudi Arabia",
    "themes": [
-    "disability",
     "health"
    ],
    "evidence": {
     "health": [
      "blood",
      "cancer"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -11254,8 +11265,7 @@
    ],
    "evidence": {
     "disability": [
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -11425,7 +11435,6 @@
    "name": "Ghassan Aboud Group",
    "country": "United Arab Emirates",
    "themes": [
-    "disability",
     "education",
     "health",
     "relief"
@@ -11443,9 +11452,6 @@
      "humanitarian",
      "refugees",
      "relief"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -11948,7 +11954,6 @@
    "country": "United Arab Emirates",
    "themes": [
     "children",
-    "disability",
     "education",
     "enterprise",
     "environment",
@@ -11967,9 +11972,6 @@
     ],
     "children": [
      "children"
-    ],
-    "disability": [
-     "rehabilitation"
     ],
     "women": [
      "women"
@@ -12395,12 +12397,16 @@
    "name": "Mothers of People of Determination Association (Hemma)",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "relief",
     "women"
    ],
    "evidence": {
     "relief": [
      "humanitarian"
+    ],
+    "disability": [
+     "people of determination"
     ],
     "women": [
      "mothers"
@@ -13316,8 +13322,7 @@
    "evidence": {
     "disability": [
      "disability",
-     "hearing",
-     "rehabilitation"
+     "hearing"
     ]
    }
   },
@@ -13389,6 +13394,19 @@
    "evidence": {
     "environment": [
      "sustainability"
+    ]
+   }
+  },
+  {
+   "i": 883,
+   "name": "SEDRA POD Integrate Foundation",
+   "country": "United Arab Emirates",
+   "themes": [
+    "disability"
+   ],
+   "evidence": {
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -13903,7 +13921,6 @@
    "country": "Saudi Arabia",
    "themes": [
     "culture",
-    "disability",
     "education",
     "environment",
     "health"
@@ -13922,9 +13939,6 @@
     ],
     "culture": [
      "cultural"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -13933,11 +13947,15 @@
    "name": "The British University in Dubai (Scholarships)",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education"
    ],
    "evidence": {
     "education": [
      "scholarships"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -13960,6 +13978,7 @@
    "country": "United Arab Emirates",
    "themes": [
     "children",
+    "disability",
     "education",
     "environment",
     "welfare"
@@ -13978,6 +13997,9 @@
     "children": [
      "young",
      "youth"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -14819,12 +14841,16 @@
    "name": "ADNOC Logistics and Services (ADNOC L&S)",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "health",
     "women"
    ],
    "evidence": {
     "health": [
      "health"
+    ],
+    "disability": [
+     "people of determination"
     ],
     "women": [
      "women"
@@ -14966,6 +14992,7 @@
    "name": "Al Ansari Exchange",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education",
     "health",
     "islamic",
@@ -14989,6 +15016,9 @@
     ],
     "islamic": [
      "orphans"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -15456,8 +15486,7 @@
      "children"
     ],
     "disability": [
-     "disabilities",
-     "rehabilitation"
+     "disabilities"
     ]
    }
   },
@@ -16240,7 +16269,7 @@
      "water"
     ],
     "disability": [
-     "rehabilitation"
+     "people of determination"
     ]
    }
   },
@@ -16679,8 +16708,7 @@
     ],
     "disability": [
      "autism",
-     "disability",
-     "rehabilitation"
+     "disability"
     ]
    }
   },
@@ -17046,6 +17074,7 @@
    "name": "Ittihad International Investment",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education",
     "environment",
     "health"
@@ -17059,6 +17088,9 @@
     ],
     "environment": [
      "sustainability"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -17140,6 +17172,7 @@
    "themes": [
     "children",
     "culture",
+    "disability",
     "relief"
    ],
    "evidence": {
@@ -17152,6 +17185,9 @@
     ],
     "children": [
      "children"
+    ],
+    "disability": [
+     "visually impaired"
     ]
    }
   },
@@ -17227,6 +17263,7 @@
    "country": "United Arab Emirates",
    "themes": [
     "children",
+    "disability",
     "education"
    ],
    "evidence": {
@@ -17238,6 +17275,9 @@
     ],
     "children": [
      "children"
+    ],
+    "disability": [
+     "people of determination"
     ]
    }
   },
@@ -17635,6 +17675,7 @@
    "name": "Mirwais Azizi",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "education",
     "health",
     "islamic",
@@ -17656,6 +17697,9 @@
     "islamic": [
      "endowment",
      "endowments"
+    ],
+    "disability": [
+     "people of determination"
     ],
     "women": [
      "mothers"
@@ -17773,7 +17817,6 @@
    "name": "Mohammed bin Abdulaziz Al Rajhi Charitable Endowments Foundation",
    "country": "Saudi Arabia",
    "themes": [
-    "disability",
     "education",
     "health",
     "islamic",
@@ -17794,9 +17837,6 @@
      "endowment",
      "islamic",
      "waqf"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -18689,6 +18729,7 @@
    "name": "Rove Hotels",
    "country": "United Arab Emirates",
    "themes": [
+    "disability",
     "enterprise",
     "environment",
     "women"
@@ -18697,6 +18738,9 @@
     "environment": [
      "sustainability",
      "sustainable"
+    ],
+    "disability": [
+     "people of determination"
     ],
     "women": [
      "gender"
@@ -18766,8 +18810,7 @@
      "treatment"
     ],
     "disability": [
-     "autism",
-     "rehabilitation"
+     "autism"
     ]
    }
   },
@@ -18794,7 +18837,6 @@
    "name": "SABIC Specialized Hospital for Mental Health and Addiction Treatment",
    "country": "Saudi Arabia",
    "themes": [
-    "disability",
     "health"
    ],
    "evidence": {
@@ -18803,9 +18845,6 @@
      "hospital",
      "mental",
      "treatment"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -19339,6 +19378,7 @@
    "themes": [
     "children",
     "culture",
+    "disability",
     "relief"
    ],
    "evidence": {
@@ -19350,6 +19390,9 @@
     ],
     "children": [
      "children"
+    ],
+    "disability": [
+     "visually impaired"
     ]
    }
   },
@@ -20186,7 +20229,7 @@
      "welfare"
     ],
     "disability": [
-     "rehabilitation"
+     "people of determination"
     ]
    }
   },
@@ -20204,7 +20247,7 @@
      "vocational"
     ],
     "disability": [
-     "rehabilitation"
+     "people of determination"
     ]
    }
   },
@@ -21723,6 +21766,7 @@
    "themes": [
     "children",
     "culture",
+    "disability",
     "health"
    ],
    "evidence": {
@@ -21734,6 +21778,9 @@
     ],
     "children": [
      "children"
+    ],
+    "disability": [
+     "cerebral palsy"
     ]
    }
   },
@@ -21773,11 +21820,15 @@
    "name": "Saudi Bahraini Institute for the Blind",
    "country": "Bahrain",
    "themes": [
+    "disability",
     "education"
    ],
    "evidence": {
     "education": [
      "education"
+    ],
+    "disability": [
+     "visually impaired"
     ]
    }
   },
@@ -23506,7 +23557,7 @@
    "evidence": {
     "disability": [
      "blind",
-     "rehabilitation"
+     "visually impaired"
     ]
    }
   },
@@ -23519,7 +23570,8 @@
    ],
    "evidence": {
     "disability": [
-     "blind"
+     "blind",
+     "visually impaired"
     ]
    }
   },
@@ -23532,7 +23584,8 @@
    ],
    "evidence": {
     "disability": [
-     "blind"
+     "blind",
+     "visually impaired"
     ]
    }
   },
@@ -23545,7 +23598,8 @@
    ],
    "evidence": {
     "disability": [
-     "blind"
+     "blind",
+     "visually impaired"
     ]
    }
   },
@@ -23575,8 +23629,7 @@
      "children"
     ],
     "disability": [
-     "disabilities",
-     "rehabilitation"
+     "disabilities"
     ]
    }
   },
@@ -25600,15 +25653,11 @@
    "name": "Bashaer Al Khair Society",
    "country": "Kuwait",
    "themes": [
-    "children",
-    "disability"
+    "children"
    ],
    "evidence": {
     "children": [
      "young"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },
@@ -27185,7 +27234,8 @@
    ],
    "evidence": {
     "disability": [
-     "blind"
+     "blind",
+     "visually impaired"
     ]
    }
   },
@@ -27194,6 +27244,7 @@
    "name": "Kuwaiti Association for Learning Differences",
    "country": "Kuwait",
    "themes": [
+    "disability",
     "education"
    ],
    "evidence": {
@@ -27201,6 +27252,9 @@
      "educational",
      "learning",
      "students"
+    ],
+    "disability": [
+     "learning differences"
     ]
    }
   },
@@ -27803,7 +27857,6 @@
    "country": "Saudi Arabia",
    "themes": [
     "children",
-    "disability",
     "education",
     "health"
    ],
@@ -27817,9 +27870,6 @@
     ],
     "children": [
      "youth"
-    ],
-    "disability": [
-     "rehabilitation"
     ]
    }
   },

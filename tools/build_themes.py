@@ -45,6 +45,11 @@ innovation 6 per cent, young 11 per cent. Those are the residue of any keyword m
 term carries the right sense in the large majority. Also checked and clean: aid, art, eye, mental,
 hearing, blood, special needs, language, learning, inclusive.
 
+"rehabilitation" WENT LATER. 18 rows had the disability tag from that word alone, and only two of
+them, both hospitals, were about disability: the rest were prisoners, addiction, victims of
+violence, refugees and, in one row, sea turtles. Two longer phrases keep the hospitals. "people of
+determination", the official term in the United Arab Emirates, was missing and is in now.
+
 THE FIRST FOUR REMOVALS, from the original audit.
 "charitable" drove 311 of the welfare rows and names the vehicle rather than the cause: "the Al
 Jomaih charitable foundations", "family charitable and endowment giving". "family" drove 260 of the
@@ -117,8 +122,9 @@ THEMES = [
      {"dac": None, "fts": "Child Protection"}),
     ("disability", "Disability and inclusion",
      ["disability", "disabilities", "disabled", "autism", "blind", "blindness", "deaf",
-      "hearing", "wheelchair", "rehabilitation", "special needs", "inclusive",
-      "down"],
+      "hearing", "wheelchair", "special needs", "people of determination",
+      "visually impaired", "cerebral palsy", "learning differences", "inclusive", "down",
+      "medical rehabilitation", "rehabilitation and long-term medical care"],
      {"dac": None, "fts": "Protection"}),
     ("women", "Women and girls",
      ["women", "woman", "girls", "girl", "mothers", "maternal", "widows", "gender"],
