@@ -809,6 +809,10 @@ footer.sig .sig-cols p{justify-content:center}
 #state button:hover{border-color:var(--accent)}
 noscript p{padding:var(--s5) 0;font:400 15px/1.6 var(--sans);color:var(--ink-2);margin:0}
 main{padding-bottom:var(--s5)}
+/* ONE SCREEN HELD WHILE LOADING, so the footer does not first appear under the loading line and
+   then get pushed down by the page it was waiting for. Gone as soon as there is content. */
+body:has(#state:not([hidden])) main,
+body:has(#news:not([hidden]) .n-load) main{min-height:100vh}
 [hidden]{display:none !important}
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms !important;animation-duration:.01ms !important}
@@ -2284,8 +2288,10 @@ body:has(#l1:not([hidden])) .pbar{display:none}
 @media (max-width:600px){
   .l2head{padding-top:14px;margin-bottom:20px}
   .l2head .inner{padding-top:22px;padding-bottom:16px}
-  /* 16 above and 16 below plus 16 of padding is three gaps doing one gap's work */
-  #selname{margin-top:8px;margin-bottom:6px;padding-bottom:0}
+  /* 16 above and 16 below plus 16 of padding is three gaps doing one gap's work. The padding
+     keeps 12 because the coloured bar is drawn inside it: at 0 it ran through the g of Register
+     and the Q of Qatar. */
+  #selname{margin-top:8px;margin-bottom:6px;padding-bottom:12px}
   .pagetab{margin-top:8px}
 }
 
@@ -3377,7 +3383,7 @@ document.addEventListener('DOMContentLoaded',function(){
          the moment a search or a filter is running and the answer is the list itself. -->
     <div class="cats" id="cats" aria-labelledby="cats-title" hidden>
       <div class="cats-head">
-        <h3 class="cats-title" id="cats-title">Organisation categories</h3>
+        <h2 class="cats-title" id="cats-title">Organisation categories</h2>
         <!-- PHONE ONLY. Measured at 390x844: this index is 789px tall, nearly a whole extra
              screen, and on the register it sits between the search box and the first result. A
              reader who came to search scrolls past a wall of 26 tiles to reach the list. It does
@@ -3484,6 +3490,10 @@ var PER_PAGE=20, page=1, current=null, filtered=[], writing=false;
    results and is reset whenever the results themselves change, which is the difference
    between appending to a list and appending to a different list. */
 var mShown=0;
+/* the page the reader asked for, which can be further on than the one on screen: a shared link to
+   page two of a meaning search is first drawn from the word matches, and those can be fewer. page
+   is clamped to what is there, this is not, so the ranked answer can still open where it was sent. */
+var askedPage=1;
 var timer=null, seq=0;
 
 function el(id){ return document.getElementById(id); }
@@ -4340,7 +4350,9 @@ function fillPick3(sel){
     loadThemes().then(function(ok){
       if(!ok || current !== sel) return;
       fillPick3(sel);
-      if(el("pick3").value) apply(false);
+      /* refreshSearch and not apply, because a meaning search may already be running on controls
+         that had no focus in them, and its answer would land over this one unfiltered */
+      if(el("pick3").value) refreshSearch(false);
     });
     return;
   }
@@ -4385,6 +4397,15 @@ function computeFiltered(sel,c){
     SC.set(r,sc);
     (sc.tier===3 ? loose : strict).push(r);
   });
+  /* "e&" is a whole name and leaves plan() no word to look for, so what was typed is tried as the
+     start of a name before the answer is everything. Two characters or more: one is mid-word. */
+  if(!P && c.q){
+    var raw=el("q").value.trim().toLowerCase();
+    var named=raw.length<2 ? [] : strict.filter(function(r){
+      return val(r,"name").toLowerCase().indexOf(raw)===0;
+    });
+    if(named.length) strict=named;
+  }
   /* Every word beats some of the words.  The partial set is offered only when nothing
      at all carries the whole query, and it is labelled when it is: without that rule a
      search for "clean water" abandoned its 3 real answers and returned 56 rows that
@@ -4400,7 +4421,8 @@ function computeFiltered(sel,c){
        without it. */
     out.sort(function(a,b){
       var x=SC.get(a), y=SC.get(b);
-      return (y.s-x.s) || val(a,"name").localeCompare(val(b,"name"),"en",{sensitivity:"base"});
+      /* an organisation typed by its exact name is the answer, however many others share its words */
+      return (NORM.get(b).nm===P.q)-(NORM.get(a).nm===P.q) || (y.s-x.s) || val(a,"name").localeCompare(val(b,"name"),"en",{sensitivity:"base"});
     });
   }else{
     out.sort(function(a,b){
@@ -4470,7 +4492,7 @@ function snippetFor(r){
 }
 function apply(resetPage){
   if(!current) return;
-  if(resetPage!==false) page=1;
+  if(resetPage!==false) page=askedPage=1;
   /* A NEW SET OF RESULTS IS A NEW LIST. Keeping the window open across a filter change would show
      240 rows of a 30-row answer and read as though the filter had not worked. */
   if(resetPage!==false) mShown=0;
@@ -4599,6 +4621,14 @@ function pageWindow(cur,total){
   if(to<total-1) out.push("gap");
   out.push(total);
   return out;
+}
+/* Where a turned page starts. The top of the page everywhere except the Atlas, where the list sits
+   under about 3,000px of briefing: a reader who was in the list goes to the top of the list. */
+function pageTop(){
+  var w=el("listwrap"), at=w.getBoundingClientRect().top;
+  if(current.kind==="a" && current.slug==="all" && !w.hidden
+     && at<window.innerHeight && at+window.scrollY>window.innerHeight) w.scrollIntoView();
+  else window.scrollTo(0,0);
 }
 function buildPager(){
   var nav=el("pager");
@@ -5034,7 +5064,8 @@ function fillPick(sel){
 }
 
 /* ---------- routing ---------- */
-var SLUGS={c:{},t:{}};
+/* bare maps, so #/c/constructor finds nothing rather than what every object inherits */
+var SLUGS={c:Object.create(null),t:Object.create(null)};
 function buildSlugs(){
   function add(kind,list){
     list.forEach(function(item){
@@ -5217,7 +5248,7 @@ function route(){
 
   var sameSelection = current && current.kind===sel.kind && current.slug===sel.slug;
   /* a different selection is a different page, so an opened list does not carry over */
-  if(!sameSelection) listOpen=false;
+  if(!sameSelection){ listOpen=false; mShown=0; }
   current=sel;
   var p=parseQuery(qs);
 
@@ -5239,7 +5270,7 @@ function route(){
   el("f-email").checked=has.indexOf("email")>-1;
   el("f-phone").checked=has.indexOf("phone")>-1;
   el("f-website").checked=has.indexOf("website")>-1;
-  page=Math.max(1,parseInt(p.p,10)||1);
+  page=askedPage=Math.max(1,parseInt(p.p,10)||1);
 
   el("l1").hidden=true;
   el("l2").hidden=false;
@@ -5249,6 +5280,8 @@ function route(){
      here is the one thing that is about this selection rather than about the URL: a route whose
      whole purpose is the list should not arrive behind a button offering to reveal it. */
   if(sel.kind==="a" && sel.slug==="list") listOpen = true;
+  /* and a link to page two of the list is a link to the list, so the Atlas opens it too */
+  if(page>1) listOpen = true;
   if(sel.kind==="c"){
     paintWash(sel.name); paintPage(sel.name); setPlate(sel.name);
   }else if(sel.kind==="a"){
@@ -5306,7 +5339,7 @@ function route(){
       }, 220);
     })(current);
   }
-  window.scrollTo(0,0);
+  if(sameSelection) pageTop(); else window.scrollTo(0,0);
   /* moving focus on every paging click would fight the reader, so the heading is
      only announced when the selection itself changes */
   if(!sameSelection) el("selname").focus();
@@ -5494,6 +5527,7 @@ function inScope(r, sel, c){
   var field = (sel.kind === "c") ? "city" : "country";
   if(c.pick && val(r, field) !== c.pick) return false;
   if(c.pick2 && val(r, "type") !== c.pick2) return false;
+  if(c.theme && !rowHasTheme(r, c.theme)) return false;
   if(c.email && !val(r, "email")) return false;
   if(c.phone && !val(r, "phone")) return false;
   if(c.website && !val(r, "website")) return false;
@@ -5602,9 +5636,9 @@ function abandonSearch(){
    for a question they had asked in meaning, with their words still in the box and nothing
    saying the ranking had been thrown away. Every route back into a filtered list goes
    through here, so the two can no longer drift apart. */
-function refreshSearch(){
+function refreshSearch(resetPage){
   abandonSearch();
-  apply(true);
+  apply(resetPage);
   if(el("q").value.trim().length >= AI_MIN_CHARS){
     aiPending = true;
     render();                       /* so the empty state says looking, not nothing */
@@ -5620,6 +5654,12 @@ function setAiNote(text, state){
   n.textContent = text || "";
   n.hidden = !text;
   n.className = "ainote" + (state ? " " + state : "");
+}
+
+/* the word matches are only mentioned when there are some. With none, the line said "these are
+   word matches" directly above "Nothing in this selection matches that". */
+function wordNote(why){
+  setAiNote(why + (filtered.length ? ", so these are word matches." : "."), "quiet");
 }
 
 function runMeaningSearch(){
@@ -5644,7 +5684,7 @@ function runMeaningSearch(){
       if(mySeq !== aiSeq || current !== sel) return;
       if(!ready){
         aiPending = false; render();
-        setAiNote("Meaning search is unavailable, so these are word matches.","quiet");
+        wordNote("Meaning search is unavailable");
         return;
       }
       if(mySeq !== aiSeq || current !== sel) return;
@@ -5667,8 +5707,7 @@ function runMeaningSearch(){
         aiPending = false; render();
         /* distinct wording on purpose: the reranker has its own refusal, and when both
            said the same thing a diagnosis blamed the wrong gate for a whole round */
-        setAiNote("That does not look like something this register covers, so these "
-          + "are word matches.","quiet");
+        wordNote("That does not look like something this register covers");
         return;
       }
       /* the vector pass is only a shortlist; the cross-encoder decides */
@@ -5733,16 +5772,21 @@ function runMeaningSearch(){
              deciding what to read FIRST.  It is not entitled to decide what the register
              contains.  So the ranked ones lead and every remaining word match follows. */
           var words = computeFiltered(sel, c);
+          /* and an exact name leads even when the model never shortlisted it */
+          words.forEach(function(r){
+            if(lexicalPin(r, q) === 0 && rowsOut.indexOf(r) < 0) rowsOut.unshift(r);
+          });
           var seen = new Set(rowsOut);
           var ranked = rowsOut.length;
           words.forEach(function(r){ if(!seen.has(r)){ seen.add(r); rowsOut.push(r); } });
           aiPending = false;
           aiRanked = true;
           filtered = rowsOut;
-          page = 1;
+          page = askedPage;
           seq++;
           clear(el("recs"));
           render();
+          writeHash(true);             /* the page on screen and the page in the address agree */
           var extra = rowsOut.length - ranked;
           /* computeFiltered has just told us whether anything carried the whole query, and
              that fact has to survive into this note: the tally said "these match part of it"
@@ -5787,8 +5831,7 @@ function runMeaningSearch(){
         if(mySeq === aiSeq && current === sel){
           aiPending = false;
           render();
-          setAiNote("Meaning search is unavailable just now, so these are word matches.",
-            "quiet");
+          wordNote("Meaning search is unavailable just now");
         }
       });
   }
@@ -5807,8 +5850,7 @@ function runMeaningSearch(){
       if(mySeq === aiSeq && current === sel){
         aiPending = false;
         render();
-        setAiNote("Meaning search is unavailable just now, so these are word matches.",
-          "quiet");
+        wordNote("Meaning search is unavailable just now");
       }
     });
 }
@@ -5915,6 +5957,9 @@ function sigChime(){
   }catch(e){}
 }
 
+/* a click asking for a new tab or window is the browser's, not ours: the href is real */
+function modified(e){ return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey; }
+
 function wire(){
   /* the home search is an explicit submit, not typeahead: it navigates once to the
      all-register results and lets that page run the meaning search, so the free Worker
@@ -5980,16 +6025,17 @@ function wire(){
     if(!e.target.closest) return;
     var a=e.target.closest("a[data-page]");
     if(!a || !current) return;
+    if(modified(e)) return;
     e.preventDefault();
     clearTimeout(timer);
-    page=Math.max(1,parseInt(a.getAttribute("data-page"),10)||1);
+    page=askedPage=Math.max(1,parseInt(a.getAttribute("data-page"),10)||1);
     /* Only recompute when the list on screen IS the word-match list. When a meaning
        search has ranked it, recomputing threw that ranking away, so page two of an
        answer quietly became page two of a different list. */
     if(!aiRanked) filtered=computeFiltered(current,readControls());
     render();
     writeHash(false);
-    window.scrollTo(0,0);
+    pageTop();
   });
   /* THE WORDMARK IS A LINK HOME AND HAD NO LISTENER, so clicking the site's own name in the
      product bar only appended a # and scrolled to the top. It shares this handler now. */
@@ -5997,9 +6043,14 @@ function wire(){
     var a=document.getElementById(id);
     if(!a) return;
     a.addEventListener("click",function(e){
+      if(modified(e)) return;
       e.preventDefault();
       /* showL1(true) both renders the portal and replaceStates the fragment away. Setting
-         location.hash="" is what left the bare #, so it is not used here. */
+         location.hash="" is what left the bare #, so it is not used here. The push comes first
+         so that what it replaces is a new step and not the page the reader was on: without it
+         Back skipped that page, or left the site when it was the first one. */
+      if(location.hash && history.pushState)
+        history.pushState(null,"",location.pathname+location.search);
       showL1(true);
     });
   });
@@ -6054,6 +6105,53 @@ function wire(){
     }
   });
   window.addEventListener("hashchange",route);
+  /* Back and Forward raise no hashchange when the two addresses also differ before the #, which
+     they do when one of them is an Atlas view (?view=) and the other is not: the address moved and
+     the page under it did not. So a step is checked against what is on screen once hashchange has
+     had its turn. */
+  window.addEventListener("popstate",function(){
+    setTimeout(function(){
+      var shown=current ? hashFor(page) : el("l1").hidden ? null : "";
+      if(location.hash!==shown) route();
+    },50);
+  });
+  /* TURNING A PHONE CROSSES THE 600px LINE WITH A LIST OPEN, and the two ways of seeing more rows
+     are only ever built by render(). Turned sideways, a country lost Show more and was given no
+     page numbers, so 669 of 689 rows could not be reached. The list is redrawn for the new width
+     at the row the reader had reached, and a record they had open is still open. Browsers lose
+     the scroll position as the phone turns, some by a few rows and some back to the search bar,
+     so a record open near by is taken as the place. */
+  var line=window.matchMedia && window.matchMedia("(max-width:600px)"), upright=phoneList();
+  function crossed(){
+    var phone=phoneList();
+    /* printing lays the page out at paper width and back again, which is not a turn */
+    if(phone===upright || window.matchMedia("print").matches) return;
+    upright=phone;
+    if(!current) return;
+    var wrap=el("listwrap"), list=el("recs");
+    var from=phone ? (page-1)*PER_PAGE : 0, at=0, open=[], k;
+    while(at<list.children.length-1 && list.children[at].getBoundingClientRect().bottom<0) at++;
+    for(k=0;k<list.children.length;k++)
+      if(list.children[k].firstChild.getAttribute("aria-expanded")==="true") open.push(from+k);
+    at+=from;
+    if(open.length && window.scrollY && (at===from || Math.abs(open[0]-at)<PER_PAGE)) at=open[0];
+    page=askedPage=Math.floor(at/PER_PAGE)+1;
+    mShown=page*PER_PAGE;
+    render();
+    writeHash(true);
+    from=phone ? 0 : (page-1)*PER_PAGE;
+    open.forEach(function(n){
+      var row=list.children[n-from];
+      if(!row) return;
+      row.firstChild.setAttribute("aria-expanded","true");
+      row.lastChild.hidden=false;
+    });
+    if(at && !wrap.hidden && wrap.getBoundingClientRect().top<window.innerHeight)
+      window.scrollTo(0,list.children[at-from].getBoundingClientRect().top+window.scrollY-8
+        -(phone ? el("controls").getBoundingClientRect().height : 0));
+  }
+  if(line && line.addEventListener) line.addEventListener("change",crossed);
+  else if(line && line.addListener) line.addListener(crossed);
 }
 
 /* ---------- boot ---------- */

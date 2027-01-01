@@ -22,10 +22,15 @@ ROWS.forEach(r => {
 });
 E.setCorpus(ROWS, NORM);
 
-/* the same policy computeFiltered uses: every word first, part of them only if none */
+/* the same policy computeFiltered uses: every word first, part of them only if none, an exact
+   name ahead of both, and a name too short to be a word tried as the start of one */
 function search(q) {
   const P = E.plan(q);
-  if (!P) return { rows: ROWS.slice(), partial: false, related: 0 };
+  if (!P) {
+    const raw = q.trim().toLowerCase();
+    const named = raw.length < 2 ? [] : ROWS.filter(r => val(r, 'name').toLowerCase().indexOf(raw) === 0);
+    return { rows: named.length ? named : ROWS.slice(), partial: false, related: 0 };
+  }
   const strict = [], loose = [], SC = new Map();
   ROWS.forEach(r => {
     const sc = E.scoreRow(r, P);
@@ -34,7 +39,8 @@ function search(q) {
     (sc.tier === 3 ? loose : strict).push(r);
   });
   const out = strict.length ? strict : loose;
-  out.sort((a, b) => (SC.get(b).s - SC.get(a).s) ||
+  out.sort((a, b) => (NORM.get(b).nm === P.q) - (NORM.get(a).nm === P.q) ||
+    (SC.get(b).s - SC.get(a).s) ||
     val(a, 'name').localeCompare(val(b, 'name'), 'en', { sensitivity: 'base' }));
   return { rows: out, partial: !strict.length && loose.length > 0,
            related: out.filter(r => SC.get(r).viaSyn).length };
@@ -121,6 +127,18 @@ ok('a name lookup puts the names carrying both words first',
   search('Qatar Foundation').rows.slice(0, 3).every(r =>
     /qatar/i.test(val(r, 'name')) && /foundation/i.test(val(r, 'name'))),
   search('Qatar Foundation').rows.slice(0, 2).map(r => val(r, 'name')).join(' | '));
+
+H('an organisation typed by its own name comes first');
+{
+  /* every twentieth name, because all 1,862 take over a minute on a slow machine, plus the one
+     that was buried at 66 under other rows made of the same three words */
+  const names = ROWS.map(r => val(r, 'name')).filter((_, i) => i % 20 === 0)
+    .concat('Emirates Charitable Association');
+  const late = names.filter(name => top(name) !== name);
+  ok('a listed name leads its own search', late.length === 0,
+    names.length + ' names, ' + late.length + ' late: ' + late.slice(0, 3).join(' | '));
+}
+ok('"e&" finds the two e& rows and not the whole register', n('e&') === 2, n('e&'));
 
 H('the filler words of this domain do not gate the answer');
 ok('"support for widows" returns the widow rows, not widow-and-support rows',
