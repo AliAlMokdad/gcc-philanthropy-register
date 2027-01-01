@@ -843,6 +843,15 @@ main{padding-bottom:var(--s5)}
   .i-rows,.i-cbox{max-height:none !important;overflow:visible !important}
   .i-ctab th{position:static}
   .i-ctl{display:none}
+
+  /* THE MARKS ARE BACKGROUNDS TOO, and a year chart without its columns is six numbers over an
+     empty box. Only the marks are kept. Keeping the panes, or the tint behind a label in the full
+     lists, would print dark under grey text for a reader in dark mode. */
+  #intel i,#i-detail i,#i-regdash i,.i-key b,.oe-key li::before,.oe-tcol.gap{
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* near-white on a band the printer leaves out */
+  header.top .brandline,header.top .brandline a,header.top .brandline .abbr,
+  header.top .kick{color:#000 !important}
 }
 </style>
 <style id="copilot-skin">
