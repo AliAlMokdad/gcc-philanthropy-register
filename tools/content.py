@@ -4,6 +4,8 @@
 
 CONTACT = "connect@gccphilanthropy.org"
 DATED = "21 August 2026"
+# A notice carries the day its own words last changed. One that is not named here keeps DATED.
+DATED_BY = {"privacy": "1 January 2027", "faq": "1 January 2027"}
 
 # The connect form posts here. gccphilanthropy.org is served by GitHub Pages, which cannot run
 # a script, so the receiver lives on the cPanel that already holds the connect@ mailbox. Same
@@ -51,6 +53,12 @@ FORM = {"name": "Name", "email": "Email", "message": "Message", "trap": "Website
         "failed": "Not sent. Nothing was delivered, so please write to " + CONTACT + " instead."}
 
 PRIVACY = [
+ # section 10 promises that a material change is described here, at the top
+ ("p", "Changed on 1 January 2027. Section 3 now says that your choice of light or dark is kept in your "
+       "browser. Section 4 now says that search words are sent as you type them, and that the "
+       "news page takes its feed from GitHub. Sections 6 and 8 now say that some entries are "
+       "about people."),
+
  ("h2", "1", "Who is responsible"),
  ("p", "I, Ali Al Mokdad, operate this site, and I am the data controller for it within the "
        "meaning of the General Data Protection Regulation (EU) 2016/679 (GDPR)."),
@@ -63,9 +71,12 @@ PRIVACY = [
 
  ("h2", "3", "What the site does not do"),
  ("p", "The site sets no cookies. It runs no analytics, no tag manager, no advertising, no "
-       "tracking pixels and no social plug-ins. It stores nothing in your browser: no cookies, "
-       "no local storage, no session storage. There are no user accounts, no logins and no "
+       "tracking pixels and no social plug-ins. There are no user accounts, no logins and no "
        "newsletter."),
+ ("p", "One setting is kept in your browser, and only if you press the light and dark button: "
+       "which of the two you chose, so that the next page opens the same way. It is kept in "
+       "local storage, it is never sent anywhere, and clearing this site's data in your browser "
+       "removes it."),
  ("p", "Nothing on the site asks you for personal data except the connect form, which is "
        "used only if you choose to write. The technical processing that occurs on an ordinary "
        "visit is set out in section 4, and none of it is used to identify you or to build a "
@@ -76,7 +87,8 @@ PRIVACY = [
  ("lead", "4.1 Hosting records.",
        " The site is served by GitHub Pages, a service of GitHub, Inc. (a Microsoft company). "
        "To deliver a page, GitHub receives and may log your IP address, the requested address, "
-       "the time of the request and the identifying string your browser sends. This is "
+       "the time of the request and the identifying string your browser sends. The news page "
+       "also fetches its feed from GitHub, which receives the same details again. This is "
        "technically necessary to serve the site and to protect it from abuse, and is carried "
        "out on the basis of legitimate interests under Article 6(1)(f) GDPR. I do not receive "
        "these records and cannot link them to you."),
@@ -90,8 +102,8 @@ PRIVACY = [
        "a substitute typeface."),
  ("lead", "4.3 Search.",
        " The register carries a search that understands a description rather than only "
-       "keywords. If, and only if, you run a search, the words you type are sent to a search "
-       "service I operate, which runs on Cloudflare Workers, a service of Cloudflare, Inc. "
+       "keywords. If, and only if, you search the register, the words are sent, as you type "
+       "them, to a search service I operate, which runs on Cloudflare Workers, a service of Cloudflare, Inc. "
        "Cloudflare receives your IP address in order to route that request. The basis is legitimate interests under Article 6(1)(f): you asked "
        "for a search, and it cannot be performed without sending the words you typed."),
  ("p", "That service keeps nothing. It has no database and no key-value store, it writes no "
@@ -131,9 +143,8 @@ PRIVACY = [
  ("p", "I keep no records of visitors, so there is nothing about your use of this site to "
        "retain, delete or disclose. Records held by the providers named in section 4 are kept "
        "under their own policies and are outside my control."),
- ("p", "Personal data appearing in a listed contact route is a separate matter. It is kept "
-       "only for as long as the organisation itself still publishes it and it remains "
-       "relevant to the entry, and it is removed sooner on request under section 8."),
+ ("p", "Personal data in an entry is a separate matter. It is kept only for as long as its "
+       "public source still carries it and it remains relevant to the entry, and it is removed sooner on request under section 8."),
 
  ("h2", "7", "Your rights"),
  ("p", "Where personal data concerning you is processed, the GDPR gives you the right to "
@@ -145,15 +156,17 @@ PRIVACY = [
        "answered by telling you so and directing you to the provider that holds the record. I "
        "will answer within one month."),
 
- ("h2", "8", "Organisations listed in the register"),
- ("p", "The register describes organisations, not individuals. Entries carry an organisation "
-       "name, country, city, mandate and its own published contact routes, compiled from "
+ ("h2", "8", "Organisations and people listed in the register"),
+ ("p", "Most entries describe organisations. Some describe individual philanthropists, and "
+       "some organisations' entries name a contact and give that person's role. An entry "
+       "carries a name, country, city, mandate and published contact routes, compiled from "
        "public sources."),
- ("p", "Where a listed contact route identifies a person, for example a named officer or a "
-       "personal mailbox published by the organisation itself, that is personal data and the "
+ ("p", "Where an entry is about a person, or a contact route identifies one, for example a "
+       "named officer or a personal mailbox published by the organisation itself, that is personal data and the "
        "following applies. It is processed on the basis of legitimate interests under Article "
        "6(1)(f), for a public-interest reference work on philanthropic funding in the Gulf. If "
-       "you are that person, you may ask for the detail to be corrected or removed, and you do "
+       "you are that person, you may ask for the detail, or for an entry about you, to be "
+       "corrected or removed, and you do "
        "not need to give a reason. Write to the address in section 1 and it will be dealt with "
        "promptly. Section 8 of the Terms of Use sets out the same route for organisations."),
 
@@ -334,16 +347,18 @@ FAQ = [
  ("q", "How does the search work?"),
  ("a", "Describe what you are looking for in ordinary words, such as scholarships for refugees "
        "or eye care, rather than guessing the name of an organisation. The search reads the "
-       "meaning of the description and ranks mandates against it, and it will return nothing "
+       "meaning of the description and ranks mandates against it, and it will usually return nothing "
        "rather than offer a poor match."),
  ("q", "Where do the search words go?"),
- ("a", "To a search service the register operates, so that the ranking can be computed. They "
-       "are not stored there, nothing is kept in your browser and no profile is built. The "
+ ("a", "To a search service the register operates, as you type them, so that the ranking can be "
+       "computed. They are not stored there and no profile is built. The "
        "privacy policy sets this out, and the practical guidance is short: do not type "
        "anything into the box that you would not want to leave your own machine."),
  ("q", "Does the site track me?"),
- ("a", "No. No cookies, no analytics, no advertising, no accounts. The one third party your "
-       "browser contacts on a normal visit is Google Fonts, which serves the typefaces."),
+ ("a", "No. No cookies, no analytics, no advertising, no accounts. On a normal visit your "
+       "browser contacts GitHub, which hosts the site and its news feed, and Google Fonts, "
+       "which serves the typefaces. The only thing kept in your browser is your choice of "
+       "light or dark, if you make one."),
  ("q", "Can I use the contact details to approach a funder?"),
  ("a", "Yes, for a genuine, individual approach about your work. Not for bulk mail, mailing "
        "lists or automated outreach, which the terms of use prohibit and which would put the "

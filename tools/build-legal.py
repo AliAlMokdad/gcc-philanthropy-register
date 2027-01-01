@@ -254,7 +254,7 @@ def index_list(index_items):
         for anchor, label, t in index_items))
 
 
-def doc_head(h1, standfirst, version=True):
+def doc_head(h1, standfirst, version=True, dated=None):
     """Full width, above the two columns. An empty standfirst renders nothing at all rather
        than an empty paragraph that still takes its margin."""
     out = ['<header class="doc-head"><h1>%s</h1>' % E(h1)]
@@ -262,7 +262,7 @@ def doc_head(h1, standfirst, version=True):
         out.append('<p class="standfirst">%s</p>' % E(standfirst))
     if version:
         out.append('<dl class="meta"><dt>%s</dt><dd>%s</dd></dl>'
-                   % (E(C.FORM["version"]), E(C.DATED)))
+                   % (E(C.FORM["version"]), E(dated or C.DATED)))
     out.append('</header>')
     return "\n".join(out)
 
@@ -283,7 +283,7 @@ for key, h1, tab, standfirst, blocks in PAGES:
     idx = [("s" + b[1], b[1], b[2]) for b in blocks if b[0] == "h2"]
     if not idx:
         idx = [("g-" + slug(b[1]), "", b[1]) for b in blocks if b[0] == "grp"]
-    parts = [doc_head(h1, standfirst)]
+    parts = [doc_head(h1, standfirst, dated=getattr(C, "DATED_BY", {}).get(key))]
     if key in ("faq", "terms"):
         parts.append(notice())
     parts.append('<div class="doc-cols">%s<div class="doc-body">%s</div></div>'
