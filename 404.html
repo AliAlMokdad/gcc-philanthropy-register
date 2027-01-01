@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- GitHub Pages serves this file for every address that does not exist, at any depth, so every
+     path in it starts with a slash. Written by hand: no builder makes it. The bar, the header and
+     the footer are the ones on faq/index.html, and a change there belongs here as well. -->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Gulf Cooperation Council (GCC) Philanthropy</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/svg+xml" href="/gcc-emblem.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="/shared/tokens.css">
+<link rel="stylesheet" href="/shared/chrome.css">
+<link rel="stylesheet" href="/shared/doc.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<script>
+/* THE THEME, BEFORE THE FIRST PAINT. Read the stored choice and stamp it on <html> here, in the
+   head, synchronously, because doing it after load means the page draws in the wrong scheme and
+   then corrects itself, which reads as a fault rather than as a preference.
+   NO CHOICE STORED MEANS NO ATTRIBUTE, and the operating system decides through the media query,
+   which is the right default: a reader who has never touched this control should get what their
+   machine already says. */
+(function(){try{var t=localStorage.getItem('gccp-theme');
+if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+document.addEventListener('DOMContentLoaded',function(){
+  var b=document.querySelector('.themetoggle');if(!b)return;
+  var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme:dark)'):{matches:false};
+  function isDark(){var a=document.documentElement.getAttribute('data-theme');
+    return a?a==='dark':mq.matches;}
+  function label(){b.setAttribute('aria-pressed',isDark()?'true':'false');
+    b.setAttribute('title',isDark()?'Switch to light':'Switch to dark');}
+  label();
+  b.addEventListener('click',function(){
+    /* the next state is the opposite of what is on screen NOW, whether that came from a stored
+       choice or from the machine. Writing the result explicitly means the reader keeps the theme
+       they picked even if they later change their system setting. */
+    var next=isDark()?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    try{localStorage.setItem('gccp-theme',next);}catch(e){}
+    label();
+  });
+});
+</script>
+</head>
+<body>
+<button class="themetoggle" type="button" aria-pressed="false"
+        aria-label="Dark mode" title="Switch to dark"><span class="tt-g tt-moon" aria-hidden="true">🌙</span><span class="tt-g tt-sun" aria-hidden="true">☀️</span></button>
+<div class="pbar">
+  <div class="wrap">
+    <nav aria-label="Products">
+      <a class="pbar-brand" href="/">GCC Philanthropy</a>
+      <ul class="pbar-nav">
+        <li><a href="/#/a/all">Atlas</a></li>
+        <li><a href="/#/a/list">Register</a></li>
+        <li><a href="/#/news">News &amp; Insights</a></li>
+        <li><a href="/toolkit/">Toolkit</a></li>
+        <li><a href="/members/">GCC Countries</a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+<header class="top">
+  <div class="container">
+    <p class="brandline"><a class="home" href="/">Gulf Cooperation Council <span class="abbr">(GCC)</span> Philanthropy</a></p>
+    <p class="kick">United Arab Emirates &middot; Saudi Arabia &middot; Qatar &middot; Kuwait &middot; Bahrain &middot; Oman</p>
+  </div>
+  <span class="pagetab" aria-hidden="true">Not found</span>
+</header>
+<main>
+<div class="doc-wrap"><div class="container"><div class="sheet"><div class="doc">
+<header class="doc-head"><h1>Page not found</h1></header>
+<p>There is no page at this address. These lead back to the site:</p>
+<ul>
+<li><a href="/">Home</a></li>
+<li><a href="/#/a/list">Register</a></li>
+<li><a href="/toolkit/">Toolkit</a></li>
+</ul>
+</div></div></div></div>
+</main>
+<footer class="sig">
+  <div class="wrap">
+    <nav class="sig-cols" aria-label="Site information">
+    <ul class="sig-col sig-col-l">
+      <li><a href="/faq/">FAQ</a></li>
+      <li><a href="/connect/">Connect</a></li>
+    </ul>
+    <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"
+       target="_blank" rel="noopener noreferrer" aria-label="Ali Al Mokdad on LinkedIn"><img
+       src="/ali.jpg" alt="" width="40" height="40" loading="lazy" decoding="async"></a><span
+       class="sig-cred">Owned and managed by <a href="https://www.linkedin.com/in/ali-al-mokdad/"
+       target="_blank" rel="noopener noreferrer">Ali Al Mokdad</a></span></p>
+    <ul class="sig-col sig-col-r">
+      <li><a href="/terms/">Terms of Use</a></li>
+      <li><a href="/privacy/">Privacy Policy</a></li>
+    </ul>
+    </nav>
+  <p class="sig-rights">&copy; 2026 GCC Philanthropy&trade;. All rights reserved.</p>
+</div></footer>
+</body>
+</html>
