@@ -283,7 +283,7 @@ NOT_AID = re.compile(
     r"|\b(?:drills?|exercises?|simulations?|mock)\b(?: \w+){0,4} evacuat\w+"
     r"|\bdispatch(?:es|ed)(?: \w+){0,3} (?:police|officers?|troops|soldiers|delegations?|envoys?"
     r"|(?:security|armed|special) (?:forces|personnel|teams?|guards?))\b"
-    r"|\bevacuat\w+(?: \w+){0,3} (?:its|their|own) (?:own )?(?:citizens|nationals)\b"
+    r"|\bevacuat\w+(?: \w+){0,3} (?:its|their|own) (?:own )?(?:citizens|nationals)\b(?! and\b)"
     r"|\b(?:rehears\w+|practi[sc]\w+)(?: \w+){0,3} evacuat\w+")
 
 
@@ -325,9 +325,9 @@ def help_goes_to(country, text_folded):
 
 
 def destinations_in(text_folded, primary):
-    """Countries named in the headline and the opening of the story. NOT in the source's tags:
-    ReliefWeb tags a story with every country it touches, which printed Myanmar under cooking
-    gas delivered in Bangladesh."""
+    """Countries named in the headline and the description the reader sees. NOT in the source's
+    tags: ReliefWeb tags a story with every country it touches, which printed Myanmar under
+    cooking gas delivered in Bangladesh."""
     out = []
     # Niger State is in Nigeria, Lake Chad is a lake four countries share, and South Sudan is
     # not Sudan
@@ -349,6 +349,18 @@ def destinations_in(text_folded, primary):
     return [c for c in out if c != primary][:8]
 
 
+def destinations_of(shown, opening, primary):
+    """Those countries, and then any that one sentence of the opening lists together, three or
+    more, as receiving help: "winter aid in Yemen, Lebanon, Jordan, Afghanistan and Bangladesh"
+    often stands just below the cut. A single country further down may be a transit point."""
+    out = destinations_in(fold(shown), primary)
+    for s in re.split(r"(?<=[.!?]) +", opening or ""):
+        got = destinations_in(fold(s), primary)
+        if len(got) >= 3 and HELP.search(fold(s)):
+            out += [c for c in got if c not in out]
+    return out[:8]
+
+
 # HOW FAR THE GATE READS. It used to read only the 280 characters the page shows, so a story cut
 # at "the Zakat, Tax and" got past the exclusion for "Zakat, Tax and Customs", and a Qatar
 # Charity agreement whose second giving word came one line later was refused. It does not read
@@ -356,8 +368,8 @@ def destinations_in(text_folded, primary):
 # somewhere in a text that long there is always a "humanitarian". Measured on 339 current
 # stories, reading everything added one real story and three unrelated ones to what this finds.
 GATE_CHARS = 1200
-# ordinary words that are also giving words: they count only where the reader sees them, because
-# further down a football protest "may lodge an appeal" and a factory loan is "financing"
+# ordinary words that are also giving words: on their own they count only where the reader sees
+# them, because further down a football protest "may lodge an appeal" and a loan is "financing"
 EVERYDAY_TERMS = {"commits", "committed", "contribution", "financing", "appeal", "association",
                   "sovereign wealth"}
 # a headline about charity itself: there a law, a licence or an appointment is sector news
@@ -381,10 +393,8 @@ def philanthropy_signals(text_folded, names_funder=False):
     return hits
 
 
-def relevance(text_folded, primary, regional, phil_hits, sector_press=False, seen=None):
-    """Both gates must pass. Returns (admitted, reason). `seen` is the part the reader sees, and
-    the medical and market words refuse a story only there: one "cornea" far down in a report on
-    an aid clinic does not make it a transplant story.
+def relevance(text_folded, primary, regional, phil_hits, sector_press=False):
+    """Both gates must pass. Returns (admitted, reason).
 
     In the philanthropy trade press the subject is given, so one weak word is enough there:
     "Qatar and Gates Foundation deepen ties on maternal healthcare" was refused for having
@@ -394,8 +404,7 @@ def relevance(text_folded, primary, regional, phil_hits, sector_press=False, see
     if not phil_hits:
         return False, "no philanthropy signal"
 
-    seen = text_folded if seen is None else seen
-    med = any_phrase(seen, MEDICAL_VETO)
+    med = any_phrase(text_folded, MEDICAL_VETO)
     if med:
         return False, "transplant or clinical reporting, not sector news (%r)" % med[0]
 
@@ -416,7 +425,7 @@ def relevance(text_folded, primary, regional, phil_hits, sector_press=False, see
         if len(cancelled) >= len(set(phil_hits)):
             return False, "philanthropy signal cancelled by %r" % neg[0]
 
-    econ_veto = any_phrase(seen, ECONOMY_VETO)
+    econ_veto = any_phrase(text_folded, ECONOMY_VETO)
     if econ_veto and not any_phrase(text_folded, ECONOMY_ADMIT):
         # Applied BEFORE the strong-signal test, not after. A sovereign debt story that
         # happens to use the word "programme" or "allocates" was passing on strength alone.
@@ -430,7 +439,7 @@ def relevance(text_folded, primary, regional, phil_hits, sector_press=False, see
     if not strong:
         # only weak, ambiguous vocabulary. Admit it only if an economy-adjacent term makes
         # it genuinely about the philanthropy ecosystem, and never if an economy veto fires.
-        if any_phrase(seen, ECONOMY_VETO):
+        if any_phrase(text_folded, ECONOMY_VETO):
             return False, "reads as a market or corporate-results story"
         if not any_phrase(text_folded, ECONOMY_ADMIT) and \
                 len(set(phil_hits)) < (1 if sector_press else 2):
@@ -1047,11 +1056,17 @@ def normalise(raw, register_index, source_lookup):
     primary, related, regional, evidence = gcc_signals(
         tf, feed_country, fold(title), bool(feed_country and feed_country in GCC))
     gate_tf = fold(title + " · " + opening + " · " + " ".join(raw.get("categories") or []))
-    phil = philanthropy_signals(gate_tf, any(": organisation " in e for e in evidence)
-                                or bool(any_phrase(fold(title), CHARITY_HEADLINE)))
-    phil = [h for h in phil if h not in EVERYDAY_TERMS or has_phrase(tf, h)]
-    ok, why = relevance(gate_tf, primary, regional, phil,
-                        raw.get("source_type_hint") == "trade_publication", tf)
+    sector = raw.get("source_type_hint") == "trade_publication"
+    policy_counts = any(": organisation " in e for e in evidence) \
+        or bool(any_phrase(fold(title), CHARITY_HEADLINE))
+    phil = philanthropy_signals(gate_tf, policy_counts)
+    if set(phil) <= EVERYDAY_TERMS:
+        phil = [h for h in phil if has_phrase(tf, h)]
+    ok, why = relevance(gate_tf, primary, regional, phil, sector)
+    if not ok and (any_phrase(gate_tf, MEDICAL_VETO) or any_phrase(gate_tf, ECONOMY_VETO)):
+        # one "cornea" or "tranche" far down does not undo an aid story that its headline and the
+        # text shown already make, so those two are asked on their own
+        ok, _ = relevance(tf, primary, regional, philanthropy_signals(tf, policy_counts), sector)
     if not ok:
         return None, why
 
@@ -1109,7 +1124,7 @@ def normalise(raw, register_index, source_lookup):
         "translation": None,
         "primary_gcc_country": primary,
         "related_gcc_countries": related[:5],
-        "destination_countries": destinations_in(fold(title + " " + (opening or desc)), primary),
+        "destination_countries": destinations_of(title + " " + desc, opening, primary),
         "primary_topic": topic,
         "related_topics": related_topics(tf, topic),
         "event_type": event_of(tf),

@@ -268,7 +268,7 @@ def merge_items(previous, fresh, schema=SCHEMA_VERSION):
         t = it.get("title") or ""
         # read from the text again, so a better rule also reaches the stories already published
         it["description"] = P.strip_post_tail(it.get("description"), t)
-        # Since schema 2 the countries come from more of the text than is stored, so they are not
+        # Since schema 2 the countries can come from more of the text than is stored, so they are not
         # read again here. Below, a story its source still carries gets them fresh.
         if schema < 2:
             it["destination_countries"] = P.destinations_in(
