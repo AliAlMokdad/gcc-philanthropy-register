@@ -843,6 +843,15 @@ main{padding-bottom:var(--s5)}
   .i-rows,.i-cbox{max-height:none !important;overflow:visible !important}
   .i-ctab th{position:static}
   .i-ctl{display:none}
+
+  /* THE MARKS ARE BACKGROUNDS TOO, and a year chart without its columns is six numbers over an
+     empty box. Only the marks are kept. Keeping the panes, or the tint behind a label in the full
+     lists, would print dark under grey text for a reader in dark mode. */
+  #intel i,#i-detail i,#i-regdash i,.i-key b,.oe-key li::before,.oe-tcol.gap{
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* near-white on a band the printer leaves out */
+  header.top .brandline,header.top .brandline a,header.top .brandline .abbr,
+  header.top .kick{color:#000 !important}
 }
 </style>
 <style id="copilot-skin">
@@ -6202,7 +6211,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
   /* ---------- small builders ---------- */
   function paneHead(title,meta){
     var h=el("header");
-    h.appendChild(el("h4",{cls:"i-t-panel",text:title}));
+    h.appendChild(el("h3",{cls:"i-t-panel",text:title}));
     if(meta) h.appendChild(el("p",{cls:"i-t-meta",text:meta}));
     return h;
   }
@@ -6401,7 +6410,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     OE_STATES.forEach(function(d){
       var card=el("article",{cls:"oe-card"});
       var ge=OE.oda[d], ly=oeLast(ge);
-      card.appendChild(el("h5",{cls:"oe-nm",text:OE.names[d]||d}));
+      card.appendChild(el("h4",{cls:"oe-nm",text:OE.names[d]||d}));
       if(!ly){
         /* Oman and Bahrain are SHOWN, not dropped. Leaving them out of a panel about
            six states would read as though they give nothing, which is not what an
@@ -6657,7 +6666,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
        band cannot be misread as a combined total. Large serif figure, one sentence, one source
        line for the whole band. No cards, no icons, no coloured boxes. */
     var sig=el("section",{cls:"i-sig","aria-labelledby":"i-sig-h"});
-    sig.appendChild(el("h4",{cls:"i-sig-h",id:"i-sig-h",text:"What the evidence shows"}));
+    sig.appendChild(el("h2",{cls:"i-sig-h",id:"i-sig-h",text:"What the evidence shows"}));
     var sigRow=el("div",{cls:"i-sig-row"});
 
     /* every figure is derived here, in front of the reader, from the fields the data contract
@@ -6867,7 +6876,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     var lede=el("div",{cls:"i-lede"});
     var L=el("div",{cls:"i-lede-l"});
     L.appendChild(el("p",{cls:"i-t-eye",text:"Funding intelligence"}));
-    L.appendChild(el("h4",{cls:"i-t-h",id:"intel-overview-h",tabindex:"-1",
+    L.appendChild(el("h3",{cls:"i-t-h",id:"intel-overview-h",tabindex:"-1",
       text:"Humanitarian funding reported from GCC sources"}));
     /* the figure and its three sub-facts are the first signal above the card, which is outside
        every view and therefore always on screen. Repeating them here put $23.42bn twice within
@@ -6905,7 +6914,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     /* BAND B: what it was spent on */
     var band=el("div",{cls:"i-band"});
     band.appendChild(el("div",{cls:"i-bandhead"},[
-      el("h4",{cls:"i-t-panel",text:"What reported funding supports"}),
+      el("h3",{cls:"i-t-panel",text:"What reported funding supports"}),
       el("p",{cls:"i-t-meta",text:m.sectors_count+" sectors reported"})
     ]));
     var all=D.sector_all.slice(), h6=all.slice(0,6);
@@ -6915,7 +6924,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     if(D.sector_unstated>0) parts.push(["No sector stated",D.sector_unstated]);
     var sum=parts.reduce(function(a,d){ return a+d[1]; },0)||1;
     var rib=el("div",{cls:"i-ribbon",role:"img","aria-label":"Sector split: "+
-      parts.map(function(p){ return p[0]+" "+pc(p[1],sum)+" per cent"; }).join(", ")});
+      parts.map(function(p){ return p[0]+" "+pc(p[1],sum)+"%"; }).join(", ")});
     var key=el("div",{cls:"i-key"});
     parts.forEach(function(p,i){
       /* THREE KINDS OF THING, THREE TREATMENTS, because only one of them is a ranked sector.
@@ -7012,7 +7021,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     var p2=el("div",{cls:"i-pane"});
     p2.appendChild(paneHead("Recipient organisation types",
       "Recipient organisation type, covering "+pc(m.recipient_usd,T)+
-      " per cent of the value. A flow naming several recipients counts under each, so these "+
+      "% of the value. A flow naming several recipients counts under each, so these "+
       "shares are not additive."));
     p2.appendChild(rowBars((D.desttype||[]).slice(0,6),"recip",m.recipient_usd));
     three.appendChild(p2);
@@ -7029,7 +7038,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
        ranking to compare against the first. */
     var allTop=sortedAll().slice(0,3);
     var src=el("section",{cls:"i-allsrc"});
-    src.appendChild(el("h4",{cls:"i-t-panel",text:"Largest reported sources overall"}));
+    src.appendChild(el("h3",{cls:"i-t-panel",text:"Largest reported sources overall"}));
     src.appendChild(el("p",{cls:"i-t-meta",
       text:"Every body that reported, states included, merged where one organisation reports "
          + "under more than one name. Shares are of the "+usd(T)+" recorded in total."}));
@@ -7051,7 +7060,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     VIEW.funders.appendChild(src);
 
     fl.appendChild(el("div",{cls:"i-lwhead"},[
-      el("h4",{cls:"i-t-panel",text:"Register organisations in humanitarian reporting"}),
+      el("h3",{cls:"i-t-panel",text:"Register organisations in humanitarian reporting"}),
       el("p",{cls:"i-t-meta",id:"i-lwnote"})
     ]));
     var th=el("div",{cls:"i-thead"});
@@ -7123,11 +7132,31 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     cr.appendChild(cempty);
     var cnote=el("p",{cls:"i-note"});
 
+    /* the names people type, where the source files the country under another one: "Palestine"
+       and "Turkey" both said there was no such country. Lower case, as cnorm leaves them, and
+       matched from the start of a word. */
+    var CTY_ALSO={
+      "Occupied Palestinian Territory":"palestine gaza strip west bank",
+      "T\u00fcrkiye":"turkey",
+      "Viet Nam":"vietnam",
+      "C\u00f4te d'Ivoire":"ivory coast",
+      "United Arab Emirates":"uae",
+      "Democratic Republic of the Congo":"drc dr congo",
+      "Central African Republic":"car",
+      "United States":"usa united states of america",
+      "United Kingdom":"uk great britain",
+      "Myanmar":"burma",
+      "Eswatini":"swaziland",
+      "Timor-Leste":"east timor"
+    };
+    function ctyHit(n,q){
+      return cnorm(n).indexOf(q)>-1 || (" "+(CTY_ALSO[n]||"")).indexOf(" "+q)>-1;
+    }
     function drawCty(){
       var q=cnorm(fil.value||"");
       var floor=Number(thr.value)||0;
       var list=ctyRanked.filter(function(r){
-        return r.v>=floor && (!q || cnorm(r.n).indexOf(q)>-1);
+        return r.v>=floor && (!q || ctyHit(r.n,q));
       });
       ctb.textContent="";
       list.forEach(function(r){
@@ -7156,8 +7185,11 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
          under the words "Every country the data names is listed". */
       var below=ctyRanked.filter(function(r){ return r.v<floor; });
       var belowUsd=below.reduce(function(a,r){ return a+r.v; },0);
+      var oth=(D.dest_other||[]).reduce(function(a,r){ return a+r[1]; },0)-gUsd();
       var glob="What the country list does NOT hold is "+usd(gUsd())
-        + " to global programmes such as WHO, GAVI and UNRWA, which no single country receives.";
+        + " to global programmes such as WHO, GAVI and UNRWA, which no single country receives"
+        + (oth>0 ? ", and "+usd(oth)+" recorded for a region or with no single country stated."
+                 : ".");
       var scope = q
         ? "Filtered to \u201c"+fil.value.trim()+"\u201d. Clear it to see the rest. "
         : below.length
@@ -7192,7 +7224,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       nm(m.countries_reached)+" countries",function(box){
       var two=el("div",{cls:"i-two"});
       var a=el("div"),b=el("div");
-      a.appendChild(el("h5",{cls:"i-dh sector"},[el("i"),document.createTextNode("Sectors")]));
+      a.appendChild(el("h4",{cls:"i-dh sector"},[el("i"),document.createTextNode("Sectors")]));
       /* focusable, or a keyboard cannot scroll past the first eleven of 21 sectors */
       var ah=el("div",{cls:"i-scroll",tabindex:"0",role:"region",
         "aria-label":"Sectors, scrollable"}); a.appendChild(ah);
@@ -7202,7 +7234,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       barList(secs,ah,"sector");
       a.appendChild(el("p",{cls:"i-note",text:"Every sector, plus "+
         usd(D.sector_unstated)+" reported without one."}));
-      b.appendChild(el("h5",{cls:"i-dh country"},[el("i"),
+      b.appendChild(el("h4",{cls:"i-dh country"},[el("i"),
         document.createTextNode("Countries that received GCC funding")]));
       var bh=el("div",{cls:"i-scroll",tabindex:"0",role:"region",
         "aria-label":"Countries reached, scrollable"}); b.appendChild(bh);
@@ -7247,7 +7279,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
           "UNRWA core funding. These have no single recipient country, so they are held out of "+
           "the country list rather than assigned to one."],
         ["An eighth of the money has no sector.",usd(D.sector_unstated)+", "+
-          pc(D.sector_unstated,T)+" per cent of the total, is reported without a sector, so "+
+          pc(D.sector_unstated,T)+"% of the total, is reported without a sector, so "+
           "the sector figures describe the rest."],
         ["Only "+sortedAll().length+" bodies report at all.","Of the "+
           nm(m.register_rows)+" organisations in the register, "+m.register_matched+" appear "+
@@ -7328,6 +7360,9 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       var i=Number(b.parentNode.getAttribute("data-i"));
       sel=(sel===i)?null:i;
       renderList();
+      /* the list was rebuilt, so the button that was pressed is gone and focus with it */
+      var nb=panel.querySelector('#i-list [data-i="'+i+'"] .i-row');
+      if(nb) nb.focus({preventScroll:true});
     });
     panel.querySelector("#i-more").addEventListener("click",function(){
       showAll=!showAll; renderList();
@@ -7388,7 +7423,8 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
        I typed. */
     var fitRaf=null, fitTimer=null;
     function fitSwitcher(){
-      if(!bar.isConnected) return;
+      /* no width means the page section is still hidden, and there is nothing to measure yet */
+      if(!bar.isConnected || !bar.clientWidth) return;
       bar.classList.remove("compact");
       /* +1 for sub-pixel rounding: a strip 0.4px over its box is not a hidden tab */
       if(tabs.scrollWidth > tabs.clientWidth + 1) bar.classList.add("compact");
@@ -7398,6 +7434,10 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       fitRaf=requestAnimationFrame(function(){ fitRaf=null; fitSwitcher(); });
     }
     fitSwitcher();
+    /* and again when the strip gets its width. On a slow phone this panel is built before the
+       register has loaded and shown the section it sits in, so the first measurement found
+       nothing and the tabs stayed cut off. */
+    if(window.ResizeObserver) new ResizeObserver(fitSoon).observe(bar);
     /* fonts land after first paint and change every label's width, so measure again then */
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
     window.addEventListener("resize",function(){
@@ -7493,10 +7533,11 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       /* keep the larger half's descriptive fields, add the money and the flows */
       if(r.usd>cur.usd){
         var keep={usd:cur.usd, flows:cur.flows, paid:cur.paid, commitment:cur.commitment,
-                  names:cur.names};
+                  names:cur.names, dest:cur.dest, sector:cur.sector, years:cur.years};
         for(var k2 in r) cur[k2]=r[k2];
         cur.usd=keep.usd; cur.flows=keep.flows; cur.paid=keep.paid;
         cur.commitment=keep.commitment; cur.names=keep.names;
+        cur.dest=keep.dest; cur.sector=keep.sector; cur.years=keep.years;
       }
       cur.usd=(cur.usd||0)+(r.usd||0);
       cur.flows=(cur.flows||0)+(r.flows||0);
@@ -7505,7 +7546,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       cur.names.push(r.fts);
       /* the breakdowns merge too, or the panel opens on a total of $46.6m above a list of
          sectors and countries adding to $43.4m, and the reader is right to trust neither */
-      ["dest","sector","years"].forEach(function(f){
+      ["dest","sector"].forEach(function(f){
         if(!Array.isArray(r[f])) return;
         var by={}, out=[];
         (cur[f]||[]).concat(r[f]).forEach(function(pair){
@@ -7516,6 +7557,13 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
         out.sort(function(a,b){ return b[1]-a[1]; });
         cur[f]=out;
       });
+      /* years is an object, not a list of pairs, and it still points at D.rows on the first
+         merge. A new object, or the money would grow on every redraw. */
+      var ys={};
+      [cur.years,r.years].forEach(function(o){
+        for(var y in (o||{})) ys[y]=(ys[y]||0)+(o[y]||0);
+      });
+      cur.years=ys;
     });
     var rows=order;
     rows.sort(function(x,y){
@@ -7544,8 +7592,10 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     }
     var rows=showAll?all:all.slice(0,TOP);
     var traced=all.reduce(function(a,r){ return a+r.usd; },0) || 1;
-    rows.forEach(function(r,ri){
-      var i=(D.rows.indexOf(r)>-1) ? D.rows.indexOf(r) : (1000+ri);
+    rows.forEach(function(r){
+      /* the organisation's own place in the data, not its place in the list: these rows are
+         copies, and a number that follows the sort opened a different funder after each one */
+      var i=D.rows.findIndex(function(x){ return x.reg===r.reg; });
       var sub=[];
       if(r.reg_type) sub.push(r.reg_type);
       if(r.multilateral) sub.push("multilateral");
@@ -7629,7 +7679,8 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     kv.appendChild(document.createTextNode(" total. Paid "+fullUsd(r.paid)+
       ". Commitment "+fullUsd(r.commitment)+"."));
     kv.appendChild(el("br"));
-    kv.appendChild(document.createTextNode("Reported to the source as “"+r.fts+"”."));
+    kv.appendChild(document.createTextNode("Reported to the source as “"+
+      (r.names||[r.fts]).join("” and “")+"”."));
     if(r.reg&&r.reg!==r.fts){
       kv.appendChild(el("br"));
       kv.appendChild(document.createTextNode(
