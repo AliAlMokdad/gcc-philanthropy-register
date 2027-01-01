@@ -45,7 +45,7 @@ DECISIONS = os.path.join(ROOT, "news-decisions.json")
 FEED = os.path.join(ROOT, "news-feed.json")
 REGISTER = os.path.join(ROOT, "data.json")
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2          # 2: a story whose source gives only a day says so in published_precision
 FEED_LIMIT = 240          # what the page is served. Older items stay in candidates.
 STALE_HOURS = 12          # beyond this the page says so rather than implying freshness
 
@@ -251,8 +251,8 @@ def source_health(statuses, prev_feed, now_iso):
     return out
 
 
-def merge_items(previous, fresh):
-    """Union by stable id, oldest state preserved.
+def merge_items(previous, fresh, schema=SCHEMA_VERSION):
+    """Union by stable id, oldest state preserved. `schema` is the one `previous` was written in.
 
     The id is a hash of the canonical URL alone, so a corrected headline does not create a
     second copy of the same article. An item already known keeps the record it already had,
@@ -271,8 +271,9 @@ def merge_items(previous, fresh):
         it["description"] = P.strip_post_tail(it.get("description"), t)
         it["destination_countries"] = P.destinations_in(
             P.fold(t + " " + (it["description"] or "")), it.get("primary_gcc_country"))
-        # exactly midnight was a date that had been taken for a time
-        if it.get("published_precision") == "datetime" \
+        # before schema 2, exactly midnight was a date that had been taken for a time. Since then
+        # it is a story that really came out at that minute.
+        if schema < 2 and it.get("published_precision") == "datetime" \
                 and str(it.get("published_at") or "").endswith("T00:00:00Z"):
             it["published_precision"] = "date"
         it.setdefault("_title_key", P.title_key(t))
@@ -356,7 +357,8 @@ def main(argv):
                   "into anything older would delete what is only held there.")
             return 3
         prev_items_for_guard = prev_feed.get("items") or []
-        items, added = merge_items(prev_items_for_guard, items)
+        items, added = merge_items(prev_items_for_guard, items,
+                                   prev_feed.get("schema_version") or 1)
         print("accumulate: %d already known, %d new this run, %d in the union"
               % (len(prev_feed.get("items") or []), added, len(items)))
 
