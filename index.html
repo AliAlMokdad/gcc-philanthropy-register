@@ -6915,7 +6915,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     if(D.sector_unstated>0) parts.push(["No sector stated",D.sector_unstated]);
     var sum=parts.reduce(function(a,d){ return a+d[1]; },0)||1;
     var rib=el("div",{cls:"i-ribbon",role:"img","aria-label":"Sector split: "+
-      parts.map(function(p){ return p[0]+" "+pc(p[1],sum)+" per cent"; }).join(", ")});
+      parts.map(function(p){ return p[0]+" "+pc(p[1],sum)+"%"; }).join(", ")});
     var key=el("div",{cls:"i-key"});
     parts.forEach(function(p,i){
       /* THREE KINDS OF THING, THREE TREATMENTS, because only one of them is a ranked sector.
@@ -7012,7 +7012,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     var p2=el("div",{cls:"i-pane"});
     p2.appendChild(paneHead("Recipient organisation types",
       "Recipient organisation type, covering "+pc(m.recipient_usd,T)+
-      " per cent of the value. A flow naming several recipients counts under each, so these "+
+      "% of the value. A flow naming several recipients counts under each, so these "+
       "shares are not additive."));
     p2.appendChild(rowBars((D.desttype||[]).slice(0,6),"recip",m.recipient_usd));
     three.appendChild(p2);
@@ -7270,7 +7270,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
           "UNRWA core funding. These have no single recipient country, so they are held out of "+
           "the country list rather than assigned to one."],
         ["An eighth of the money has no sector.",usd(D.sector_unstated)+", "+
-          pc(D.sector_unstated,T)+" per cent of the total, is reported without a sector, so "+
+          pc(D.sector_unstated,T)+"% of the total, is reported without a sector, so "+
           "the sector figures describe the rest."],
         ["Only "+sortedAll().length+" bodies report at all.","Of the "+
           nm(m.register_rows)+" organisations in the register, "+m.register_matched+" appear "+
