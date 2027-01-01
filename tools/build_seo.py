@@ -31,6 +31,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 
@@ -127,6 +128,27 @@ def refresh_desc(src, desc):
     share card and the description of one page could quote two different counts."""
     return re.sub(r'(<meta\s+name="description"\s+content=")[^"]*"',
                   lambda m: m.group(1) + esc(desc) + '"', src, count=1)
+
+
+# what a page shows that is not in its own file
+FED_BY = {"index.html": ("data.json", "flows.json", "oecd.json"),
+          "toolkit/index.html": ("toolkit/catalog.json", "toolkit/notes.json")}
+
+
+def last_changed(rel, today):
+    """The day a page last changed, which is what lastmod claims. Stamping the day of the run on
+    all of them said a policy page had changed because a country page had. An uncommitted change
+    counts as today, and without git every page falls back to today."""
+    def git(*args):
+        return subprocess.run(("git",) + args, cwd=ROOT, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    files = (rel,) + FED_BY.get(rel, ())
+    try:
+        if git("status", "--porcelain", "--", *files):
+            return today
+        return git("log", "-1", "--format=%cs", "--", *files) or today
+    except (OSError, subprocess.CalledProcessError):
+        return today
 
 
 def drop_noindex(src):
@@ -313,8 +335,10 @@ def main():
     NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="%s">' % NS]
-    for _, url, _ in pages:
-        sm.append("  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (esc(url), stamp))
+    edited = {rel for rel, new in yield_edits if new != read(os.path.join(ROOT, rel))}
+    for rel, url, _ in pages:
+        day = stamp if rel in edited else last_changed(rel, stamp)
+        sm.append("  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (esc(url), day))
     sm.append("</urlset>")
     sitemap = "\n".join(sm) + "\n"
 
