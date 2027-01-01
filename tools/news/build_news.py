@@ -57,6 +57,13 @@ STALE_HOURS = 12          # beyond this the page says so rather than implying fr
 # printed on every run so the horizon can never quietly discard everything.
 HORIZON_DAYS = 180
 
+# HOW LONG A SOURCE MAY SAY NOTHING before the owner hears about it. Counted in days and not in
+# runs, because ReliefWeb refuses single runs all the time and answers the next one. The run is
+# failed once when a source passes the first number and then once per the second number while it
+# stays silent, never on every run: a red cross twelve times a day is a signal nobody reads.
+SILENT_DAYS = 3
+REMIND_DAYS = 7
+
 
 def jload(path, default=None):
     if not os.path.exists(path):
@@ -207,6 +214,43 @@ def load_previous(argv):
     return d
 
 
+def source_health(statuses, prev_feed, now_iso):
+    """When each enabled source last returned a record. Carried from run to run in the feed.
+
+        last_ok     the last run in which it returned at least one record, or null if that has
+                    never been seen
+        count_from  where the silence is counted from
+        reported    the run that was failed because of this silence, or null
+
+    THE FIRST RUN AFTER THIS WAS ADDED reads a feed with no such block. It takes the last
+    published feed as the starting line: a source that had answered in it is known to have
+    answered then, and one that had not starts its count there instead of being reported at once
+    for a silence nobody had measured."""
+    now = P.parse_iso(now_iso)
+    old = prev_feed.get("source_health") or {}
+    start = prev_feed.get("feed_updated_at")
+    start = start if P.parse_iso(start) else now_iso
+
+    def answered(sts):
+        return {s.get("source_id") for s in sts or [] if s.get("ok") and s.get("records")}
+    now_ok, then_ok = answered(statuses), answered(prev_feed.get("provider_status"))
+
+    def days(iso):
+        return (now - P.parse_iso(iso)).total_seconds() / 86400.0
+    out = {}
+    for s in enabled_sources():
+        sid = s["id"]
+        h = dict(old.get(sid) or {"last_ok": start if sid in then_ok else None,
+                                  "count_from": start, "reported": None})
+        if sid in now_ok:
+            h = {"last_ok": now_iso, "count_from": now_iso, "reported": None}
+        elif days(h["count_from"]) >= SILENT_DAYS and (
+                not h["reported"] or days(h["reported"]) >= REMIND_DAYS):
+            h["reported"] = now_iso
+        out[sid] = h
+    return out
+
+
 def merge_items(previous, fresh):
     """Union by stable id, oldest state preserved.
 
@@ -292,6 +336,7 @@ def main(argv):
     # adds to the record instead of replacing it.
     newly_found = len(items)
     prev_items_for_guard = []
+    prev_feed = {}
     if fresh_only:
         print("accumulate: --fresh, so this run stands alone")
         added = newly_found
@@ -380,6 +425,12 @@ def main(argv):
     # --offline reads candidates from disk and previously stamped feed_updated_at = now, which
     # cleared the stale notice and told readers the feed had just refreshed when nothing had
     # been fetched at all.
+    #
+    # THE SAME GOES FOR A RUN IN WHICH NO SOURCE ANSWERED. It used to stamp the time of the run,
+    # so a total outage looked like a feed refreshed a minute ago. The old stamp stays. The feed
+    # is still published, because that is where the days of silence are counted.
+    stamp = P.now_iso()
+    ok_sources = len([s for s in statuses if s.get("ok") and s.get("records")])
     if offline:
         cand_meta = jload(CANDIDATES) or {}
         contacted = cand_meta.get("generated_at") or (jload(FEED) or {}).get("feed_updated_at")
@@ -389,12 +440,15 @@ def main(argv):
             return 4
         print("offline: feed_updated_at stays at %s, when the sources were last contacted"
               % contacted)
+    elif not ok_sources and prev_feed.get("feed_updated_at"):
+        contacted = prev_feed["feed_updated_at"]
+        print("NO SOURCE ANSWERED: feed_updated_at stays at %s" % contacted)
     else:
-        contacted = P.now_iso()
+        contacted = stamp
 
     feed = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": P.now_iso(),
+        "generated_at": stamp,
         "feed_updated_at": contacted,
         "ingestion_run_id": rid,
         "registry_version": REGISTRY_VERSION,
@@ -409,6 +463,8 @@ def main(argv):
             "register_names_indexed": len(index),
         },
         "provider_status": [{k: v for k, v in s.items() if k != "url"} for s in statuses],
+        "source_health": (prev_feed.get("source_health") or {}) if offline
+                         else source_health(statuses, prev_feed, stamp),
         "items": feed_items,
     }
 
@@ -417,7 +473,6 @@ def main(argv):
     # with the news, and that is what this checks. A run that simply found nothing new is
     # normal and publishes the unchanged union.
     prev_n = len(prev_items_for_guard)
-    ok_sources = len([s for s in statuses if s.get("ok") and s.get("records")])
     refuse = None
     if not feed_items:
         refuse = "the union is empty, which cannot be right if anything was ever published."

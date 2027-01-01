@@ -23,8 +23,13 @@
 # WHAT HAPPENS IF THIS JOB EVER FAILS.
 # The page falls back to the copy of news-feed.json committed alongside it, so a broken job
 # means the news is out of date, never that the page is broken. And build_news.py refuses to
-# publish an empty or collapsed feed at all: a total provider outage ends the run with no
-# write rather than replacing good data with nothing.
+# publish an empty or collapsed feed at all. When no source answers, it publishes what was
+# already known under the old feed_updated_at, so an outage never looks like fresh news.
+#
+# WHEN THE OWNER IS TOLD. A source that refuses one run is normal and the run stays green. When
+# a source has returned nothing for three days, the last step fails one run, GitHub emails the
+# owner, and after that one run a week is failed for as long as the silence lasts. The feed is
+# already published by then.
 #
 # THE ONE THING THAT IS NOT FULLY UNATTENDED, stated because it would otherwise be a surprise.
 # GitHub's own documentation: "In a public repository, scheduled workflows are automatically
@@ -199,6 +204,7 @@ jobs:
               "feed_updated_at": d.get("feed_updated_at"),
               "items": len(d.get("items") or []),
               "publishers": (d.get("coverage") or {}).get("publishers"),
+              "sources": d.get("source_health"),
               "run": os.environ.get("GITHUB_RUN_ID"),
           }, indent=1) + "\n")
           PY
@@ -229,4 +235,43 @@ jobs:
           tops.sort(key=lambda x: (x["editorial"].get("top_rank") or 99))
           for t in tops:
               print("top %s: %s" % (t["editorial"].get("top_rank"), t["title"][:88]))
+          PY
+
+      - name: Fail the run when a source has been silent for three days
+        # LAST, so the feed is already out and a red result never holds it back. Which silences
+        # are due is decided in build_news.py (source_health), because the answer has to be saved
+        # in the feed for the next run to know it was already reported.
+        env:
+          PUBLISHED: ${{ steps.build.outputs.published }}
+        run: |
+          python - <<'PY'
+          import io, json, os, sys, datetime as dt
+          sys.path.insert(0, "tools/news")
+          from build_news import SILENT_DAYS
+
+          def age(s):
+              t = dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc)
+              return (dt.datetime.now(dt.timezone.utc) - t).total_seconds() / 86400.0
+
+          due = []
+          last = os.path.join(os.environ["RUNNER_TEMP"], "last-feed.json")
+          if os.environ["PUBLISHED"] == "true":
+              d = json.load(io.open("news-feed.json", encoding="utf-8"))
+              for sid, h in d["source_health"].items():
+                  print("%-16s last answered %-22s silent for %.1f days"
+                        % (sid, h["last_ok"] or "(not seen yet)", age(h["count_from"])))
+                  if h["reported"] == d["generated_at"]:
+                      due.append("%s has returned nothing for %d days."
+                                 % (sid, age(h["count_from"])))
+          elif os.path.exists(last):
+              # the build declined: nothing was saved, so this repeats until it is fixed
+              try:
+                  old = age(json.load(io.open(last, encoding="utf-8"))["generated_at"])
+                  if old >= SILENT_DAYS:
+                      due.append("The build has published nothing for %d days." % old)
+              except (ValueError, KeyError):
+                  due.append("The feed on the news-data branch is damaged and must be put back.")
+          for line in due:
+              print("::error title=The news job needs attention::" + line)
+          sys.exit(1 if due else 0)
           PY
