@@ -6168,8 +6168,21 @@ function wire(){
      page numbers, so 669 of 689 rows could not be reached. The list is redrawn for the new width
      at the row the reader had reached, and a record they had open is still open. Browsers lose
      the scroll position as the phone turns, some by a few rows and some back to the search bar,
-     so a record open near by is taken as the place. */
-  var line=window.matchMedia && window.matchMedia("(max-width:600px)"), upright=phoneList();
+     so the row at the top of the screen is noted while the page is still. */
+  var line=window.matchMedia && window.matchMedia("(max-width:600px)"), upright=phoneList(), place=0;
+  function notePlace(){
+    var rows=el("recs").children, lo=0, hi=el("listwrap").hidden ? 0 : rows.length-1, mid;
+    /* under the search bar, which stays on screen upright. A last sliver of a row does not count. */
+    var bar=upright ? el("controls").getBoundingClientRect().height : 0;
+    while(lo<hi){
+      mid=(lo+hi)>>1;
+      if(rows[mid].getBoundingClientRect().bottom<=bar+24) lo=mid+1; else hi=mid;
+    }
+    place=lo;
+  }
+  window.addEventListener("scroll",function(){
+    if(current && phoneList()===upright) notePlace();
+  },{passive:true});
   function crossed(){
     var phone=phoneList();
     /* printing lays the page out at paper width and back again, which is not a turn */
@@ -6177,12 +6190,11 @@ function wire(){
     upright=phone;
     if(!current) return;
     var wrap=el("listwrap"), list=el("recs");
-    var from=phone ? (page-1)*PER_PAGE : 0, at=0, open=[], k;
-    while(at<list.children.length-1 && list.children[at].getBoundingClientRect().bottom<0) at++;
+    var from=phone ? (page-1)*PER_PAGE : 0, open=[], k;
+    var at=from+Math.min(place,Math.max(0,list.children.length-1));
     for(k=0;k<list.children.length;k++)
       if(list.children[k].firstChild.getAttribute("aria-expanded")==="true") open.push(from+k);
-    at+=from;
-    if(open.length && window.scrollY && (at===from || Math.abs(open[0]-at)<PER_PAGE)) at=open[0];
+    if(open.length && window.scrollY && Math.abs(open[0]-at)<PER_PAGE) at=open[0];
     page=askedPage=Math.floor(at/PER_PAGE)+1;
     mShown=page*PER_PAGE;
     render();
@@ -6194,9 +6206,10 @@ function wire(){
       row.firstChild.setAttribute("aria-expanded","true");
       row.lastChild.hidden=false;
     });
-    if(at && !wrap.hidden && wrap.getBoundingClientRect().top<window.innerHeight)
+    if(at && !wrap.hidden && (place || wrap.getBoundingClientRect().top<window.innerHeight))
       window.scrollTo(0,list.children[at-from].getBoundingClientRect().top+window.scrollY-8
         -(phone ? el("controls").getBoundingClientRect().height : 0));
+    notePlace();
   }
   if(line && line.addEventListener) line.addEventListener("change",crossed);
   else if(line && line.addListener) line.addListener(crossed);
