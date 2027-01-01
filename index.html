@@ -7751,17 +7751,17 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
   function renderList(){
     var list=panel.querySelector("#i-list");
     if(!list) return;
-    clear(list);
-    var all=sortedRows();
-    if(!all.length){
-      list.appendChild(el("div",{cls:"i-empty",
     /* the list is emptied and filled again. It keeps its height meanwhile, because on a page that
        was shorter for a moment Chrome moved up, away from the funder just opened. */
     list.style.minHeight=list.offsetHeight+"px";
+    clear(list);
+    var all=sortedRows();
+    if(!all.length){
+      list.style.minHeight="";
+      list.appendChild(el("div",{cls:"i-empty",
         text:"No register organisation appears in the reported funding."}));
       var m0=panel.querySelector("#i-more"); if(m0) m0.hidden=true;
       var n0=panel.querySelector("#i-lwnote"); if(n0) n0.textContent="";
-      list.style.minHeight="";
       return;
     }
     var rows=showAll?all:all.slice(0,TOP);
@@ -7802,11 +7802,11 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       if(sel===i) wrap.appendChild(detail(r,did));
       list.appendChild(wrap);
     });
+    list.style.minHeight="";
     var more=panel.querySelector("#i-more");
     /* "the largest" is only true while the list is sorted by amount. Sorted by name it is
        simply the first twelve. */
     if(more) more.textContent=showAll
-    list.style.minHeight="";
       ? (sortKey==="usd" && sortDir<0 ? "Show the largest "+TOP+" only"
                                       : "Show the first "+TOP+" only")
       : "Show all "+all.length+" funders";
@@ -9000,7 +9000,7 @@ function selectFor(id, label, options, value, onChange, wide, countField){
     s.appendChild(op);
   });
   s.addEventListener("change", function(){
-    onChange(s.value); shown = PAGE_SIZE; writeUrl(); render(id);
+    onChange(s.value); shown = PAGE_SIZE; writeUrl(); render(id, true);
   });
   wrap.appendChild(s);
   return wrap;
@@ -9044,7 +9044,7 @@ function searchNode(id){
       F.q = inp.value.trim().slice(0, 200);
       shown = PAGE_SIZE;
       writeUrl();
-      render(true);            /* keep focus in the field while typing */
+      render(id);
     }, 220);
   });
   wrap.appendChild(inp);
@@ -9091,20 +9091,22 @@ function mastNode(){
   mast.appendChild(sub);
   return mast;
 }
-/* keep: the id of the control just used, or true for whatever holds the cursor. Everything here
-   is rebuilt, so that control is put back at the same height on the screen with the cursor in it.
-   A button that removed itself hands over to the heading of the list it changed. */
-function render(keep){
+/* used: the id of the control just used. Everything here is rebuilt, so that control is put back at
+   the same height on the screen, and the cursor goes back to whatever held it. A reader who has
+   moved on to something outside this page is not pulled back. take: the control gets the cursor
+   even where the browser had not given it, as with a menu in Safari. A button that removes itself
+   names the heading of the list it changed. */
+function render(used, take){
   if(!host) return;
   var cur = document.activeElement, caret = null, height = null;
-  var used = keep === true ? cur && cur.id : keep;
-  if(used && cur && cur.id === used && cur.tagName === "INPUT"){
+  var held = cur && host.contains(cur) && cur.id || (take ? used : "");
+  if(held && cur && cur.id === held && cur.tagName === "INPUT"){
     try{ caret = cur.selectionStart; }catch(e){}
   }
-  var spot = keep && document.getElementById(used || "n-latest-h");
+  var spot = used && document.getElementById(used);
   if(spot && host.contains(spot)) height = spot.getBoundingClientRect().top;
   /* the phone's fold stays open while choices are being made in it */
-  var unfolded = keep && !!host.querySelector(".n-fold[open]");
+  var unfolded = used && !!host.querySelector(".n-fold[open]");
   clear(host);
 
   /* the heading comes first in every state, so a page whose news is late or missing is still
@@ -9212,7 +9214,7 @@ function render(keep){
       F = {country:"", topic:"", period:DEFAULT_PERIOD, source:"", q:""};
       shown = PAGE_SIZE;
       writeUrl();
-      render(true);
+      render("n-latest-h", true);
     });
     res.appendChild(rb);
     sec.appendChild(res);
@@ -9252,7 +9254,7 @@ function render(keep){
       var wb = el("button", {type:"button", cls:"n-reset",
         text:"Search all dates instead"});
       wb.addEventListener("click", function(){
-        F.period = "all"; shown = PAGE_SIZE; writeUrl(); render(true);
+        F.period = "all"; shown = PAGE_SIZE; writeUrl(); render("n-latest-h", true);
       });
       e.appendChild(wb);
       e.appendChild(el("p", {cls:"n-org", text:"or"}));
@@ -9267,7 +9269,7 @@ function render(keep){
     var cb = el("button", {type:"button", cls:"n-reset", text:"Clear filters"});
     cb.addEventListener("click", function(){
       F = {country:"", topic:"", period:DEFAULT_PERIOD, source:"", q:""};
-      shown = PAGE_SIZE; writeUrl(); render(true);
+      shown = PAGE_SIZE; writeUrl(); render("n-latest-h", true);
     });
     e.appendChild(cb);
     main.appendChild(e);
@@ -9278,18 +9280,17 @@ function render(keep){
   sec.appendChild(grid);
   host.appendChild(sec);
 
-  if(keep){
-    var back = document.getElementById(used || "n-latest-h");
-    if(back){
-      /* choosing a country takes the top stories away, and the reader was left in mid-list */
-      if(height !== null && back.getClientRects().length)
-        window.scrollBy(0, back.getBoundingClientRect().top - height);
-      /* on a touch screen a menu is not given the cursor again, because a phone may open it */
-      if(back.tagName !== "SELECT" || !window.matchMedia || !matchMedia("(pointer:coarse)").matches)
-        back.focus({preventScroll:true});
-      if(caret != null && back.setSelectionRange){
-        try{ back.setSelectionRange(caret, caret); }catch(e){}
-      }
+  /* choosing a country takes the top stories away, and the reader was left in mid-list */
+  spot = used && document.getElementById(used);
+  if(spot && height !== null && spot.getClientRects().length)
+    window.scrollBy(0, spot.getBoundingClientRect().top - height);
+  var back = held && document.getElementById(held);
+  /* on a touch screen a menu is not given the cursor again, because a phone may open it */
+  if(back && (back.tagName !== "SELECT" || !window.matchMedia ||
+              !matchMedia("(pointer:coarse)").matches)){
+    back.focus({preventScroll:true});
+    if(caret != null && back.setSelectionRange){
+      try{ back.setSelectionRange(caret, caret); }catch(e){}
     }
   }
 }
