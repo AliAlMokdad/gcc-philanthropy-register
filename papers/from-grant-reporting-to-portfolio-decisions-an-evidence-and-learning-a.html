@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>IATI distinguishes organization data, activity data, budgets, commitments, incoming funds, disbursements, and expenditures. These fields are not interchangeable. OECD evaluation criteria likewise address different questions and are intended to be applied thoughtfully rather than reduced to one score (International Aid Transparency Initiative, n.d.; OECD, 2021).</p>
 <p>The architecture begins with decisions, not data volume. Grant records support transaction and delivery oversight; portfolio evidence supports comparison and allocation; context evidence tests external explanations; and beneficiary or partner evidence tests experience and distribution. Each layer requires a stated use, owner, quality rule, and retention boundary.</p>
 <h2>The evidence architecture</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Decide</th><td>Name the decisions evidence must support.</td></tr>
+<tr><th scope="row">Collect</th><td>Use proportionate grant, portfolio, context, and voice data.</td></tr>
+<tr><th scope="row">Synthesize</th><td>Compare patterns without erasing context.</td></tr>
+<tr><th scope="row">Act</th><td>Assign changes, owners, and dates.</td></tr>
+<tr><th scope="row">Disclose</th><td>Publish methods, results, and limitations responsibly.</td></tr>
+</tbody></table></div>
 <h2>Auditing reports against decisions</h2>
 <p>The institution should audit one year's reports against actual decisions. For each requested indicator or narrative section, ask whether anyone used it, what decision it informed, and whether the evidence arrived in time. Remove requirements that serve no clear accountability or learning purpose. Add evidence only where a decision gap exists. Removing unused requirements can reduce reporting burden and concentrate attention on evidence tied to decisions.</p>
 <h2>Conclusion</h2>
 <p>IATI and OECD guidance show that transactions, activities, outputs, outcomes, and evaluation questions are distinct. A decision-oriented architecture assigns each evidence layer a defined use, source, owner, quality rule, and review point. More reporting is not evidence of better learning unless it changes a documented decision.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>International Aid Transparency Initiative. (n.d.). IATI standard. https://iatistandard.org/en/iati-standard/</li><li>Organisation for Economic Co-operation and Development. (2021). Applying evaluation criteria thoughtfully. OECD Publishing. https://doi.org/10.1787/543e84ed-en</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>International Aid Transparency Initiative. (n.d.). IATI standard. <a href="https://iatistandard.org/en/iati-standard/" target="_blank" rel="noopener noreferrer">https://iatistandard.org/en/iati-standard/</a></li><li>Organisation for Economic Co-operation and Development. (2021). Applying evaluation criteria thoughtfully. OECD Publishing. <a href="https://doi.org/10.1787/543e84ed-en" target="_blank" rel="noopener noreferrer">https://doi.org/10.1787/543e84ed-en</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/impact/from-grant-reporting-to-portfolio-decisions-an-evidence-and-learning-a">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

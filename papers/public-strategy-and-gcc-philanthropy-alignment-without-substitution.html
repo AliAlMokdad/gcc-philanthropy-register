@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Official sources document formal public strategies for nonprofit-sector development in Saudi Arabia and substantial state development-cooperation institutions in Saudi Arabia, Qatar, and the UAE. These sources establish mandates, instruments, and reported activity. They do not demonstrate that any particular philanthropic project caused national-level outcomes (National Center for Non-Profit Sector, n.d.; OECD, 2025, 2026a, 2026b).</p>
 <p>Accordingly, policy alignment is treated as a testable relationship, not proof of merit. A credible alignment claim identifies the exact policy objective, the additional contribution of philanthropic capital, the implementing institution, and the evidence that would distinguish contribution from duplication or substitution.</p>
 <h2>The alignment test</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Read</th><td>Use current official strategies and regulator guidance.</td></tr>
+<tr><th scope="row">Translate</th><td>Convert priorities into a specific contribution claim.</td></tr>
+<tr><th scope="row">Co-design</th><td>Define local and external roles.</td></tr>
+<tr><th scope="row">Differentiate</th><td>Identify grant, contract, aid, or investment.</td></tr>
+<tr><th scope="row">Protect</th><td>Apply mission, neutrality, and evidence gates.</td></tr>
+</tbody></table></div>
 <h2>Testing an alignment claim</h2>
 <p>An alignment claim should be reviewed at three levels. Policy alignment asks whether the objective appears in an authoritative strategy. System alignment asks whether the intervention fits institutions, incentives, and existing services. Delivery alignment asks whether the organization has lawful access and capable partners. A proposal that passes only the first level is still rhetorical. The review should also identify potential duplication and explain why philanthropic capital is additional to public expenditure rather than a substitute for ordinary state responsibility.</p>
 <h2>Conclusion</h2>
 <p>Official strategies and development-cooperation profiles establish policy mandates and institutional channels. They do not prove that a proposed project is additional, effective, or causally responsible for national outcomes. A defensible alignment claim must therefore identify the policy objective, lawful delivery route, distinct philanthropic contribution, and evidence of beneficiary value.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>National Center for Non-Profit Sector. (n.d.). National Center for Non-Profit Sector strategy. Saudi Vision 2030. https://www.vision2030.gov.sa/en/explore/strategies/national-center-for-non-profit-sector-strategy</li><li>Organisation for Economic Co-operation and Development. (2025). Development co-operation profiles: Saudi Arabia. OECD Publishing. https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/development-co-operation-profiles_02ffa45c/saudi-arabia_4e2a52d1/8d6207ae-en.pdf</li><li>Organisation for Economic Co-operation and Development. (2026a). Development co-operation profiles: Qatar. OECD Publishing. https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html</li><li>Organisation for Economic Co-operation and Development. (2026b). Development co-operation profiles: United Arab Emirates. OECD Publishing. https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/united-arab-emirates_f39888ef-en.html</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>National Center for Non-Profit Sector. (n.d.). National Center for Non-Profit Sector strategy. Saudi Vision 2030. <a href="https://www.vision2030.gov.sa/en/explore/strategies/national-center-for-non-profit-sector-strategy" target="_blank" rel="noopener noreferrer">https://www.vision2030.gov.sa/en/explore/strategies/national-center-for-non-profit-sector-strategy</a></li><li>Organisation for Economic Co-operation and Development. (2025). Development co-operation profiles: Saudi Arabia. OECD Publishing. <a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/development-co-operation-profiles_02ffa45c/saudi-arabia_4e2a52d1/8d6207ae-en.pdf" target="_blank" rel="noopener noreferrer">https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/development-co-operation-profiles_02ffa45c/saudi-arabia_4e2a52d1/8d6207ae-en.pdf</a></li><li>Organisation for Economic Co-operation and Development. (2026a). Development co-operation profiles: Qatar. OECD Publishing. <a href="https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html" target="_blank" rel="noopener noreferrer">https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html</a></li><li>Organisation for Economic Co-operation and Development. (2026b). Development co-operation profiles: United Arab Emirates. OECD Publishing. <a href="https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/united-arab-emirates_f39888ef-en.html" target="_blank" rel="noopener noreferrer">https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/united-arab-emirates_f39888ef-en.html</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/foundations/public-strategy-and-gcc-philanthropy-alignment-without-substitution">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

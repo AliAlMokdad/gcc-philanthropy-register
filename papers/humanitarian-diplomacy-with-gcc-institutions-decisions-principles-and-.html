@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>OECD profiles document the use of grants, loans, humanitarian assistance, multilateral channels, and partnerships by Saudi Arabia, Qatar, and the UAE. OCHA guidance documents pooled-fund governance and allocation in humanitarian settings. These sources establish institutional roles and instruments, but they do not show that access, visibility, or financing automatically follow from a diplomatic meeting (OECD, 2025, 2026a, 2026b; United Nations Office for the Coordination of Humanitarian Affairs, 2023).</p>
 <p>The decision process begins with a map of what the counterpart can authorize, influence, fund, or convene. The principled message is then separated from the transaction request. This prevents diplomatic access from being misreported as a funding commitment and allows follow-through to be assessed against recorded decisions.</p>
 <h2>The decision-map disciplines</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Purpose</th><td>Define the humanitarian decision or constraint.</td></tr>
+<tr><th scope="row">Map</th><td>Identify authority, interests, and sensitivities.</td></tr>
+<tr><th scope="row">Position</th><td>Offer lawful contributions matched to mandate.</td></tr>
+<tr><th scope="row">Protect</th><td>Maintain principles and needs-based allocation.</td></tr>
+<tr><th scope="row">Follow</th><td>Record commitments and sustain dialogue.</td></tr>
+</tbody></table></div>
 <h2>Preparing the decision and message maps</h2>
 <p>Preparation should include a decision map and a message map. The decision map identifies what the counterpart can authorize, influence, or convene. The message map contains the humanitarian fact base, the principled position, the specific request, supporting evidence, likely objections, and acceptable alternatives. Teams should rehearse answers to sensitive questions and agree what requires consultation. This reduces improvisation and protects consistency across public and private engagement.</p>
 <h2>Conclusion</h2>
 <p>Official profiles confirm that GCC institutions use multiple development and humanitarian instruments and partnership channels. They do not establish that a meeting, public statement, or relationship produces funding or access. The decision-map method keeps authority, principle, request, commitment, and follow-through analytically separate.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Benthall, J., &amp; Bellion-Jourdan, J. (2003). The charitable crescent: Politics of aid in the Muslim world. I.B. Tauris.</li><li>Organisation for Economic Co-operation and Development. (2025). Development co-operation profiles: Saudi Arabia. OECD Publishing. https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/development-co-operation-profiles_02ffa45c/saudi-arabia_4e2a52d1/8d6207ae-en.pdf</li><li>Organisation for Economic Co-operation and Development. (2026a). Development co-operation profiles: Qatar. OECD Publishing. https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html</li><li>Organisation for Economic Co-operation and Development. (2026b). Development co-operation profiles: United Arab Emirates. OECD Publishing. https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/united-arab-emirates_f39888ef-en.html</li><li>United Nations Office for the Coordination of Humanitarian Affairs. (2023). Country-based pooled funds global guidelines. https://www.unocha.org/publications/report/world/country-based-pooled-funds-global-guidelines</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Benthall, J., &amp; Bellion-Jourdan, J. (2003). The charitable crescent: Politics of aid in the Muslim world. I.B. Tauris.</li><li>Organisation for Economic Co-operation and Development. (2025). Development co-operation profiles: Saudi Arabia. OECD Publishing. <a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/development-co-operation-profiles_02ffa45c/saudi-arabia_4e2a52d1/8d6207ae-en.pdf" target="_blank" rel="noopener noreferrer">https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/06/development-co-operation-profiles_02ffa45c/saudi-arabia_4e2a52d1/8d6207ae-en.pdf</a></li><li>Organisation for Economic Co-operation and Development. (2026a). Development co-operation profiles: Qatar. OECD Publishing. <a href="https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html" target="_blank" rel="noopener noreferrer">https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html</a></li><li>Organisation for Economic Co-operation and Development. (2026b). Development co-operation profiles: United Arab Emirates. OECD Publishing. <a href="https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/united-arab-emirates_f39888ef-en.html" target="_blank" rel="noopener noreferrer">https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/united-arab-emirates_f39888ef-en.html</a></li><li>United Nations Office for the Coordination of Humanitarian Affairs. (2023). Country-based pooled funds global guidelines. <a href="https://www.unocha.org/publications/report/world/country-based-pooled-funds-global-guidelines" target="_blank" rel="noopener noreferrer">https://www.unocha.org/publications/report/world/country-based-pooled-funds-global-guidelines</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/capital/humanitarian-diplomacy-with-gcc-institutions-decisions-principles-and-">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

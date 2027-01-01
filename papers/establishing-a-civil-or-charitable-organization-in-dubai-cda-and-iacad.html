@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>CDA and IACAD official materials establish distinct licensing functions. The IACAD service information supports its stated documents, fee, and processing period as of 2026. It does not guarantee approval or eliminate requests for additional evidence (Community Development Authority, n.d.; Islamic Affairs and Charitable Activities Department, 2026).</p>
 <p>Applicants should verify current requirements at filing and should not use a commercial or free-zone licence as a substitute for nonprofit or charitable authorization.</p>
 <h2>The Dubai route decision</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Purpose</th><td>Classify civil, charitable, religious, or social-care activity.</td></tr>
+<tr><th scope="row">Form</th><td>Choose association or asset-based establishment where applicable.</td></tr>
+<tr><th scope="row">Authority</th><td>Confirm CDA, IACAD, or another competent body.</td></tr>
+<tr><th scope="row">Dependencies</th><td>Map premises and substantive-activity permits.</td></tr>
+<tr><th scope="row">Launch</th><td>Separate licence, event, fundraising, and tax approvals.</td></tr>
+</tbody></table></div>
 <h2>Obtaining classification before commitment</h2>
 <p>Prepare a one-page factual description of founders, activities, beneficiaries, revenue, premises, events, and fundraising. Ask the prospective authority to confirm the applicable route before signing a lease, publishing a launch date, or collecting funds.</p>
 <h2>Conclusion</h2>
 <p>Dubai offers identifiable but distinct civil and charitable routes. Accurate establishment depends on matching the purpose and activity to the correct authority and treating initial approval, final licence, fundraising, and tax status as separate decisions.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Community Development Authority. (n.d.). Issue civil organization license. https://www.cda.gov.ae/en/SocialRegulatoryAndLicensing/LicensingSocialClubs/pages/new-social-club.aspx</li><li>Government of Dubai. (2017). Law No. 12 of 2017 regulating civil society organisations in the Emirate of Dubai. https://www.cda.gov.ae/ar/aboutus/Documents/Civil%20Societies%20in%20Dubai%20-%20Law%20%2812%29%20-%202017%20-%20EN.pdf</li><li>Islamic Affairs and Charitable Activities Department. (2026). New charitable institution licence [Arabic]. https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities</li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2181</li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2792</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Community Development Authority. (n.d.). Issue civil organization license. <a href="https://www.cda.gov.ae/en/SocialRegulatoryAndLicensing/LicensingSocialClubs/pages/new-social-club.aspx" target="_blank" rel="noopener noreferrer">https://www.cda.gov.ae/en/SocialRegulatoryAndLicensing/LicensingSocialClubs/pages/new-social-club.aspx</a></li><li>Government of Dubai. (2017). Law No. 12 of 2017 regulating civil society organisations in the Emirate of Dubai. <a href="https://www.cda.gov.ae/ar/aboutus/Documents/Civil%20Societies%20in%20Dubai%20-%20Law%20%2812%29%20-%202017%20-%20EN.pdf" target="_blank" rel="noopener noreferrer">https://www.cda.gov.ae/ar/aboutus/Documents/Civil%20Societies%20in%20Dubai%20-%20Law%20%2812%29%20-%202017%20-%20EN.pdf</a></li><li>Islamic Affairs and Charitable Activities Department. (2026). New charitable institution licence [Arabic]. <a href="https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities" target="_blank" rel="noopener noreferrer">https://eservices.iacad.gov.ae/services/charities/6/18/licensing-charities</a></li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2181" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2181</a></li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2792" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2792</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/dubai/establishing-a-civil-or-charitable-organization-in-dubai-cda-and-iacad">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

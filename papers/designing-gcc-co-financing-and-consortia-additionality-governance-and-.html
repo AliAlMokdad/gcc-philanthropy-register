@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>QFFD's current EOI mechanism provides a concrete institutional example. It accepts duly constituted organizations, requires English submissions and USD budgets, sets a minimum eligible project size of USD 1.5 million, requires own or external co-funding covering at least 50% of the total budget, evaluates risk and sustainability, and places approved applicants through onboarding and due diligence before a full proposal (Qatar Fund for Development, 2026).</p>
 <p>Those requirements are QFFD-specific and must not be generalized to all GCC funders. Their analytical value is that they show how co-financing changes proposal design: applicants must demonstrate financing diversification, legal and delivery capacity, measurable outcomes, cost-effectiveness, and a viable route from EOI to diligence. A consortium adds value only where contributions, authority, costs, risks, and exit are explicit.</p>
 <h2>The consortium design canvas</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Outcome</th><td>One shared result and theory of change.</td></tr>
+<tr><th scope="row">Contribution</th><td>Capital, access, expertise, legitimacy, or delivery.</td></tr>
+<tr><th scope="row">Authority</th><td>Decisions matched to accountable roles.</td></tr>
+<tr><th scope="row">Economics</th><td>Transparent cost and risk allocation.</td></tr>
+<tr><th scope="row">Adaptation</th><td>Agreed change, dispute, and exit procedures.</td></tr>
+</tbody></table></div>
 <h2>Testing dependencies before signature</h2>
 <p>Before signature, partners should run a dependency and failure exercise. Ask what happens if one contribution is delayed, a co-funder withdraws, a local partner loses access, exchange rates move, or indicators must change. The consortium should know which work packages can proceed, who can approve reallocation, and what must be communicated to each funder. A financing table should show cash timing as well as total commitments because liquidity failure can stop delivery even when the full budget appears funded.</p>
 <h2>Conclusion</h2>
 <p>QFFD's current EOI requirements demonstrate how co-financing can be tested through financing share, cost-effectiveness, organizational capacity, risk, sustainability, and due diligence. Those rules are institution-specific, but the analytical principle generalizes: a consortium has additional value only when partner contributions, authority, cost allocation, dependencies, reporting, adaptation, and exit are explicit.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Arab Foundations Forum. (2024). Advancing Arab philanthropic partnerships and collaboratives. https://arabfoundationsforum.org/wp-content/uploads/2024/02/Advancing-Arab-Philanthropic-Partnerships-and-Collaboratives-Report-T16C06-FINAL.pdf</li><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</li><li>Organisation for Economic Co-operation and Development. (2026a). Development co-operation profiles: Qatar. OECD Publishing. https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html</li><li>Qatar Fund for Development. (2026). Collaborate with us: Submit your expression of interest. https://www.qatarfund.org.qa/expression-of-interest/</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Arab Foundations Forum. (2024). Advancing Arab philanthropic partnerships and collaboratives. <a href="https://arabfoundationsforum.org/wp-content/uploads/2024/02/Advancing-Arab-Philanthropic-Partnerships-and-Collaboratives-Report-T16C06-FINAL.pdf" target="_blank" rel="noopener noreferrer">https://arabfoundationsforum.org/wp-content/uploads/2024/02/Advancing-Arab-Philanthropic-Partnerships-and-Collaboratives-Report-T16C06-FINAL.pdf</a></li><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. <a href="https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf" target="_blank" rel="noopener noreferrer">https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</a></li><li>Organisation for Economic Co-operation and Development. (2026a). Development co-operation profiles: Qatar. OECD Publishing. <a href="https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html" target="_blank" rel="noopener noreferrer">https://www.oecd.org/en/publications/development-co-operation-profiles_04b376d7-en/qatar_8eb760f1-en.html</a></li><li>Qatar Fund for Development. (2026). Collaborate with us: Submit your expression of interest. <a href="https://www.qatarfund.org.qa/expression-of-interest/" target="_blank" rel="noopener noreferrer">https://www.qatarfund.org.qa/expression-of-interest/</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/capital/designing-gcc-co-financing-and-consortia-additionality-governance-and-">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

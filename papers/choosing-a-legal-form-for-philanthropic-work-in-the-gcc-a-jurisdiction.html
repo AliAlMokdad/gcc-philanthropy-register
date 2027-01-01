@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -127,12 +138,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Primary legislation supports a common analytical distinction among membership bodies, asset-based institutions, and special-purpose forms. It does not support treating those categories as interchangeable across borders. The competent authority and application route remain country-specific and, in the UAE, may also be emirate-specific (State of Qatar, 2014, 2020; United Arab Emirates, 2023).</p>
 <p>A comparative table is therefore a screening tool, not a substitute for current local review. The decisive record is the law, executive regulation, service page, and written response of the competent authority applicable to the proposed entity and activity.</p>
 <h2>The legal-form decision record</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Purpose</th><td>Define activities, beneficiaries, and geographic scope.</td></tr>
+<tr><th scope="row">Founders</th><td>Test eligibility and the membership or asset model.</td></tr>
+<tr><th scope="row">Authority</th><td>Identify the registering and activity regulators.</td></tr>
+<tr><th scope="row">Capital</th><td>Specify donations, grants, fees, investments, or endowed assets.</td></tr>
+<tr><th scope="row">Permissions</th><td>Map fundraising, transfers, tax, and reporting separately.</td></tr>
+</tbody></table></div>
 <h2>Running the decision before drafting</h2>
 <p>Prepare a two-page record comparing no more than three feasible forms. For each, cite the current governing instrument, identify disqualifying conditions, list post-registration approvals, and record unresolved questions for the competent authority. Draft constitutional documents only after one route survives that test.</p>
 <h2>Conclusion</h2>
 <p>A defensible legal form follows the proposed institution's function, founders, assets, and regulated activities. The central discipline is to keep the label, the legal personality, the fundraising authority, and the tax position separate until each has been verified.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Government of Dubai. (2017). Law No. 12 of 2017 regulating civil society organisations in the Emirate of Dubai. https://www.cda.gov.ae/ar/aboutus/Documents/Civil%20Societies%20in%20Dubai%20-%20Law%20%2812%29%20-%202017%20-%20EN.pdf</li><li>National Center for Non-Profit Sector. (2024). User guide for establishing a civil association through the Nawa platform [Arabic]. https://ncnp.gov.sa/sites/default/files/2024-03/%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AE%D8%AF%D9%85%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20%D9%86%D9%88%D9%89%20-%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%AA%D8%A3%D8%B3%D9%8A%D8%B3%20%D8%AC%D9%85%D8%B9%D9%8A%D8%A9%20%D8%A3%D9%87%D9%84%D9%8A%D8%A9%20-%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86_0.pdf</li><li>National Center for Non-Profit Sector. (n.d.). Law of civil associations and institutions [Arabic]. https://ncnp.gov.sa/ar/regulations</li><li>Qatar Financial Centre. (n.d.). Foundation regulations. https://qfcra-en.thomsonreuters.com/sites/default/files/net_file_store/QFCRA_11116_VER1.pdf</li><li>State of Qatar. (2020). Decree-Law No. 21 of 2020 on private associations and foundations, repealing Law No. 12 of 2004. Al Meezan Qatar Legal Portal. https://almeezan.qa/EnglishLaws/Decree-Law%20No.%20(21)%20of%202020%20on%20Private%20Associations%20and%20Foundations.pdf</li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2181</li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2792</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Government of Dubai. (2017). Law No. 12 of 2017 regulating civil society organisations in the Emirate of Dubai. <a href="https://www.cda.gov.ae/ar/aboutus/Documents/Civil%20Societies%20in%20Dubai%20-%20Law%20%2812%29%20-%202017%20-%20EN.pdf" target="_blank" rel="noopener noreferrer">https://www.cda.gov.ae/ar/aboutus/Documents/Civil%20Societies%20in%20Dubai%20-%20Law%20%2812%29%20-%202017%20-%20EN.pdf</a></li><li>National Center for Non-Profit Sector. (2024). User guide for establishing a civil association through the Nawa platform [Arabic]. <a href="https://ncnp.gov.sa/sites/default/files/2024-03/%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AE%D8%AF%D9%85%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20%D9%86%D9%88%D9%89%20-%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%AA%D8%A3%D8%B3%D9%8A%D8%B3%20%D8%AC%D9%85%D8%B9%D9%8A%D8%A9%20%D8%A3%D9%87%D9%84%D9%8A%D8%A9%20-%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86_0.pdf" target="_blank" rel="noopener noreferrer">https://ncnp.gov.sa/sites/default/files/2024-03/%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AE%D8%AF%D9%85%20%D9%84%D9%85%D9%86%D8%B5%D8%A9%20%D9%86%D9%88%D9%89%20-%20%D8%AE%D8%AF%D9%85%D8%A9%20%D8%AA%D8%A3%D8%B3%D9%8A%D8%B3%20%D8%AC%D9%85%D8%B9%D9%8A%D8%A9%20%D8%A3%D9%87%D9%84%D9%8A%D8%A9%20-%20%D8%AF%D9%84%D9%8A%D9%84%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86_0.pdf</a></li><li>National Center for Non-Profit Sector. (n.d.). Law of civil associations and institutions [Arabic]. <a href="https://ncnp.gov.sa/ar/regulations" target="_blank" rel="noopener noreferrer">https://ncnp.gov.sa/ar/regulations</a></li><li>Qatar Financial Centre. (n.d.). Foundation regulations. <a href="https://qfcra-en.thomsonreuters.com/sites/default/files/net_file_store/QFCRA_11116_VER1.pdf" target="_blank" rel="noopener noreferrer">https://qfcra-en.thomsonreuters.com/sites/default/files/net_file_store/QFCRA_11116_VER1.pdf</a></li><li>State of Qatar. (2020). Decree-Law No. 21 of 2020 on private associations and foundations, repealing Law No. 12 of 2004. Al Meezan Qatar Legal Portal. <a href="https://almeezan.qa/EnglishLaws/Decree-Law%20No.%20(21)%20of%202020%20on%20Private%20Associations%20and%20Foundations.pdf" target="_blank" rel="noopener noreferrer">https://almeezan.qa/EnglishLaws/Decree-Law%20No.%20(21)%20of%202020%20on%20Private%20Associations%20and%20Foundations.pdf</a></li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. <a href="https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=" target="_blank" rel="noopener noreferrer">https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</a></li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2181" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2181</a></li><li>United Arab Emirates. (2025). Cabinet Resolution No. 5 of 2025 regarding the executive regulations of Federal Decree-Law No. 50 of 2023. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2792" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2792</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/gcc/choosing-a-legal-form-for-philanthropic-work-in-the-gcc-a-jurisdiction">Read in the interactive toolkit</a>
   </div>
@@ -142,7 +159,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

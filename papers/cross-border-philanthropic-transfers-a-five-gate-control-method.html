@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Cross-border controls are grounded in both national law and financial-integrity standards. Bahrain requires ministerial approval for transfers of collected funds abroad and permission to accept foreign donations. Qatar supervises organizations that receive, spend, or send charitable funds. UAE law regulates money transfers of donated funds inside and outside the country. FATF, meanwhile, requires focused and proportionate measures for the subset of nonprofit organizations exposed to terrorist-financing abuse (Financial Action Task Force, 2023; Kingdom of Bahrain, 2013; State of Qatar, 2014; United Arab Emirates, 2021).</p>
 <p>The five gates separate distinct failure modes: strategic eligibility, legal authority, party integrity, delivery capability, and bank readiness. Passing one gate is not evidence that another has been satisfied. The method deliberately records unresolved conditions before signature because a lawful grant agreement cannot by itself make an unauthorized or unbankable transfer executable.</p>
 <h2>The five transfer gates</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Gate 1</th><td>Mission and program fit.</td></tr>
+<tr><th scope="row">Gate 2</th><td>Legal and regulatory route.</td></tr>
+<tr><th scope="row">Gate 3</th><td>Integrity and source-of-funds checks.</td></tr>
+<tr><th scope="row">Gate 4</th><td>Delivery and downstream capability.</td></tr>
+<tr><th scope="row">Gate 5</th><td>Banking readiness and transfer evidence.</td></tr>
+</tbody></table></div>
 <h2>Stop, pause, and proceed criteria</h2>
 <p>Organizations should define stop, pause, and proceed criteria for each gate. A sanctions match, missing authorization, unverifiable bank change, or prohibited purpose may stop the transaction. Incomplete partner documents or unresolved currency treatment may pause it. Minor documentation gaps with strong alternative evidence may proceed under a time-bound condition. Explicit criteria reduce pressure on individual compliance staff and help senior leaders understand why urgency cannot replace a lawful transfer route.</p>
 <h2>Conclusion</h2>
 <p>National law and FATF guidance establish distinct legal, integrity, and proportionality requirements for cross-border nonprofit finance. The five-gate method converts those requirements into separate decisions on fit, authority, parties and funds, delivery, and banking. It creates an auditable basis for stopping, pausing, or proceeding without treating urgency as evidence of legality.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</li><li>Kingdom of Bahrain. (2013). Decree-Law No. 21 of 2013 regulating the collection of money for public purposes [Arabic]. Legislation and Legal Opinion Commission. https://www.legalaffairs.gov.bh/Legislation/HTM/L2113</li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/1500/download</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. <a href="https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf" target="_blank" rel="noopener noreferrer">https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</a></li><li>Kingdom of Bahrain. (2013). Decree-Law No. 21 of 2013 regulating the collection of money for public purposes [Arabic]. Legislation and Legal Opinion Commission. <a href="https://www.legalaffairs.gov.bh/Legislation/HTM/L2113" target="_blank" rel="noopener noreferrer">https://www.legalaffairs.gov.bh/Legislation/HTM/L2113</a></li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. <a href="https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=" target="_blank" rel="noopener noreferrer">https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</a></li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/1500/download" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/1500/download</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/regulation/cross-border-philanthropic-transfers-a-five-gate-control-method">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

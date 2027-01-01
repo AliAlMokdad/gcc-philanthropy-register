@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>The regional evidence describes a movement toward more strategic and institutional forms of giving, including foundations, family offices, professional staff, and longer-term initiatives. It does not provide a complete census of private family giving, much of which is not publicly disclosed. The available evidence does not establish the total size, prevalence, or country ranking of GCC family philanthropy (Centre for Strategic Philanthropy &amp; LGT Private Banking, 2022; Ibrahim &amp; Sherif, 2008).</p>
 <p>The five-function architecture is a governance synthesis rather than a legal template. Its purpose is to expose where founder intent, board authority, management execution, family participation, and independent assurance overlap. Entity-specific duties must still be tested against the founding instrument and applicable national law.</p>
 <h2>Five governance functions</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Intent</th><td>Record founder values and enduring purpose.</td></tr>
+<tr><th scope="row">Authority</th><td>Separate family voice, board decisions, and staff execution.</td></tr>
+<tr><th scope="row">Integrity</th><td>Disclose conflicts and related-party transactions.</td></tr>
+<tr><th scope="row">Succession</th><td>Develop the next generation through staged responsibility.</td></tr>
+<tr><th scope="row">Learning</th><td>Review strategy without rewriting core intent.</td></tr>
+</tbody></table></div>
 <h2>Testing governance before it matters</h2>
 <p>The charter and delegations should be tested through a simulated annual cycle. Use examples such as an urgent request from a respected family associate, a related-party procurement, a proposal outside the declared strategy, and a next-generation member seeking a new thematic portfolio. The test reveals whether the institution can respect relationships while applying consistent standards. The board should record which decisions require principle, which require evidence, and which can remain discretionary.</p>
 <h2>Conclusion</h2>
 <p>Regional sources document institutionalization in GCC philanthropy but do not provide a complete measure of private family giving. The governance method presented here addresses a narrower, verifiable problem: whether purpose, authority, conflicts, management, assurance, and succession are documented well enough to operate beyond one founder or generation.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Centre for Strategic Philanthropy &amp; LGT Private Banking. (2022). Giving in the Gulf Cooperation Council: Evolving towards strategic philanthropy. University of Cambridge Judge Business School. https://www.jbs.cam.ac.uk/wp-content/uploads/2022/10/2022-csp-giving-in-the-gcc.pdf</li><li>Ibrahim, B. L., &amp; Sherif, D. H. (Eds.). (2008). From charity to social change: Trends in Arab philanthropy. American University in Cairo Press. https://doi.org/10.5743/cairo/9789774162077.001.0001</li><li>Johnson, P. D. (2018). Global philanthropy report: Perspectives on the global foundation sector. Harvard Kennedy School, Center for Public Leadership. https://cpl.hks.harvard.edu/files/cpl/files/global_philanthropy_report_final_april_2018.pdf</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Centre for Strategic Philanthropy &amp; LGT Private Banking. (2022). Giving in the Gulf Cooperation Council: Evolving towards strategic philanthropy. University of Cambridge Judge Business School. <a href="https://www.jbs.cam.ac.uk/wp-content/uploads/2022/10/2022-csp-giving-in-the-gcc.pdf" target="_blank" rel="noopener noreferrer">https://www.jbs.cam.ac.uk/wp-content/uploads/2022/10/2022-csp-giving-in-the-gcc.pdf</a></li><li>Ibrahim, B. L., &amp; Sherif, D. H. (Eds.). (2008). From charity to social change: Trends in Arab philanthropy. American University in Cairo Press. <a href="https://doi.org/10.5743/cairo/9789774162077.001.0001" target="_blank" rel="noopener noreferrer">https://doi.org/10.5743/cairo/9789774162077.001.0001</a></li><li>Johnson, P. D. (2018). Global philanthropy report: Perspectives on the global foundation sector. Harvard Kennedy School, Center for Public Leadership. <a href="https://cpl.hks.harvard.edu/files/cpl/files/global_philanthropy_report_final_april_2018.pdf" target="_blank" rel="noopener noreferrer">https://cpl.hks.harvard.edu/files/cpl/files/global_philanthropy_report_final_april_2018.pdf</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/foundations/family-philanthropy-in-the-gcc-governance-succession-and-continuity">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

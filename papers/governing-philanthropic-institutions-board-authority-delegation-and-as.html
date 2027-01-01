@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>The comparative foundation literature shows substantial diversity in legal forms and governance models. Primary GCC law provides more concrete duties: Qatar's amended charitable-activities law requires internal-control systems, periodic review, governance standards, stakeholder disclosure, and public access to final accounts and financial reports. UAE public-welfare-association law and RACA supervision also connect legal status with formal oversight (Johnson, 2018; Regulatory Authority for Charitable Activities, 2025; State of Qatar, 2014; United Arab Emirates, 2023).</p>
 <p>Statutory obligations must be distinguished from board-design recommendations. Reserved matters, delegation schedules, committee mandates, and decision-ready papers are methods for demonstrating who exercised authority and on what evidence. They must be adapted to the entity's governing instrument and regulator.</p>
 <h2>The governance control set</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Purpose</th><td>Mission, donor intent, and prohibited uses.</td></tr>
+<tr><th scope="row">Authority</th><td>Reserved matters and written delegations.</td></tr>
+<tr><th scope="row">Integrity</th><td>Conflicts, related parties, and assurance.</td></tr>
+<tr><th scope="row">Information</th><td>Decision papers and exception-focused dashboards.</td></tr>
+<tr><th scope="row">Renewal</th><td>Evaluation, skills, and succession.</td></tr>
+</tbody></table></div>
 <h2>Building a decision-led board calendar</h2>
 <p>An annual board workplan should link meetings to decisions rather than recurring presentations. One meeting may focus on strategy and external context, another on portfolio evidence, another on risk and assurance, and another on budget and succession. Consent items can cover routine compliance. The chair and executive should agree which papers ask for approval, discussion, or information. This improves preparation and prevents important questions from being crowded out by operational detail.</p>
 <h2>Conclusion</h2>
 <p>Comparative and GCC sources support formal oversight but show that legal forms and duties vary. The practical governance test is whether reserved matters, delegations, conflicts, information, assurance, and succession are explicit and consistent with the governing instrument. This produces a record of who decided, on what evidence, and within which authority.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Johnson, P. D. (2018). Global philanthropy report: Perspectives on the global foundation sector. Harvard Kennedy School, Center for Public Leadership. https://cpl.hks.harvard.edu/files/cpl/files/global_philanthropy_report_final_april_2018.pdf</li><li>National Center for Non-Profit Sector. (n.d.). National Center for Non-Profit Sector strategy. Saudi Vision 2030. https://www.vision2030.gov.sa/en/explore/strategies/national-center-for-non-profit-sector-strategy</li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2181</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Johnson, P. D. (2018). Global philanthropy report: Perspectives on the global foundation sector. Harvard Kennedy School, Center for Public Leadership. <a href="https://cpl.hks.harvard.edu/files/cpl/files/global_philanthropy_report_final_april_2018.pdf" target="_blank" rel="noopener noreferrer">https://cpl.hks.harvard.edu/files/cpl/files/global_philanthropy_report_final_april_2018.pdf</a></li><li>National Center for Non-Profit Sector. (n.d.). National Center for Non-Profit Sector strategy. Saudi Vision 2030. <a href="https://www.vision2030.gov.sa/en/explore/strategies/national-center-for-non-profit-sector-strategy" target="_blank" rel="noopener noreferrer">https://www.vision2030.gov.sa/en/explore/strategies/national-center-for-non-profit-sector-strategy</a></li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. <a href="https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf" target="_blank" rel="noopener noreferrer">https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</a></li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. <a href="https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=" target="_blank" rel="noopener noreferrer">https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</a></li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2181" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2181</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/regulation/governing-philanthropic-institutions-board-authority-delegation-and-as">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

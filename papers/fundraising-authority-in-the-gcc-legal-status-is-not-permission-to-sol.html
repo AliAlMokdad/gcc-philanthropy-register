@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Primary law confirms the central distinction. UAE Federal Law No. 3 of 2021 defines licensed parties separately from entities authorized by a fundraising permit. Qatar's Law No. 15 of 2014, as amended, requires authorization to collect, receive, or disburse donations for a specified purpose and period. Bahrain's Decree-Law No. 21 of 2013 prohibits collection for public purposes without a license, and Saudi Arabia publishes a distinct donation-collection law through the NCNP (Kingdom of Bahrain, 2013; National Center for Non-Profit Sector, 2026; State of Qatar, 2014; United Arab Emirates, 2021).</p>
 <p>The verified rule is not that every GCC jurisdiction uses the same permit. It is that incorporation, public-benefit status, fundraising, receipt of foreign donations, and outward transfer are separate legal questions whose answers depend on jurisdiction, actor, channel, purpose, and date. The campaign authorization memo operationalizes that distinction without replacing local legal advice.</p>
 <h2>Campaign authorization fields</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Entity</th><td>Exact licensed organization and authorized signatories.</td></tr>
+<tr><th scope="row">Activity</th><td>Public solicitation, institutional grant, or contract.</td></tr>
+<tr><th scope="row">Channel</th><td>Website, event, SMS, platform, or bank transfer.</td></tr>
+<tr><th scope="row">Movement</th><td>Domestic receipt, foreign receipt, or outward transfer.</td></tr>
+<tr><th scope="row">Evidence</th><td>Permit, NOC, account, dates, and reporting duties.</td></tr>
+</tbody></table></div>
 <h2>Tracing one campaign end to end</h2>
 <p>A useful control test follows one campaign from board approval to final public report. Review the legal entity, permit, copy, channels, payment route, receipt, ledger, transfer, beneficiary purpose, and closure report. The test should confirm that every public statement can be traced to an authorization and every financial movement to an approved account and purpose. Any break in the chain becomes a corrective action with an owner and deadline.</p>
 <h2>Conclusion</h2>
 <p>Primary law in the reviewed jurisdictions confirms that establishment and fundraising authority are separate questions. The relevant compliance analysis must identify the actor, purpose, channel, account, geography, permit, and reporting duties for the specific campaign. A campaign authorization memo records that analysis but does not replace current jurisdiction-specific advice.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Kingdom of Bahrain. (2013). Decree-Law No. 21 of 2013 regulating the collection of money for public purposes [Arabic]. Legislation and Legal Opinion Commission. https://www.legalaffairs.gov.bh/Legislation/HTM/L2113</li><li>National Center for Non-Profit Sector. (2026). Donation collection law [Arabic]. https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA</li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/1500/download</li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/2181</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Kingdom of Bahrain. (2013). Decree-Law No. 21 of 2013 regulating the collection of money for public purposes [Arabic]. Legislation and Legal Opinion Commission. <a href="https://www.legalaffairs.gov.bh/Legislation/HTM/L2113" target="_blank" rel="noopener noreferrer">https://www.legalaffairs.gov.bh/Legislation/HTM/L2113</a></li><li>National Center for Non-Profit Sector. (2026). Donation collection law [Arabic]. <a href="https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA" target="_blank" rel="noopener noreferrer">https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA</a></li><li>Regulatory Authority for Charitable Activities. (2025). Annual report 2024. <a href="https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf" target="_blank" rel="noopener noreferrer">https://www.raca.gov.qa/Digital%20Library/Raca%20Annual%20Report%202024%20English.pdf</a></li><li>State of Qatar. (2014). Law No. 15 of 2014 regulating charitable activities, as amended by Law No. 4 of 2020 [Arabic]. Al Meezan Qatar Legal Portal. <a href="https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=" target="_blank" rel="noopener noreferrer">https://www.almeezan.qa/LawView.aspx?LawID=6367&amp;language=ar&amp;opt=</a></li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/1500/download" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/1500/download</a></li><li>United Arab Emirates. (2023). Federal Decree-Law No. 50 of 2023 concerning the regulation of public welfare associations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/2181" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/2181</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/regulation/fundraising-authority-in-the-gcc-legal-status-is-not-permission-to-sol">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

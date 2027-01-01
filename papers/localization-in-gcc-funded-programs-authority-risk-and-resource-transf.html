@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Grand Bargain guidance defines localization more broadly than the physical presence of a local subcontractor. It includes direct or indirect funding, long-term institutional capacity, equitable partnership, and stronger integration of local actors in coordination and decision-making. Regional philanthropy literature also identifies demand for more collaborative partnership models (Arab Foundations Forum, 2024; Grand Bargain Localisation Workstream, 2021).</p>
 <p>Localization is measured through observable allocations of voice, budget control, indirect costs, risk, data, visibility, and accountability. Direct funding is one indicator, not the complete definition. Intermediation can be justified, but its function, cost, decision rights, and plan for transferring capacity or authority must be visible.</p>
 <h2>Partnership assessment dimensions</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Voice</th><td>Who defines priorities and success?</td></tr>
+<tr><th scope="row">Money</th><td>Who controls budget and receives indirect costs?</td></tr>
+<tr><th scope="row">Risk</th><td>Who bears security, fiduciary, and currency exposure?</td></tr>
+<tr><th scope="row">Knowledge</th><td>Who owns data, analysis, and authorship?</td></tr>
+<tr><th scope="row">Accountability</th><td>What obligations run in both directions?</td></tr>
+</tbody></table></div>
 <h2>Comparing partner assessments</h2>
 <p>The partnership assessment should be completed separately by each partner and then discussed jointly. Differences in ratings are evidence about power and expectations. The discussion should produce concrete changes to budget control, indirect-cost recovery, approval thresholds, visibility, data ownership, and risk. Repeating the assessment during implementation shows whether the relationship has become more equitable or whether contractual promises have been undermined by everyday behavior.</p>
 <h2>Conclusion</h2>
 <p>Grand Bargain guidance defines localization through funding, institutional capacity, equitable partnership, coordination, and decision-making, not location alone. The framework makes those dimensions observable through authority, money, indirect costs, risk, data, visibility, and mutual accountability. Direct funding is one measure, not a complete test.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Arab Foundations Forum. (2024). Advancing Arab philanthropic partnerships and collaboratives. https://arabfoundationsforum.org/wp-content/uploads/2024/02/Advancing-Arab-Philanthropic-Partnerships-and-Collaboratives-Report-T16C06-FINAL.pdf</li><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</li><li>Grand Bargain Localisation Workstream. (2021). Localisation guidance notes. International Federation of Red Cross and Red Crescent Societies. https://gblocalisation.ifrc.org/wp-content/uploads/2021/02/Section-5.pdf</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Arab Foundations Forum. (2024). Advancing Arab philanthropic partnerships and collaboratives. <a href="https://arabfoundationsforum.org/wp-content/uploads/2024/02/Advancing-Arab-Philanthropic-Partnerships-and-Collaboratives-Report-T16C06-FINAL.pdf" target="_blank" rel="noopener noreferrer">https://arabfoundationsforum.org/wp-content/uploads/2024/02/Advancing-Arab-Philanthropic-Partnerships-and-Collaboratives-Report-T16C06-FINAL.pdf</a></li><li>Financial Action Task Force. (2023). Best practices: Combating the terrorist financing abuse of non-profit organisations, Recommendation 8. <a href="https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf" target="_blank" rel="noopener noreferrer">https://www.fatf-gafi.org/content/dam/fatf-gafi/guidance/BPP-Combating-TF-Abuse-NPO-R8.pdf.coredownload.inline.pdf</a></li><li>Grand Bargain Localisation Workstream. (2021). Localisation guidance notes. International Federation of Red Cross and Red Crescent Societies. <a href="https://gblocalisation.ifrc.org/wp-content/uploads/2021/02/Section-5.pdf" target="_blank" rel="noopener noreferrer">https://gblocalisation.ifrc.org/wp-content/uploads/2021/02/Section-5.pdf</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/impact/localization-in-gcc-funded-programs-authority-risk-and-resource-transf">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"

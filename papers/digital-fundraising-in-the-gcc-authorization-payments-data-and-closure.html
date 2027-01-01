@@ -73,9 +73,20 @@ document.addEventListener('DOMContentLoaded',function(){
 .paper-abstract{margin:22px 0 0;font:500 17.5px/1.6 var(--serif);color:var(--ink-2)}
 .paper-body h2{margin:38px 0 12px;font:600 22px/1.25 var(--serif);color:var(--ink)}
 .paper-body p{margin:0 0 14px;font:400 16px/1.65 var(--serif);color:var(--ink);max-width:72ch}
+/* the toolkit's table.fw in this page's serif. It stays a real table on a phone, where its two
+   columns fit by wrapping; the wrapper scrolls only if one word is ever wider than its cell. */
+.paper-table{margin:14px 0 0;max-width:72ch;overflow-x:auto;font:400 16px/1.5 var(--serif)}
+.paper-table table{border-collapse:collapse;width:100%}
+.paper-table th,.paper-table td{padding:9px 0;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--line)}
+.paper-table th{width:23%;padding-right:12px;font:600 15.5px/1.5 var(--serif);color:var(--ink)}
+.paper-table td{font:400 15.5px/1.5 var(--serif);color:var(--ink-2)}
+.paper-table tr:first-child th,.paper-table tr:first-child td{border-top:2px solid var(--slate)}
 .paper-refs{margin:8px 0 0;padding-left:22px}
 .paper-refs li{margin:0 0 10px;font:400 13.5px/1.55 var(--serif);color:var(--ink-2);
   overflow-wrap:anywhere}
+.paper-refs a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.paper-refs a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .paper-back{display:inline-flex;align-items:center;min-height:44px;margin:26px 0 0;
   font:600 12.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
   color:var(--accent);text-decoration:none}
@@ -128,12 +139,18 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
 <p>Digital delivery does not remove fundraising law. UAE Federal Law No. 3 of 2021 expressly includes electronic and digital forms within its definition of donations. Abu Dhabi's fundraising policy provides a specific approval route for digital fundraising platforms. Saudi Arabia maintains a donation-collection law and official services for checking or directing lawful donation channels (Department of Community Development, 2023; National Center for Non-Profit Sector, 2026; United Arab Emirates, 2021).</p>
 <p>The resulting system boundary extends beyond the webpage. Authorization, campaign identifiers, payment events, bank settlement, restricted-fund accounting, refunds, donor and beneficiary data, and closure must reconcile. A technically successful payment is not evidence of lawful solicitation or correct use.</p>
 <h2>The digital campaign control set</h2>
+<div class="paper-table"><table><tbody>
+<tr><th scope="row">Authorize</th><td>Link each campaign to a current permit and owner.</td></tr>
+<tr><th scope="row">Secure</th><td>Protect payments, access, logs, and vendors.</td></tr>
+<tr><th scope="row">Minimize</th><td>Collect and retain only necessary data.</td></tr>
+<tr><th scope="row">Reconcile</th><td>Match processor, bank, ledger, and campaign.</td></tr>
+<tr><th scope="row">Close</th><td>Stop collection and complete reporting.</td></tr>
+</tbody></table></div>
 <h2>Running a pre-launch control test</h2>
 <p>A pre-launch test should include a successful donation, failed payment, duplicate transaction, refund, foreign card, expired permit, over-target contribution, privacy request, cyber incident, and campaign closure. Finance, compliance, technology, communications, and program staff should observe the same test and agree the authoritative record. The exercise is designed to expose mismatched identifiers, unclear ownership, and public copy that the ledger or permit cannot support.</p>
 <h2>Conclusion</h2>
 <p>Primary UAE and Saudi sources show that digital collection remains subject to fundraising authorization and channel controls. Operational integrity therefore depends on reconciling the permit, public claim, campaign identifier, payment processor, bank settlement, restricted ledger, beneficiary use, refunds, data rights, and closure. Payment success alone does not establish legal or programmatic correctness.</p>
-<h2>References</h2>
-<h2>References</h2><ol class="paper-refs"><li>Department of Community Development. (2023). Abu Dhabi fundraising policy. Government of Abu Dhabi. https://addcd.gov.ae/-/media/Project/DCD/DCD-v2/White-Paper/FundraisingPolicy2023-PDF-EN.pdf</li><li>National Center for Non-Profit Sector. (2026). Donation collection law [Arabic]. https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA</li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. https://uaelegislation.gov.ae/en/legislations/1500/download</li><li>United Nations High Commissioner for Refugees. (2026). Islamic philanthropy annual report: Impact 2025. https://zakat.unhcr.org/annualreport/annual-2025/wp-content/uploads/sites/6/2026/02/UNHCR-IP-Report-Impact-2025.pdf</li></ol>
+<h2>References</h2><ol class="paper-refs"><li>Department of Community Development. (2023). Abu Dhabi fundraising policy. Government of Abu Dhabi. <a href="https://addcd.gov.ae/-/media/Project/DCD/DCD-v2/White-Paper/FundraisingPolicy2023-PDF-EN.pdf" target="_blank" rel="noopener noreferrer">https://addcd.gov.ae/-/media/Project/DCD/DCD-v2/White-Paper/FundraisingPolicy2023-PDF-EN.pdf</a></li><li>National Center for Non-Profit Sector. (2026). Donation collection law [Arabic]. <a href="https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA" target="_blank" rel="noopener noreferrer">https://ncnp.gov.sa/ar/regulations/%D9%86%D8%B8%D8%A7%D9%85-%D8%AC%D9%85%D8%B9-%D8%A7%D9%84%D8%AA%D8%A8%D8%B1%D8%B9%D8%A7%D8%AA</a></li><li>United Arab Emirates. (2021). Federal Law No. 3 of 2021 regulating donations. UAE Legislation. <a href="https://uaelegislation.gov.ae/en/legislations/1500/download" target="_blank" rel="noopener noreferrer">https://uaelegislation.gov.ae/en/legislations/1500/download</a></li><li>United Nations High Commissioner for Refugees. (2026). Islamic philanthropy annual report: Impact 2025. <a href="https://zakat.unhcr.org/annualreport/annual-2025/wp-content/uploads/sites/6/2026/02/UNHCR-IP-Report-Impact-2025.pdf" target="_blank" rel="noopener noreferrer">https://zakat.unhcr.org/annualreport/annual-2025/wp-content/uploads/sites/6/2026/02/UNHCR-IP-Report-Impact-2025.pdf</a></li></ol>
     </div>
     <a class="paper-back" href="../toolkit/#/regulation/digital-fundraising-in-the-gcc-authorization-payments-data-and-closure">Read in the interactive toolkit</a>
   </div>
@@ -143,7 +160,7 @@ h1{margin:6px 0 0;font:600 clamp(26px,3.4vw,38px)/1.18 var(--serif);
   <div class="wrap">
     <nav class="sig-cols" aria-label="Site information">
     <ul class="sig-col sig-col-l">
-      <li><a href="../faq/" aria-current="page">FAQ</a></li>
+      <li><a href="../faq/">FAQ</a></li>
       <li><a href="../connect/">Connect</a></li>
     </ul>
     <p><a class="sig-ava" href="https://www.linkedin.com/in/ali-al-mokdad/"
