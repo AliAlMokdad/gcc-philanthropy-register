@@ -184,9 +184,7 @@ def main():
          "isAccessibleForFree": True,
          "variableMeasured": [k for k in reg["keys"]],
          "spatialCoverage": [{"@type": "Country", "name": c["label"]}
-                             for c in cat["countries"].values()],
-         "distribution": {"@type": "DataDownload", "encodingFormat": "application/json",
-                          "contentUrl": SITE + "/data.json"}}]}
+                             for c in cat["countries"].values()]}]}
     pages.append((p, SITE + "/", src))
     yield_edits = [(p, apply_block(src, block(SITE + "/", t, d, ld)))]
 
