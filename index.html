@@ -6106,6 +6106,43 @@ function wire(){
       if(location.hash!==shown) route();
     },50);
   });
+  /* TURNING A PHONE CROSSES THE 600px LINE WITH A LIST OPEN, and the two ways of seeing more rows
+     are only ever built by render(). Turned sideways, a country lost Show more and was given no
+     page numbers, so 669 of 689 rows could not be reached. The list is redrawn for the new width
+     at the row the reader had reached, and a record they had open is still open. Browsers lose
+     the scroll position as the phone turns, some by a few rows and some back to the search bar,
+     so a record open near by is taken as the place. */
+  var line=window.matchMedia && window.matchMedia("(max-width:600px)"), upright=phoneList();
+  function crossed(){
+    var phone=phoneList();
+    /* printing lays the page out at paper width and back again, which is not a turn */
+    if(phone===upright || window.matchMedia("print").matches) return;
+    upright=phone;
+    if(!current) return;
+    var wrap=el("listwrap"), list=el("recs");
+    var from=phone ? (page-1)*PER_PAGE : 0, at=0, open=[], k;
+    while(at<list.children.length-1 && list.children[at].getBoundingClientRect().bottom<0) at++;
+    for(k=0;k<list.children.length;k++)
+      if(list.children[k].firstChild.getAttribute("aria-expanded")==="true") open.push(from+k);
+    at+=from;
+    if(open.length && window.scrollY && (at===from || Math.abs(open[0]-at)<PER_PAGE)) at=open[0];
+    page=askedPage=Math.floor(at/PER_PAGE)+1;
+    mShown=page*PER_PAGE;
+    render();
+    writeHash(true);
+    from=phone ? 0 : (page-1)*PER_PAGE;
+    open.forEach(function(n){
+      var row=list.children[n-from];
+      if(!row) return;
+      row.firstChild.setAttribute("aria-expanded","true");
+      row.lastChild.hidden=false;
+    });
+    if(at && !wrap.hidden && wrap.getBoundingClientRect().top<window.innerHeight)
+      window.scrollTo(0,list.children[at-from].getBoundingClientRect().top+window.scrollY-8
+        -(phone ? el("controls").getBoundingClientRect().height : 0));
+  }
+  if(line && line.addEventListener) line.addEventListener("change",crossed);
+  else if(line && line.addListener) line.addListener(crossed);
 }
 
 /* ---------- boot ---------- */
