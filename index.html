@@ -7414,7 +7414,8 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
        I typed. */
     var fitRaf=null, fitTimer=null;
     function fitSwitcher(){
-      if(!bar.isConnected) return;
+      /* no width means the page section is still hidden, and there is nothing to measure yet */
+      if(!bar.isConnected || !bar.clientWidth) return;
       bar.classList.remove("compact");
       /* +1 for sub-pixel rounding: a strip 0.4px over its box is not a hidden tab */
       if(tabs.scrollWidth > tabs.clientWidth + 1) bar.classList.add("compact");
@@ -7424,6 +7425,10 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       fitRaf=requestAnimationFrame(function(){ fitRaf=null; fitSwitcher(); });
     }
     fitSwitcher();
+    /* and again when the strip gets its width. On a slow phone this panel is built before the
+       register has loaded and shown the section it sits in, so the first measurement found
+       nothing and the tabs stayed cut off. */
+    if(window.ResizeObserver) new ResizeObserver(fitSoon).observe(bar);
     /* fonts land after first paint and change every label's width, so measure again then */
     if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
     window.addEventListener("resize",function(){
