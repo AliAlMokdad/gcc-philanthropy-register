@@ -7331,6 +7331,9 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       var i=Number(b.parentNode.getAttribute("data-i"));
       sel=(sel===i)?null:i;
       renderList();
+      /* the list was rebuilt, so the button that was pressed is gone and focus with it */
+      var nb=panel.querySelector('#i-list [data-i="'+i+'"] .i-row');
+      if(nb) nb.focus({preventScroll:true});
     });
     panel.querySelector("#i-more").addEventListener("click",function(){
       showAll=!showAll; renderList();
@@ -7555,8 +7558,10 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     }
     var rows=showAll?all:all.slice(0,TOP);
     var traced=all.reduce(function(a,r){ return a+r.usd; },0) || 1;
-    rows.forEach(function(r,ri){
-      var i=(D.rows.indexOf(r)>-1) ? D.rows.indexOf(r) : (1000+ri);
+    rows.forEach(function(r){
+      /* the organisation's own place in the data, not its place in the list: these rows are
+         copies, and a number that follows the sort opened a different funder after each one */
+      var i=D.rows.findIndex(function(x){ return x.reg===r.reg; });
       var sub=[];
       if(r.reg_type) sub.push(r.reg_type);
       if(r.multilateral) sub.push("multilateral");
