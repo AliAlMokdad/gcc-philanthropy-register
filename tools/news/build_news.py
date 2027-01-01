@@ -266,11 +266,13 @@ def merge_items(previous, fresh, schema=SCHEMA_VERSION):
         # All three come from the title, so nothing is guessed and nothing internal has to be
         # published to every reader in order to make this work.
         t = it.get("title") or ""
-        # these two are read from the text again on every run, so a better rule also reaches the
-        # stories that were already published
+        # read from the text again, so a better rule also reaches the stories already published
         it["description"] = P.strip_post_tail(it.get("description"), t)
-        it["destination_countries"] = P.destinations_in(
-            P.fold(t + " " + (it["description"] or "")), it.get("primary_gcc_country"))
+        # Since schema 2 the countries come from more of the text than is stored, so they are not
+        # read again here. Below, a story its source still carries gets them fresh.
+        if schema < 2:
+            it["destination_countries"] = P.destinations_in(
+                P.fold(t + " " + (it["description"] or "")), it.get("primary_gcc_country"))
         # before schema 2, exactly midnight was nearly always a date that had been taken for a
         # time. Since then it is a story that really came out at that minute.
         if schema < 2 and it.get("published_precision") == "datetime" \
@@ -289,8 +291,9 @@ def merge_items(previous, fresh, schema=SCHEMA_VERSION):
         if not it.get("id"):
             continue
         if it["id"] in by_id:
-            # the source still carries the story and gives that very minute, so it was a time
             old = by_id[it["id"]]
+            old["destination_countries"] = it.get("destination_countries") or []
+            # the source still carries the story and gives that very minute, so it was a time
             if it["id"] in was_timed and it.get("published_precision") == "datetime" \
                     and it.get("published_at") == old.get("published_at"):
                 old["published_precision"] = "datetime"

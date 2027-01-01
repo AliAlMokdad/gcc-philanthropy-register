@@ -258,13 +258,20 @@ AID_SIGNS = ["ifrc", "icrc", "red cross", "red crescent", "unhcr", "unicef", "un
              "world health organization", "sends", "delivers", "delivered", "distributes",
              "distributed", "airlift", "convoy", "evacuates", "evacuated", "evacuation",
              "evacuations", "evacuating", "dispatches", "dispatched", "shipment", "shipments",
-             "airdrop", "airdrops", "humanitarian corridor", "humanitarian corridors"]
-# the same words where nothing is being given: an evacuation drill, officers dispatched somewhere
+             "airdrop", "airdrops", "humanitarian corridor", "humanitarian corridors",
+             "field hospital", "field hospitals"] + ["humanitarian " + w for w in (
+                 "assistance supplies support response package bridge mission missions operation "
+                 "operations flight flights plane planes aircraft ship ships truck trucks convoys "
+                 "initiative team teams medical air project projects efforts campaign drive").split()]
+# the same words where nothing is being given: an evacuation drill, a state fetching its own
+# citizens, officers dispatched somewhere
 NOT_AID = re.compile(
     r"\bevacuations?(?: \w+){0,2} (?:drills?|exercises?|simulations?|training)\b"
     r"|\b(?:drills?|exercises?|simulations?|mock)\b(?: \w+){0,4} evacuat\w+"
     r"|\bdispatch(?:es|ed)(?: \w+){0,3} (?:police|officers?|troops|soldiers|delegations?|envoys?"
-    r"|(?:security|armed|special) (?:forces|personnel|teams?|guards?))\b")
+    r"|(?:security|armed|special) (?:forces|personnel|teams?|guards?))\b"
+    r"|\bevacuat\w+(?: \w+){0,3} (?:its|their|own) (?:own )?(?:citizens|nationals)\b"
+    r"|\b(?:rehears\w+|practi[sc]\w+)(?: \w+){0,3} evacuat\w+")
 REFUGEES_FROM = {"Yemen": "yemeni", "Syria": "syrian", "Sudan": "sudanese",
                  "South Sudan": "south sudanese", "Afghanistan": "afghan", "Somalia": "somali",
                  "Iraq": "iraqi", "Ukraine": "ukrainian", "Eritrea": "eritrean",
@@ -277,20 +284,29 @@ HELP = re.compile(
     r"|humanitarian (?:operations?|work|response|efforts?))\b")
 
 
+# what stands before a country that people left, and what stands around one they fled from
+LEFT = r"fled|flee|fleeing|escap\w+|from|after|since|as|amid|crossed|journey|driven|expelled|home"
+WAR = (r"war|fighting|conflict|violence|clashes|crisis|escalation|hostilities|persecution"
+       r"|shortages?|invasion")
+
+
 def help_goes_to(country, text_folded):
-    """Help is said to be going to the country itself, and it is not only the place people left."""
-    for m in re.finditer(r"((?:\w+ ){0,7})(?:in|into|to|inside|across|throughout|for) (?:\w+ )?%s\b"
-                         % re.escape(fold(country)), text_folded):
-        said = re.split(r"\b(?:refugees?|fled|flee|fleeing|escap\w+|displaced)\b", m.group(1))[-1]
-        if HELP.search(said) and not re.search(r"\bfrom(?: \w+){0,2} $", said):
+    """False only when every mention of the country is of the place people left."""
+    if country == "Sudan":
+        text_folded = re.sub(r"\bsouth sudan\b", " ", text_folded)
+    for m in re.finditer(r"((?:\w+ ){0,7})\b%s\b(?! (?:%s)\b)" % (re.escape(fold(country)), WAR),
+                         text_folded):
+        before = m.group(1)
+        said = re.split(r"\b(?:refugees?|%s)\b" % LEFT, before)[-1]
+        if HELP.search(said) or not re.search(r"\b(?:%s|%s)\b" % (LEFT, WAR), before):
             return True
     return False
 
 
 def destinations_in(text_folded, primary):
-    """Countries named in the headline and the description the reader sees. NOT in the source's
-    tags: ReliefWeb tags a story with every country it touches, which printed Myanmar under
-    cooking gas delivered in Bangladesh."""
+    """Countries named in the headline and the opening of the story. NOT in the source's tags:
+    ReliefWeb tags a story with every country it touches, which printed Myanmar under cooking
+    gas delivered in Bangladesh."""
     out = []
     # Niger State is in Nigeria, Lake Chad is a lake four countries share, and South Sudan is
     # not Sudan
@@ -305,7 +321,8 @@ def destinations_in(text_folded, primary):
     # fighting they fled is usually named one line later. "and operations in Yemen" is not that.
     if not re.search(r"\breturn", text_folded):
         fled = [c for c, who in REFUGEES_FROM.items()
-                if re.search(r"(?<!south )\b%s refugees?\b" % who, text_folded)]
+                if re.search(r"(?<!south )\b%s refugees?\b|\b(?:refugees? from|fled|fleeing) %s\b"
+                             % (who, re.escape(fold(c))), text_folded)]
         out = [c for c in out if c not in fled or help_goes_to(c, text_folded)] or out
     # a GCC state is never its own destination
     return [c for c in out if c != primary][:8]
@@ -318,25 +335,35 @@ def destinations_in(text_folded, primary):
 # somewhere in a text that long there is always a "humanitarian". Measured on 339 current
 # stories, reading everything added one real story and three unrelated ones to what this finds.
 GATE_CHARS = 1200
+# ordinary words that are also giving words: they count only where the reader sees them, because
+# further down a football protest "may lodge an appeal" and a factory loan is "financing"
+EVERYDAY_TERMS = {"commits", "committed", "contribution", "financing", "appeal", "association",
+                  "sovereign wealth"}
+# a headline about charity itself: there a law, a licence or an appointment is sector news
+CHARITY_HEADLINE = ["charity", "charities", "charitable", "fundraising", "donations", "volunteer",
+                    "volunteers", "ngo", "ngos", "nonprofit", "non-profit"]
 
 
 def gate_text(desc):
     """The opening of a description, ended at a full stop so that no phrase is cut in half."""
     if len(desc) <= GATE_CHARS:
         return desc
-    return desc[:GATE_CHARS].rsplit(". ", 1)[0]
+    cut = desc[:GATE_CHARS].rsplit(". ", 1)[0]
+    return cut if len(cut) >= 280 else desc[:GATE_CHARS]
 
 
 def philanthropy_signals(text_folded, names_funder=False):
-    """Policy and people words count only as a second signal beside a named Gulf funder."""
+    """Policy and people words count only beside a named Gulf funder or a headline on charity."""
     hits = any_phrase(text_folded, PHILANTHROPY_TERMS)
     if hits and names_funder:
         hits += any_phrase(text_folded, SECTOR_ONLY_TERMS)
     return hits
 
 
-def relevance(text_folded, primary, regional, phil_hits, sector_press=False):
-    """Both gates must pass. Returns (admitted, reason).
+def relevance(text_folded, primary, regional, phil_hits, sector_press=False, seen=None):
+    """Both gates must pass. Returns (admitted, reason). `seen` is the part the reader sees, and
+    the medical and market words refuse a story only there: one "cornea" far down in a report on
+    an aid clinic does not make it a transplant story.
 
     In the philanthropy trade press the subject is given, so one weak word is enough there:
     "Qatar and Gates Foundation deepen ties on maternal healthcare" was refused for having
@@ -346,11 +373,15 @@ def relevance(text_folded, primary, regional, phil_hits, sector_press=False):
     if not phil_hits:
         return False, "no philanthropy signal"
 
-    med = any_phrase(text_folded, MEDICAL_VETO)
+    seen = text_folded if seen is None else seen
+    med = any_phrase(seen, MEDICAL_VETO)
     if med:
         return False, "transplant or clinical reporting, not sector news (%r)" % med[0]
 
     neg = any_phrase(text_folded, NEGATIVE_PHRASES)
+    # "humanitarian supplies ... respect for humanitarian law": the supplies still count
+    if has_phrase(text_folded.replace("humanitarian law", " "), "humanitarian"):
+        neg = [n for n in neg if n != "humanitarian law"]
     if neg:
         # A negative phrase does not veto a story that has independent philanthropy
         # vocabulary. "The foundation stone was laid by the Qatar Charity chairman" is a real
@@ -364,7 +395,7 @@ def relevance(text_folded, primary, regional, phil_hits, sector_press=False):
         if len(cancelled) >= len(set(phil_hits)):
             return False, "philanthropy signal cancelled by %r" % neg[0]
 
-    econ_veto = any_phrase(text_folded, ECONOMY_VETO)
+    econ_veto = any_phrase(seen, ECONOMY_VETO)
     if econ_veto and not any_phrase(text_folded, ECONOMY_ADMIT):
         # Applied BEFORE the strong-signal test, not after. A sovereign debt story that
         # happens to use the word "programme" or "allocates" was passing on strength alone.
@@ -378,7 +409,7 @@ def relevance(text_folded, primary, regional, phil_hits, sector_press=False):
     if not strong:
         # only weak, ambiguous vocabulary. Admit it only if an economy-adjacent term makes
         # it genuinely about the philanthropy ecosystem, and never if an economy veto fires.
-        if any_phrase(text_folded, ECONOMY_VETO):
+        if any_phrase(seen, ECONOMY_VETO):
             return False, "reads as a market or corporate-results story"
         if not any_phrase(text_folded, ECONOMY_ADMIT) and \
                 len(set(phil_hits)) < (1 if sector_press else 2):
@@ -995,9 +1026,11 @@ def normalise(raw, register_index, source_lookup):
     primary, related, regional, evidence = gcc_signals(
         tf, feed_country, fold(title), bool(feed_country and feed_country in GCC))
     gate_tf = fold(title + " · " + opening + " · " + " ".join(raw.get("categories") or []))
-    phil = philanthropy_signals(gate_tf, any(": organisation " in e for e in evidence))
+    phil = philanthropy_signals(gate_tf, any(": organisation " in e for e in evidence)
+                                or bool(any_phrase(fold(title), CHARITY_HEADLINE)))
+    phil = [h for h in phil if h not in EVERYDAY_TERMS or has_phrase(tf, h)]
     ok, why = relevance(gate_tf, primary, regional, phil,
-                        raw.get("source_type_hint") == "trade_publication")
+                        raw.get("source_type_hint") == "trade_publication", tf)
     if not ok:
         return None, why
 
@@ -1055,7 +1088,7 @@ def normalise(raw, register_index, source_lookup):
         "translation": None,
         "primary_gcc_country": primary,
         "related_gcc_countries": related[:5],
-        "destination_countries": destinations_in(fold(title + " " + desc), primary),
+        "destination_countries": destinations_in(fold(title + " " + (opening or desc)), primary),
         "primary_topic": topic,
         "related_topics": related_topics(tf, topic),
         "event_type": event_of(tf),
