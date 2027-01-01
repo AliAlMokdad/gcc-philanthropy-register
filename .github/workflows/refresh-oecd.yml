@@ -6,8 +6,8 @@
 # reader's browser would be both wasteful and fragile. One scheduled build serves everyone.
 #
 # IT OPENS A PULL REQUEST RATHER THAN PUSHING. This branch is what the public site serves, so
-# a push here is a publication. The guard below is thorough and was tested against fourteen
-# deliberately corrupted builds, but no guard catches everything, and the cost of the pull
+# a push here is a publication. The guard below is thorough and is tested on every run against
+# the corrupted builds in test_guard.py, but no guard catches everything, and the cost of the pull
 # request is one click a year against the cost of publishing wrong figures about real states.
 #
 # Actions are pinned to commit SHAs rather than tags, because a tag can be moved to point at
@@ -43,13 +43,14 @@ jobs:
 
       - name: Refuse anything that does not make sense
         # the previous file is passed deliberately: a uniform shift, every figure doubled or
-        # rescaled, is individually plausible and only visible against history
-        run: python tools/build-oecd/check_oecd.py "${RUNNER_TEMP}/oecd_previous.json"
+        # rescaled, is individually plausible and only visible against history. What the guard
+        # let through but noticed goes to the second file, and from there into the pull request.
+        run: python tools/build-oecd/check_oecd.py "${RUNNER_TEMP}/oecd_previous.json" "${RUNNER_TEMP}/oecd_notes.md"
 
       - name: Check the guard itself still catches known corruptions
         run: python tools/build-oecd/test_guard.py
 
-      - name: Open a pull request, but only if the figures actually moved
+      - name: Open a pull request, but only if the file actually changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -58,23 +59,44 @@ jobs:
             exit 0
           fi
           BRANCH="oecd-refresh-$(date -u +%Y-%m)"
+          TITLE="Refresh the OECD aid figures"
+          if grep -q "^No figure changed" "${RUNNER_TEMP}/oecd_notes.md"; then
+            TITLE="Refresh the OECD aid record, no figure changed"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
           git add oecd.json
-          git commit -m "Refresh the OECD aid figures"
+          git commit -m "$TITLE"
           # a second run in one month finds the branch already there, and the lease needs to know
           # what is on it or the push is refused
           git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null || true
           git push --force-with-lease origin "$BRANCH"
-          if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
-            gh pr create --head "$BRANCH" --base main \
-              --title "Refresh the OECD aid figures" \
-              --body "The monthly rebuild found different numbers. It passed the guard, which
-          checks the measure metadata, the value ranges, that the sector groups still sum to
-          their totals, that the channel splits are neither over nor under counted, that no
-          recipient exceeds its year, and that nothing moved by an implausible amount against
-          the previous file.
+          # the guard's own words first. Below them, only what check_oecd.py really tests: change
+          # one and change the other.
+          {
+            cat "${RUNNER_TEMP}/oecd_notes.md"
+            cat <<'TEXT'
 
-          Read the diff before merging. Merging publishes it."
+          The guard also checked the new file on its own and found that:
+
+          - the recorded measure, flow and unit are still the ones the page describes
+          - no figure is negative, and no headline figure is above 60,000
+          - every breakdown total has its sector groups, and they add up to it within 2%
+          - the channel parts add up to between 90% and 102% of their total
+          - no recipient is more than 2% above its year's total
+          - every recipient, channel and sector has a name
+
+          All figures are in USD million. Smaller changes, and changes inside a breakdown or in the net cash figures, are not listed here, and the guard cannot tell whether they are right. Read the diff before merging. Merging publishes it.
+          TEXT
+          } > "${RUNNER_TEMP}/oecd_pull_request.md"
+          NUMBER=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$NUMBER" ]; then
+            gh pr create --head "$BRANCH" --base main \
+              --title "$TITLE" --body-file "${RUNNER_TEMP}/oecd_pull_request.md"
+          else
+            # the push above replaced what this pull request proposes, so its text has to follow
+            gh api --silent --method PATCH "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}" \
+              -f title="$TITLE" -F body=@"${RUNNER_TEMP}/oecd_pull_request.md"
+            echo "Pull request ${NUMBER} now describes this run."
           fi
