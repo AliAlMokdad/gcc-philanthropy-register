@@ -23,7 +23,8 @@
 # Run:  python tools/news/build_news.py            (fetch live, merge, write candidates + feed)
 #       python tools/news/build_news.py --offline  (rebuild the feed from existing candidates)
 #       python tools/news/build_news.py --dry      (fetch and report, write nothing)
-#       python tools/news/build_news.py --seed URL (merge into the feed at URL, for CI)
+#       python tools/news/build_news.py --seed X   (merge into the feed at X, a file or a URL,
+#                                                   for CI. If X cannot be read, decline.)
 #       python tools/news/build_news.py --fresh    (do not merge: rebuild from this run alone)
 
 import hashlib, io, json, os, sys, time
@@ -55,6 +56,13 @@ STALE_HOURS = 12          # beyond this the page says so rather than implying fr
 # news-candidates.json, where it is still searchable evidence, and the number dropped is
 # printed on every run so the horizon can never quietly discard everything.
 HORIZON_DAYS = 180
+
+# HOW LONG A SOURCE MAY SAY NOTHING before the owner hears about it. Counted in days and not in
+# runs, because ReliefWeb refuses single runs all the time and answers the next one. The run is
+# failed once when a source passes the first number and then once per the second number while it
+# stays silent, never on every run: a red cross twelve times a day is a signal nobody reads.
+SILENT_DAYS = 3
+REMIND_DAYS = 7
 
 
 def jload(path, default=None):
@@ -164,30 +172,83 @@ def apply_decisions(items, dec):
 
 # --------------------------------------------------------------------------- the run
 def load_previous(argv):
-    """The feed to accumulate into: a URL if one was given, otherwise the local copy.
+    """The feed to accumulate into: the seed if one was given, otherwise the local copy.
 
-    A URL is how the scheduled job reaches the feed it published last time, which lives on a
-    branch rather than in the checkout. A failure to read it is not fatal: the run falls back
-    to the committed copy, and the worst case is that a few already-known items are re-added,
-    which the id merge absorbs."""
+    The seed is how the scheduled job reaches the feed it published last time, which lives on a
+    branch rather than in the checkout. Returns None when a seed was given and cannot be read,
+    and the run then declines.
+
+    IT USED TO FALL BACK TO THE COMMITTED COPY, and that is how two thirds of the published
+    news was lost. On 25 November 2026 one read answered HTTP 429, the run merged into the
+    August copy instead, and 33 items replaced 104. The guard compared 33 with the 43 in the
+    August copy and saw nothing wrong. Only a 404 still falls back, because that is the very
+    first run, when nothing has been published yet."""
     for i, a in enumerate(argv):
         if a == "--seed" and i + 1 < len(argv):
-            url = argv[i + 1]
-            try:
-                import urllib.request
-                req = urllib.request.Request(url, headers={"User-Agent": "gccphilanthropy-build"})
-                with urllib.request.urlopen(req, timeout=45) as f:
-                    d = json.loads(f.read().decode("utf-8"))
-                print("seed: read %d items from %s" % (len(d.get("items") or []), url))
-                return d
-            except Exception as e:
-                print("seed: could not read %s (%s). Falling back to the local copy."
-                      % (url, e))
+            src, is_url = argv[i + 1], "://" in argv[i + 1]
+            for pause in ((10, 30, 0) if is_url else (0,)):
+                try:
+                    if is_url:
+                        import urllib.request
+                        req = urllib.request.Request(
+                            src, headers={"User-Agent": "gccphilanthropy-build"})
+                        with urllib.request.urlopen(req, timeout=45) as f:
+                            d = json.loads(f.read().decode("utf-8"))
+                    else:
+                        d = jload(src) or {}
+                    if not d.get("items"):
+                        raise ValueError("it holds no items")
+                    print("seed: read %d items from %s" % (len(d["items"]), src))
+                    return d
+                except Exception as e:
+                    print("seed: could not read %s (%s)." % (src, e))
+                    if getattr(e, "code", None) == 404:
+                        break
+                    if not pause:
+                        return None
+                    time.sleep(pause)
             break
     d = jload(FEED) or {}
     if d:
         print("seed: %d items from the local news-feed.json" % len(d.get("items") or []))
     return d
+
+
+def source_health(statuses, prev_feed, now_iso):
+    """When each enabled source last returned a record. Carried from run to run in the feed.
+
+        last_ok     the last run in which it returned at least one record, or null if that has
+                    never been seen
+        count_from  where the silence is counted from
+        reported    the run that was failed because of this silence, or null
+
+    THE FIRST RUN AFTER THIS WAS ADDED reads a feed with no such block. It takes the last
+    published feed as the starting line: a source that had answered in it is known to have
+    answered then, and one that had not starts its count there instead of being reported at once
+    for a silence nobody had measured."""
+    now = P.parse_iso(now_iso)
+    old = prev_feed.get("source_health") or {}
+    start = prev_feed.get("feed_updated_at")
+    start = start if P.parse_iso(start) else now_iso
+
+    def answered(sts):
+        return {s.get("source_id") for s in sts or [] if s.get("ok") and s.get("records")}
+    now_ok, then_ok = answered(statuses), answered(prev_feed.get("provider_status"))
+
+    def days(iso):
+        return (now - P.parse_iso(iso)).total_seconds() / 86400.0
+    out = {}
+    for s in enabled_sources():
+        sid = s["id"]
+        h = dict(old.get(sid) or {"last_ok": start if sid in then_ok else None,
+                                  "count_from": start, "reported": None})
+        if sid in now_ok:
+            h = {"last_ok": now_iso, "count_from": now_iso, "reported": None}
+        elif days(h["count_from"]) >= SILENT_DAYS and (
+                not h["reported"] or days(h["reported"]) >= REMIND_DAYS):
+            h["reported"] = now_iso
+        out[sid] = h
+    return out
 
 
 def merge_items(previous, fresh):
@@ -205,6 +266,11 @@ def merge_items(previous, fresh):
         # All three come from the title, so nothing is guessed and nothing internal has to be
         # published to every reader in order to make this work.
         t = it.get("title") or ""
+        # these two are read from the text again on every run, so a better rule also reaches the
+        # stories that were already published
+        it["description"] = P.strip_post_tail(it.get("description"), t)
+        it["destination_countries"] = P.destinations_in(
+            P.fold(t + " " + (it["description"] or "")), it.get("primary_gcc_country"))
         it.setdefault("_title_key", P.title_key(t))
         it.setdefault("_title_letters", P.title_key_letters(t))
         it.setdefault("_periodic", bool(P.any_phrase(P.fold(t), PERIODIC_TITLE_TERMS)))
@@ -275,11 +341,16 @@ def main(argv):
     # adds to the record instead of replacing it.
     newly_found = len(items)
     prev_items_for_guard = []
+    prev_feed = {}
     if fresh_only:
         print("accumulate: --fresh, so this run stands alone")
         added = newly_found
     else:
         prev_feed = load_previous(argv)
+        if prev_feed is None:
+            print("\nNOT PUBLISHED: the feed published last time could not be read, and merging "
+                  "into anything older would delete what is only held there.")
+            return 3
         prev_items_for_guard = prev_feed.get("items") or []
         items, added = merge_items(prev_items_for_guard, items)
         print("accumulate: %d already known, %d new this run, %d in the union"
@@ -305,6 +376,12 @@ def main(argv):
     # deduplicate and cluster
     kept, dropped, notes = P.deduplicate(items)
     print("\ndeduplication: %s" % "; ".join(notes))
+
+    # LAST RUN'S SELECTION IS NOT A PIN. is_top is saved in the feed, read back on the next run,
+    # and apply_decisions uses the same field for a manual pin, so a story chosen once stayed a
+    # Top Development until it was 180 days old. Only news-decisions.json can pin.
+    for it in kept:
+        it["editorial"].update({"is_top": False, "top_rank": None, "priority": None})
 
     # the persistent editorial layer
     dec = jload(DECISIONS)
@@ -353,6 +430,12 @@ def main(argv):
     # --offline reads candidates from disk and previously stamped feed_updated_at = now, which
     # cleared the stale notice and told readers the feed had just refreshed when nothing had
     # been fetched at all.
+    #
+    # THE SAME GOES FOR A RUN IN WHICH NO SOURCE ANSWERED. It used to stamp the time of the run,
+    # so a total outage looked like a feed refreshed a minute ago. The old stamp stays. The feed
+    # is still published, because that is where the days of silence are counted.
+    stamp = P.now_iso()
+    ok_sources = len([s for s in statuses if s.get("ok") and s.get("records")])
     if offline:
         cand_meta = jload(CANDIDATES) or {}
         contacted = cand_meta.get("generated_at") or (jload(FEED) or {}).get("feed_updated_at")
@@ -362,12 +445,15 @@ def main(argv):
             return 4
         print("offline: feed_updated_at stays at %s, when the sources were last contacted"
               % contacted)
+    elif not ok_sources and prev_feed.get("feed_updated_at"):
+        contacted = prev_feed["feed_updated_at"]
+        print("NO SOURCE ANSWERED: feed_updated_at stays at %s" % contacted)
     else:
-        contacted = P.now_iso()
+        contacted = stamp
 
     feed = {
         "schema_version": SCHEMA_VERSION,
-        "generated_at": P.now_iso(),
+        "generated_at": stamp,
         "feed_updated_at": contacted,
         "ingestion_run_id": rid,
         "registry_version": REGISTRY_VERSION,
@@ -382,6 +468,8 @@ def main(argv):
             "register_names_indexed": len(index),
         },
         "provider_status": [{k: v for k, v in s.items() if k != "url"} for s in statuses],
+        "source_health": (prev_feed.get("source_health") or {}) if offline
+                         else source_health(statuses, prev_feed, stamp),
         "items": feed_items,
     }
 
@@ -390,7 +478,6 @@ def main(argv):
     # with the news, and that is what this checks. A run that simply found nothing new is
     # normal and publishes the unchanged union.
     prev_n = len(prev_items_for_guard)
-    ok_sources = len([s for s in statuses if s.get("ok") and s.get("records")])
     refuse = None
     if not feed_items:
         refuse = "the union is empty, which cannot be right if anything was ever published."

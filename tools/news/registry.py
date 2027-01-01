@@ -12,7 +12,7 @@
 # terms, and the NEGATIVE terms that stop "building foundation" and "strong financial
 # foundation" from becoming philanthropy news.
 
-REGISTRY_VERSION = "2026-08-20.1"
+REGISTRY_VERSION = "2027-01-01.1"
 
 # --------------------------------------------------------------------------- geography
 # related[] are the strings that identify the state in a headline. Demonyms are included
@@ -127,6 +127,8 @@ DESTINATIONS = [
     "Djibouti", "Eritrea", "South Sudan", "Central African Republic", "Burkina Faso",
     "Philippines", "India", "Maldives", "Comoros", "Mauritania", "Senegal", "Gambia",
     "Sierra Leone", "Guinea", "Tajikistan", "Kyrgyzstan", "Kazakhstan", "Azerbaijan",
+    # "$11m to UN humanitarian funds for Colombia and Nepal" listed only Nepal
+    "Colombia", "Venezuela", "Ecuador", "Peru", "Brazil", "Panama",
 ]
 
 # --------------------------------------------------------------------------- taxonomy
@@ -226,7 +228,16 @@ EVENT_TYPES = [
 # philanthropy signals. Deliberately broader than the topic terms, because the topic
 # assignment can afford to be strict while the gate should not throw away a real story
 # whose vocabulary is unusual.
-PHILANTHROPY_TERMS = sorted({t for _, terms in TOPICS for t in terms} | {
+#
+# THE WORDS OF TWO TOPICS ARE NOT GIVING WORDS. "decree" and "law" admitted a tax law, "license"
+# and "licensing" admitted nursery rules, and both were on the public page. Policy and people
+# words still choose a topic, and they still count towards the gate when the story names a Gulf
+# funder (see philanthropy_signals), so a new chief executive at a foundation is not lost.
+# "awards" goes too: a prize is not a grant, and it paired with any second word.
+SECTOR_ONLY_TERMS = sorted({t for name, terms in TOPICS for t in terms
+                            if name in ("Policy & Regulation", "People & Leadership")})
+PHILANTHROPY_TERMS = sorted(({t for _, terms in TOPICS for t in terms}
+                             - set(SECTOR_ONLY_TERMS) - {"awards", "awarded"}) | {
     "philanthropy", "philanthropic", "charity", "charitable", "donor", "donation",
     "grant", "endowment", "waqf", "zakat", "sadaqah", "humanitarian", "relief",
     "nonprofit", "ngo", "civil society", "foundation", "giving", "fundraising",
@@ -257,6 +268,8 @@ NEGATIVE_PHRASES = [
     "impact of the", "impact on the economy", "environmental impact assessment",
     "impact crater", "high impact plastic",
     "aid station", "first aid", "hearing aid", "aid to navigation",
+    # the law of war, which every statement about a conflict cites
+    "humanitarian law",
     "endowment policy insurance", "endowment mortgage",
 ]
 
@@ -372,8 +385,10 @@ SOURCES = [
     # VERIFIED FROM A GITHUB RUNNER: 200, 50 items. A Qatari daily a scheduled job can
     # actually read, which matters because the source that carried most of Qatar's coverage
     # cannot be read from there at all.
+    # FEED 8 IS THE QATAR NEWS SECTION. Feed 1, used until January 2027, is the video section:
+    # interviews and daily "News Update!" digests, so Qatar's daily news never came in.
     {"id": "gulftimes_qa", "name": "Gulf Times", "provider": "rss",
-     "url": "https://www.gulf-times.com/rssFeed/1",
+     "url": "https://www.gulf-times.com/rssFeed/8",
      "type": "independent_media", "official": False, "enabled": True,
      "country": "Qatar", "lang": "en", "tier": 1, "note": "", "queries": []},
 

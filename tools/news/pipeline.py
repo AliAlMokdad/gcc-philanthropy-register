@@ -9,7 +9,8 @@ import hashlib, re, unicodedata, urllib.parse
 import datetime as dt
 
 from registry import (GCC, REGIONAL_TERMS, DESTINATIONS, TOPICS, EVENT_TYPES,
-                      PHILANTHROPY_TERMS, NEGATIVE_PHRASES, ECONOMY_ADMIT, ECONOMY_VETO,
+                      PHILANTHROPY_TERMS, SECTOR_ONLY_TERMS, NEGATIVE_PHRASES,
+                      ECONOMY_ADMIT, ECONOMY_VETO,
                       MEDICAL_VETO, REGISTRY_VERSION, source_by_id,
                       publisher_type, PERIODIC_FORMATS, PERIODIC_TITLE_TERMS,
                       ADVOCACY_TITLE_TERMS, COMMEMORATIVE_TERMS)
@@ -252,9 +253,15 @@ def gcc_signals(text_folded, feed_country=None, title_folded=None, feed_is_gulf=
 
 
 def destinations_in(text_folded, primary):
+    """Countries named in the headline and the description the reader sees. NOT in the source's
+    tags: ReliefWeb tags a story with every country it touches, which printed Myanmar under
+    cooking gas delivered in Bangladesh."""
     out = []
+    # Niger State is in Nigeria, and South Sudan is not Sudan
+    text_folded = re.sub(r"\bniger states?\b", " ", text_folded)
+    not_south = re.sub(r"\bsouth sudan\b", " ", text_folded)
     for c in DESTINATIONS:
-        if has_phrase(text_folded, c):
+        if has_phrase(not_south if c == "Sudan" else text_folded, c):
             if c in ("Turkey", "Turkiye") and "Turkiye" in out:
                 continue
             out.append(c)
@@ -262,12 +269,36 @@ def destinations_in(text_folded, primary):
     return [c for c in out if c != primary][:8]
 
 
-def philanthropy_signals(text_folded):
-    return any_phrase(text_folded, PHILANTHROPY_TERMS)
+# HOW FAR THE GATE READS. It used to read only the 280 characters the page shows, so a story cut
+# at "the Zakat, Tax and" got past the exclusion for "Zakat, Tax and Customs", and a Qatar
+# Charity agreement whose second giving word came one line later was refused. It does not read
+# everything either: ReliefWeb's feed carries whole reports, up to 181,000 characters, and
+# somewhere in a text that long there is always a "humanitarian". Measured on 339 current
+# stories, reading everything added one real story and three unrelated ones to what this finds.
+GATE_CHARS = 1200
 
 
-def relevance(text_folded, primary, regional, phil_hits):
-    """Both gates must pass. Returns (admitted, reason)."""
+def gate_text(desc):
+    """The opening of a description, ended at a full stop so that no phrase is cut in half."""
+    if len(desc) <= GATE_CHARS:
+        return desc
+    return desc[:GATE_CHARS].rsplit(". ", 1)[0]
+
+
+def philanthropy_signals(text_folded, names_funder=False):
+    """Policy and people words count only as a second signal beside a named Gulf funder."""
+    hits = any_phrase(text_folded, PHILANTHROPY_TERMS)
+    if hits and names_funder:
+        hits += any_phrase(text_folded, SECTOR_ONLY_TERMS)
+    return hits
+
+
+def relevance(text_folded, primary, regional, phil_hits, sector_press=False):
+    """Both gates must pass. Returns (admitted, reason).
+
+    In the philanthropy trade press the subject is given, so one weak word is enough there:
+    "Qatar and Gates Foundation deepen ties on maternal healthcare" was refused for having
+    only one."""
     if not primary:
         return False, "no GCC signal"
     if not phil_hits:
@@ -307,7 +338,8 @@ def relevance(text_folded, primary, regional, phil_hits):
         # it genuinely about the philanthropy ecosystem, and never if an economy veto fires.
         if any_phrase(text_folded, ECONOMY_VETO):
             return False, "reads as a market or corporate-results story"
-        if not any_phrase(text_folded, ECONOMY_ADMIT) and len(set(phil_hits)) < 2:
+        if not any_phrase(text_folded, ECONOMY_ADMIT) and \
+                len(set(phil_hits)) < (1 if sector_press else 2):
             return False, "single weak signal %r only" % phil_hits[0]
     return True, "ok"
 
@@ -579,6 +611,14 @@ def strip_repeated_title(desc, title):
     return desc[pos:].lstrip(" -\u2013\u2014:.,;\u00b7)]")
 
 
+def strip_post_tail(desc, title):
+    """Remove "The post <headline> appeared first on <site>", which WordPress adds to every
+    description it syndicates. Found by the headline, so an ordinary sentence that opens with
+    "The post" is never touched, and so it also works on one already cut for display."""
+    i = (desc or "").rfind("The post " + title[:24])
+    return desc[:i].rstrip() if i > 0 else desc
+
+
 def title_key(title):
     t = [w for w in tokens(title) if len(w) > 2]
     return " ".join(sorted(set(t)))
@@ -800,9 +840,18 @@ def score(it, now):
     return sum(parts.values()), parts
 
 
-def pick_top(items, now, limit=4, floor=42.0):
+# A TOP DEVELOPMENT IS RECENT. A story older than a week loses ten points and nothing after
+# that, so a strong July grant outscored everything in December and led the page in January.
+TOP_MAX_AGE_DAYS = 30
+
+
+def pick_top(items, now, limit=4, floor=35.0):
     """One story per cluster, at most two from one state unless the news genuinely forces
-    it, and a weak slot is left empty rather than filled (section 31)."""
+    it, and a weak slot is left empty rather than filled (section 31).
+
+    The floor was 42, which only old stories with a large sum reached: with nothing carried
+    over from earlier runs it left the block empty on 1 January 2027. Replayed day by day from
+    20 November to 1 January, 35 gives two to four stories every day."""
     scored = []
     for it in items:
         s, parts = score(it, now)
@@ -816,6 +865,9 @@ def pick_top(items, now, limit=4, floor=42.0):
         if it["editorial"]["status"] != "published":
             continue
         if it["_score"] < floor:
+            continue
+        t = parse_iso(it["published_at"])
+        if not t or (now - t).days >= TOP_MAX_AGE_DAYS:
             continue
         cid = it.get("cluster_id")
         if cid and cid in seen_clusters:
@@ -832,7 +884,7 @@ def pick_top(items, now, limit=4, floor=42.0):
         if len(chosen) >= limit:
             break
 
-    # a manual selection always wins, and never counts against the caps
+    # a manual selection always wins, whatever its age, and never counts against the caps
     pinned = [it for it in scored if it["editorial"].get("is_top")
               and it["editorial"]["status"] == "published"]
     for p in reversed(pinned):
@@ -875,11 +927,13 @@ def normalise(raw, register_index, source_lookup):
     desc = (raw.get("description") or "").strip()
     # Section 57: strip the duplicated headline, and never invent a summary.
     if desc:
-        desc = strip_repeated_title(desc, title)
+        desc = strip_post_tail(strip_repeated_title(desc, title), title)
         if jaccard(title_key(desc), title_key(title)) > 0.9:
             desc = ""
+    opening = ""
     if desc:
         desc = _WS.sub(" ", desc)
+        opening = gate_text(desc)          # what the gate reads, taken before the display cut
         if len(desc) > 280:
             cut = desc[:280]
             sp = cut.rfind(" ")
@@ -893,8 +947,10 @@ def normalise(raw, register_index, source_lookup):
     feed_country = raw.get("feed_country")
     primary, related, regional, evidence = gcc_signals(
         tf, feed_country, fold(title), bool(feed_country and feed_country in GCC))
-    phil = philanthropy_signals(tf)
-    ok, why = relevance(tf, primary, regional, phil)
+    gate_tf = fold(title + " · " + opening + " · " + " ".join(raw.get("categories") or []))
+    phil = philanthropy_signals(gate_tf, any(": organisation " in e for e in evidence))
+    ok, why = relevance(gate_tf, primary, regional, phil,
+                        raw.get("source_type_hint") == "trade_publication")
     if not ok:
         return None, why
 
@@ -945,7 +1001,7 @@ def normalise(raw, register_index, source_lookup):
         "translation": None,
         "primary_gcc_country": primary,
         "related_gcc_countries": related[:5],
-        "destination_countries": destinations_in(tf, primary),
+        "destination_countries": destinations_in(fold(title + " " + desc), primary),
         "primary_topic": topic,
         "related_topics": related_topics(tf, topic),
         "event_type": event_of(tf),
