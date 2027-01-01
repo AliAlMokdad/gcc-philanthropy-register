@@ -6199,8 +6199,9 @@ function wire(){
     for(mid=lo;mid<rows.length && rows[mid].getBoundingClientRect().top<window.innerHeight;mid++)
       if(rows[mid].firstChild.getAttribute("aria-expanded")==="true"){ place=mid; where=1; return; }
   }
-  /* where the turn itself put the page, the row is the one it was turned at */
-  window.addEventListener("scroll",function(){ if(Math.round(window.scrollY)!==still) notePlace(); },{passive:true});
+  /* where the turn itself put the page, the row is the one it was turned at. The few pixels a
+     phone adds as its address bar comes and goes are not the reader moving on. */
+  window.addEventListener("scroll",function(){ if(still<0 || Math.abs(window.scrollY-still)>40) notePlace(); },{passive:true});
   el("recs").addEventListener("click",notePlace);
   var filled=window.MutationObserver && new MutationObserver(notePlace);
   if(filled) filled.observe(el("recs"),{childList:true});
