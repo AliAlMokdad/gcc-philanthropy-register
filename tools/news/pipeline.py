@@ -256,7 +256,9 @@ def gcc_signals(text_folded, feed_country=None, title_folded=None, feed_is_gulf=
 AID_SIGNS = ["ifrc", "icrc", "red cross", "red crescent", "unhcr", "unicef", "unrwa", "unfpa",
              "wfp", "world food programme", "world food program", "ocha", "iom", "undp",
              "world health organization", "sends", "delivers", "delivered", "distributes",
-             "distributed", "airlift", "convoy"]
+             "distributed", "airlift", "convoy", "evacuates", "evacuated", "evacuation",
+             "evacuations", "evacuating", "dispatches", "dispatched", "shipment", "shipments",
+             "airdrop", "airdrops", "humanitarian corridor", "humanitarian corridors"]
 REFUGEES_FROM = {"Yemen": "yemeni", "Syria": "syrian", "Sudan": "sudanese",
                  "South Sudan": "south sudanese", "Afghanistan": "afghan", "Somalia": "somali",
                  "Iraq": "iraqi", "Ukraine": "ukrainian", "Eritrea": "eritrean",
