@@ -2784,7 +2784,7 @@ body:has(#l1:not([hidden])) .pbar{display:none}
 .n-sec:first-of-type{margin-top:var(--s5)}
 .n-sh{margin:0 0 var(--s4);padding-top:14px;padding-bottom:12px;
   border-top:2px solid var(--ink);border-bottom:1px solid var(--n-hair)}
-.n-sh h3{margin:0;font:600 clamp(23px,2.6vw,31px)/1.1 var(--serif);color:var(--ink);
+.n-sh h2{margin:0;font:600 clamp(23px,2.6vw,31px)/1.1 var(--serif);color:var(--ink);
   letter-spacing:-.014em;text-wrap:balance}
 
 /* ================================ top developments ================================
@@ -8556,7 +8556,7 @@ function shownTitle(it){
                                          .replace(/\s*\[[A-Z]{2}(\/[A-Z]{2})*\]$/, "");
 }
 function headline(it, cls, tag){
-  var h = el(tag || "h4", {cls:cls});
+  var h = el(tag || "h3", {cls:cls});
   var href = safeUrl(it.original_url);
   var a = el("a", {href:href, target:"_blank", rel:"noopener noreferrer",
                    text:shownTitle(it)});
@@ -8629,7 +8629,7 @@ function orgLine(it){
 function leadBlock(it){
   var box = el("div", {cls:"n-lead"});
   box.appendChild(labels(it));
-  box.appendChild(headline(it, "n-lead-h", "h4"));
+  box.appendChild(headline(it, "n-lead-h", "h3"));
   if(it.description) box.appendChild(el("p", {cls:"n-lead-s", text:it.description}));
   box.appendChild(metaLine(it));
   var o = orgLine(it);
@@ -8639,7 +8639,7 @@ function leadBlock(it){
 function subBlock(it){
   var box = el("div", {cls:"n-sub"});
   box.appendChild(labels(it));
-  box.appendChild(headline(it, "n-sub-h", "h4"));
+  box.appendChild(headline(it, "n-sub-h", "h3"));
   box.appendChild(metaLine(it));
   return box;
 }
@@ -8659,7 +8659,7 @@ function topSection(items){
   if(tops.length < 2) return null;           /* one story is not a selection */
   var sec = el("section", {cls:"n-sec", "aria-labelledby":"n-top-h"});
   var head = el("div", {cls:"n-sh"});
-  head.appendChild(el("h3", {id:"n-top-h", text:"Top developments"}));
+  head.appendChild(el("h2", {id:"n-top-h", text:"Top developments"}));
   sec.appendChild(head);
   var grid = el("div", {cls:"n-top"});
   grid.appendChild(leadBlock(tops[0]));
@@ -8674,7 +8674,7 @@ function topSection(items){
 function rowNode(it){
   var li = el("li", {cls:"n-row"});
   li.appendChild(labels(it));
-  li.appendChild(headline(it, "n-row-h", "h4"));
+  li.appendChild(headline(it, "n-row-h", "h3"));
   if(it.description) li.appendChild(el("p", {cls:"n-row-s", text:it.description}));
   li.appendChild(metaLine(it));
   var o = orgLine(it);
@@ -8834,7 +8834,7 @@ function render(keepFocus){
     }catch(e){ f = d.toDateString(); }
     mast.appendChild(el("p", {cls:"n-dateline", text:f}));
   })();
-  var h = el("h2", {cls:"n-mast-t", id:"n-title"});
+  var h = el("h1", {cls:"n-mast-t", id:"n-title"});
   h.appendChild(document.createTextNode("GCC Philanthropy News "));
   h.appendChild(el("span", {cls:"amp", text:"&"}));
   h.appendChild(document.createTextNode(" Developments"));
@@ -8894,7 +8894,7 @@ function render(keepFocus){
   /* latest developments */
   var sec = el("section", {cls:"n-sec", "aria-labelledby":"n-latest-h"});
   var head = el("div", {cls:"n-sh"});
-  head.appendChild(el("h3", {id:"n-latest-h", text:"Latest developments"}));
+  head.appendChild(el("h2", {id:"n-latest-h", text:"Latest developments"}));
   sec.appendChild(head);
 
   /* the desktop control row, and the same controls folded on a phone. The search field
@@ -9020,7 +9020,7 @@ function render(keepFocus){
 function officialStrip(){
   var s = el("section", {cls:"n-official", "aria-labelledby":"n-off-h"});
   s.appendChild(el("p", {cls:"n-off-tag", text:"Official"}));
-  s.appendChild(el("h3", {cls:"n-off-name", id:"n-off-h",
+  s.appendChild(el("h2", {cls:"n-off-name", id:"n-off-h",
     text:"Gulf Cooperation Council Secretariat General"}));
   var links = el("p", {cls:"n-off-links"});
   links.appendChild(el("a", {cls:"n-orig",
