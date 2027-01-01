@@ -257,7 +257,7 @@ def merge_items(previous, fresh, schema=SCHEMA_VERSION):
     The id is a hash of the canonical URL alone, so a corrected headline does not create a
     second copy of the same article. An item already known keeps the record it already had,
     including any editorial decision recorded against it; only genuinely new ids are added."""
-    by_id = {}
+    by_id, was_timed = {}, set()
     for it in previous:
         if not isinstance(it, dict) or not it.get("id"):
             continue
@@ -271,11 +271,12 @@ def merge_items(previous, fresh, schema=SCHEMA_VERSION):
         it["description"] = P.strip_post_tail(it.get("description"), t)
         it["destination_countries"] = P.destinations_in(
             P.fold(t + " " + (it["description"] or "")), it.get("primary_gcc_country"))
-        # before schema 2, exactly midnight was a date that had been taken for a time. Since then
-        # it is a story that really came out at that minute.
+        # before schema 2, exactly midnight was nearly always a date that had been taken for a
+        # time. Since then it is a story that really came out at that minute.
         if schema < 2 and it.get("published_precision") == "datetime" \
                 and str(it.get("published_at") or "").endswith("T00:00:00Z"):
             it["published_precision"] = "date"
+            was_timed.add(it["id"])
         it.setdefault("_title_key", P.title_key(t))
         it.setdefault("_title_letters", P.title_key_letters(t))
         it.setdefault("_periodic", bool(P.any_phrase(P.fold(t), PERIODIC_TITLE_TERMS)))
@@ -288,6 +289,11 @@ def merge_items(previous, fresh, schema=SCHEMA_VERSION):
         if not it.get("id"):
             continue
         if it["id"] in by_id:
+            # the source still carries the story and gives that very minute, so it was a time
+            old = by_id[it["id"]]
+            if it["id"] in was_timed and it.get("published_precision") == "datetime" \
+                    and it.get("published_at") == old.get("published_at"):
+                old["published_precision"] = "datetime"
             continue
         by_id[it["id"]] = it
         added += 1
