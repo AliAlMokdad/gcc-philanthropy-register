@@ -8839,7 +8839,17 @@ function render(keepFocus){
     var d = parseAt(it.published_at);
     if(d && (!newest || d > newest)) newest = d;
   });
-  if(newest){
+  if(FEED.saved){
+    /* the live feed could not be read on THIS device. That is no sign of trouble in the
+       collection job, so the note below is not the one to show. */
+    var at = parseAt(FEED.feed_updated_at);
+    var sn = el("p", {cls:"n-stalenote", role:"status"});
+    sn.appendChild(el("b", {text:"Showing a saved copy" + (at ? " from " +
+      (DTF_DAY ? DTF_DAY.format(at) : at.toDateString()) : "") + "."}));
+    sn.appendChild(document.createTextNode(
+      " The latest news could not be loaded, so newer stories may be missing."));
+    mast.appendChild(sn);
+  } else if(newest){
     var days = (Date.now() - newest.getTime()) / 86400000;
     if(days > STALE_DAYS){
       var note = el("p", {cls:"n-stalenote", role:"status"});
@@ -9012,8 +9022,12 @@ function officialStrip(){
 }
 
 /* ------------------------------------------------------------------ load */
-function fetchFeed(url){
-  return fetch(url, {cache:"no-cache"}).then(function(r){
+function fetchFeed(url, limit){
+  /* fetch never gives up by itself: a connection that hangs left the page on "Loading" for
+     good, with a usable copy beside it */
+  var stop = limit && window.AbortController ? new AbortController() : null;
+  if(stop) setTimeout(function(){ stop.abort(); }, limit);
+  return fetch(url, {cache:"no-cache", signal:stop ? stop.signal : undefined}).then(function(r){
     if(!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   }).then(function(j){
@@ -9025,10 +9039,9 @@ function load(){
   if(loading || FEED) return;
   loading = true;
   render();
-  /* the live branch, then the copy beside the page. A miss on the first is silent: it happens
-     before the scheduled job has ever run, and the reader has no use for that fact. */
-  fetchFeed(FEED_LIVE).catch(function(){
-    return fetchFeed(FEED_LOCAL);
+  /* the live branch, then the copy beside the page, which is marked so the page can say so */
+  fetchFeed(FEED_LIVE, 8000).catch(function(){
+    return fetchFeed(FEED_LOCAL).then(function(j){ j.saved = true; return j; });
   }).then(function(j){
     j.items = usableItems(j);
     FEED = j;
