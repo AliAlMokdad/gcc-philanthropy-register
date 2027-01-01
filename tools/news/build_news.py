@@ -327,6 +327,12 @@ def main(argv):
     kept, dropped, notes = P.deduplicate(items)
     print("\ndeduplication: %s" % "; ".join(notes))
 
+    # LAST RUN'S SELECTION IS NOT A PIN. is_top is saved in the feed, read back on the next run,
+    # and apply_decisions uses the same field for a manual pin, so a story chosen once stayed a
+    # Top Development until it was 180 days old. Only news-decisions.json can pin.
+    for it in kept:
+        it["editorial"].update({"is_top": False, "top_rank": None, "priority": None})
+
     # the persistent editorial layer
     dec = jload(DECISIONS)
     if dec is None:

@@ -826,9 +826,18 @@ def score(it, now):
     return sum(parts.values()), parts
 
 
-def pick_top(items, now, limit=4, floor=42.0):
+# A TOP DEVELOPMENT IS RECENT. A story older than a week loses ten points and nothing after
+# that, so a strong July grant outscored everything in December and led the page in January.
+TOP_MAX_AGE_DAYS = 30
+
+
+def pick_top(items, now, limit=4, floor=35.0):
     """One story per cluster, at most two from one state unless the news genuinely forces
-    it, and a weak slot is left empty rather than filled (section 31)."""
+    it, and a weak slot is left empty rather than filled (section 31).
+
+    The floor was 42, which only old stories with a large sum reached: with nothing carried
+    over from earlier runs it left the block empty on 1 January 2027. Replayed day by day from
+    20 November to 1 January, 35 gives two to four stories every day."""
     scored = []
     for it in items:
         s, parts = score(it, now)
@@ -842,6 +851,9 @@ def pick_top(items, now, limit=4, floor=42.0):
         if it["editorial"]["status"] != "published":
             continue
         if it["_score"] < floor:
+            continue
+        t = parse_iso(it["published_at"])
+        if not t or (now - t).days >= TOP_MAX_AGE_DAYS:
             continue
         cid = it.get("cluster_id")
         if cid and cid in seen_clusters:
@@ -858,7 +870,7 @@ def pick_top(items, now, limit=4, floor=42.0):
         if len(chosen) >= limit:
             break
 
-    # a manual selection always wins, and never counts against the caps
+    # a manual selection always wins, whatever its age, and never counts against the caps
     pinned = [it for it in scored if it["editorial"].get("is_top")
               and it["editorial"]["status"] == "published"]
     for p in reversed(pinned):
