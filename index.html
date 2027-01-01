@@ -5643,14 +5643,17 @@ function rationale(rowsShown, q){
   return "Ranked by meaning. The mandates matched here mention " + list + ".";
 }
 
+/* how directly the query names this organisation: its full name, then its short or former name,
+   then the start of one of them, then all of its words somewhere in them */
 function lexicalPin(r, q){
-  var nm = norm(val(r, "name")), qq = norm(q);
-  if(!qq) return 3;
-  if(nm === qq) return 0;
-  if(nm.indexOf(qq) === 0) return 1;
+  var n = NORM.get(r), qq = norm(q);
+  if(!qq) return 4;
+  if(n.nm === qq) return 0;
+  if(n.names.indexOf(qq) > -1) return 1;
+  if(n.names.some(function(x){ return x.indexOf(qq) === 0; })) return 2;
   var toks = qq.split(" ");
-  for(var i = 0; i < toks.length; i++) if(nm.indexOf(toks[i]) === -1) return 3;
-  return 2;
+  for(var i = 0; i < toks.length; i++) if(n.npad.indexOf(toks[i]) === -1) return 4;
+  return 3;
 }
 
 /* The search is doing real work between keystroke and answer, and in silence that
@@ -5797,13 +5800,6 @@ function runMeaningSearch(){
             order = shortlist.filter(function(k){ return scores[k] >= Math.max(0.50, top1 - 0.10); })
                              .filter(validId);
           }
-          /* an exact or prefix name match still wins outright, whatever the model says */
-          var rowsOut = order.map(function(k){ return ROWS[k]; });
-          rowsOut.sort(function(a, b){
-            var pa = lexicalPin(a, q), pb = lexicalPin(b, q);
-            if(pa !== pb) return pa - pb;
-            return order.indexOf(ROW_INDEX.get(a)) - order.indexOf(ROW_INDEX.get(b));
-          });
           if(mySeq !== aiSeq || current !== sel) return;
           /* The meaning pass ORDERS, it does not delete.  It used to replace the word
              pass outright, and the arithmetic of that was indefensible: a search for
@@ -5813,9 +5809,15 @@ function runMeaningSearch(){
              deciding what to read FIRST.  It is not entitled to decide what the register
              contains.  So the ranked ones lead and every remaining word match follows. */
           var words = computeFiltered(sel, c);
-          /* and an exact name leads even when the model never shortlisted it */
+          /* a name still wins outright, whatever the model says: its full, short or former form
+             leads even when the model never shortlisted it, then the names that begin with it */
+          var rowsOut = order.map(function(k){ return ROWS[k]; });
           words.forEach(function(r){
-            if(lexicalPin(r, q) === 0 && rowsOut.indexOf(r) < 0) rowsOut.unshift(r);
+            if(lexicalPin(r, q) < 2 && rowsOut.indexOf(r) < 0) rowsOut.push(r);
+          });
+          rowsOut.sort(function(a, b){
+            return lexicalPin(a, q) - lexicalPin(b, q) ||
+              order.indexOf(ROW_INDEX.get(a)) - order.indexOf(ROW_INDEX.get(b));
           });
           var seen = new Set(rowsOut);
           var ranked = rowsOut.length;
