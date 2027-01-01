@@ -373,7 +373,7 @@ footer.sig .sig-rights{margin:10px 0 0;padding-top:11px;
  *
  * WHERE, AND WHY THERE. Fixed at top 17, right 26. On the thirteen pages that carry the product bar
  * that centres it in the bar's 66px band, and the bar's nav ends 155px short of the right edge at
- * 1440, so the two cannot meet. On the portal the bar is hidden, so the same coordinates put it in
+ * 1440, so they do not meet there. On the portal the bar is hidden, so the same coordinates put it in
  * the empty top-right corner, clear of the centred title. Measured on both before it was placed.
  *
  * LAPTOP ONLY, as asked. Hidden below 900px, which is the breakpoint this site already uses most.
