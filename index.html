@@ -8540,16 +8540,30 @@ function labels(it){
   }
   return box;
 }
+/* Most of the aid reports are read on ReliefWeb, whoever wrote them, so the link names the site
+   it opens and the publisher stays at the start of the line. */
+function onReliefWeb(it){
+  return /^https?:\/\/(www\.)?reliefweb\.int\//i.test(it.original_url || "");
+}
+function readWhere(it){
+  return onReliefWeb(it) ? "on ReliefWeb"
+                         : "at " + (it.publisher || it.publisher_domain || "the publisher");
+}
+/* ReliefWeb's place and language codes come off for display only. The feed keeps the title as
+   published, because duplicates are found by it. */
+function shownTitle(it){
+  return !onReliefWeb(it) ? it.title : it.title.replace(/^(oPt|World):\s+/, "")
+                                         .replace(/\s*\[[A-Z]{2}(\/[A-Z]{2})*\]$/, "");
+}
 function headline(it, cls, tag){
   var h = el(tag || "h4", {cls:cls});
   var href = safeUrl(it.original_url);
   var a = el("a", {href:href, target:"_blank", rel:"noopener noreferrer",
-                   text:it.title});
+                   text:shownTitle(it)});
   if(it.language === "ar"){ h.setAttribute("dir", "rtl"); h.setAttribute("lang", "ar"); }
   /* the link's own purpose has to be clear out of context, for a screen reader running a
      list of links, so the accessible name says what it opens and where */
-  a.setAttribute("aria-label", it.title + ", read the original at " +
-                 (it.publisher || it.publisher_domain || "the publisher") +
+  a.setAttribute("aria-label", shownTitle(it) + ", read the original " + readWhere(it) +
                  " (opens in a new tab)");
   h.appendChild(a);
   return h;
@@ -8577,10 +8591,9 @@ function metaLine(it){
   if(href){
     p.appendChild(el("span", {cls:"dot", "aria-hidden":"true", text:"·"}));
     var a = el("a", {cls:"n-orig", href:href, target:"_blank", rel:"noopener noreferrer",
-      text:"Read at " + (it.publisher || it.publisher_domain || "the publisher")});
-    a.setAttribute("aria-label", "Read the original of “" + it.title +
-                   "” at " + (it.publisher || it.publisher_domain) +
-                   " (opens in a new tab)");
+      text:"Read " + readWhere(it)});
+    a.setAttribute("aria-label", "Read the original of “" + shownTitle(it) +
+                   "” " + readWhere(it) + " (opens in a new tab)");
     p.appendChild(a);
   }
   return p;
