@@ -8633,7 +8633,9 @@ function usableItems(j){
                   top_rank: typeof ed.top_rank === "number" ? ed.top_rank : null}
     });
   }
-  return out;
+  /* newest first by the day each story is shown under. The feed is in order by the clock in
+     London, and for a reader in the Americas that put one month's heading inside another's. */
+  return out.sort(function(a, b){ return storyDate(b) - storyDate(a); });
 }
 
 /* ------------------------------------------------------------------ URL state
