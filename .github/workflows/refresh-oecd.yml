@@ -82,13 +82,13 @@ jobs:
           The guard also checked the new file on its own and found that:
 
           - the recorded measure, flow and unit are still the ones the page describes
-          - no figure is negative, and no headline figure is above 60,000
+          - no figure is negative, except in the net cash series, where it can be, and no headline figure is above 60,000
           - every breakdown total has its sector groups, and they add up to it within 2%
           - the channel parts add up to between 90% and 102% of their total
           - no recipient is more than 2% above its year's total
           - every recipient, channel and sector has a name
 
-          All figures are in USD million. Smaller changes, and changes inside a breakdown or in the net cash figures, are not listed here, and the guard cannot tell whether they are right. Read the diff before merging. Merging publishes it.
+          All figures are in USD million. Changes inside a breakdown and in the net cash figures are not listed here. The guard cannot tell whether a changed figure is right, so compare the ones above with the OECD before merging. Merging publishes them.
           TEXT
           } > "${RUNNER_TEMP}/oecd_pull_request.md"
           NUMBER=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')

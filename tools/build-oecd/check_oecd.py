@@ -84,9 +84,11 @@ def numbers(obj, path):
     elif isinstance(obj, (int, float)):
         if math.isnan(obj) or math.isinf(obj):
             bad("%s is not a finite number" % path)
-        elif obj < 0:
+        elif obj < 0 and not path.startswith("oda_net."):
             # aid figures are never negative in these series, and a negative share is
-            # meaningless. A sign flip would otherwise draw a bar backwards.
+            # meaningless. A sign flip would otherwise draw a bar backwards. Net cash is the
+            # exception: in a year when more old loans come back than new money goes out it
+            # really is below zero. The page does not show that series.
             bad("%s is negative, %s" % (path, obj))
 
 
@@ -206,6 +208,15 @@ if PREV and os.path.exists(PREV):
                     if v != o and max(v, o) >= 1.5 * min(v, o):
                         moved.append((c, y, o, v))
             named = lambda c, y: "%s %s" % (d["names"].get(c, c), y)
+            # every one of them, old and new, because the file is a single line of text and its
+            # diff cannot be read
+            diff = [(c, y, p[key][c][y], d[key][c][y]) for c, y in compared
+                    if d[key][c][y] != p[key][c][y]]
+            if diff:
+                note("%d of the %d %ss already published changed: %s"
+                     % (len(diff), len(compared), what, "; ".join(
+                         "%s from %s to %s%s" % (named(c, y), o, v, " (%+.1f%%)" % ((v / o - 1) * 100) if o else "")
+                         for c, y, o, v in diff)))
             new = [named(c, y) + " is %s" % v for c in d[key] for y, v in d[key][c].items()
                    if y not in p.get(key, {}).get(c, {})]
             if new:
@@ -234,6 +245,17 @@ if PREV and os.path.exists(PREV):
                      % (len(moved), len(compared), what, BIG,
                         "; ".join(named(c, y) + " went from %s to %s" % (o, v)
                                   for c, y, o, v in moved)))
+        # a short response also empties what stands beside those figures
+        for c in p.get("oda_net", {}):
+            gone = sorted(set(p["oda_net"][c]) - set(d["oda_net"].get(c, {})))
+            if gone:
+                bad("%s has lost its net cash figures for %s" % (c, ", ".join(gone)))
+        for key in ("recipients", "channels", "sectors"):
+            for c in p.get(key, {}):
+                for y, o in p[key][c].items():
+                    n = len(d[key].get(c, {}).get(y, {}))
+                    if n < 0.5 * len(o):
+                        bad("%s %s has %d %s where %d are published" % (c, y, n, key, len(o)))
         same = all(p.get(k) == d[k] for k in
                    ("oda", "oda_net", "channels", "sectors", "crs_total", "recipients"))
         changed = ("No figure changed, only the names or the details kept beside the figures."

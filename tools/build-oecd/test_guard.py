@@ -138,6 +138,15 @@ for block in ("recipient_names", "channel_names", "sector_names"):
         lambda d: d.update({block: {k: k for k in d[block]}})))
 
 
+results.append(mutate("every recipient list cut to one name",
+    lambda d: [yy.update({y: dict(list(yy[y].items())[:1]) for y in yy}) for yy in d["recipients"].values()]))
+results.append(mutate("all net cash figures are missing",
+    lambda d: d.update({"oda_net": {}})))
+results.append(mutate("only the latest year of channels came back",
+    lambda d: d.update({"channels": {c: {max(yy, key=int): yy[max(yy, key=int)]}
+                                     for c, yy in d["channels"].items()}})))
+
+
 def december(d):
     """A real release, which must NOT be refused: every state gains a year, and one figure
     published earlier in the year as preliminary turns out to be half what it was."""
@@ -151,6 +160,11 @@ results.append(mutate("a new year, and one earlier figure halved", december, exp
     says="United Arab Emirates %s went from" % shared))
 results.append(mutate("a new year is named as one nothing can check", december, expect_reject=False,
     says="new headline figures"))
+results.append(mutate("a small revision is named, old and new",
+    lambda d: d["oda"]["KWT"].update({shared: round(d["oda"]["KWT"][shared] * 1.1, 1)}),
+    expect_reject=False, says="Kuwait %s from %s to" % (shared, good["oda"]["KWT"][shared])))
+results.append(mutate("net cash below zero, which can really happen",
+    lambda d: d["oda_net"]["KWT"].update({shared: -12.5}), expect_reject=False))
 results.append(mutate("only a name changed, and the notes say so",
     lambda d: d["recipient_names"].update({"EGY": "Arab Republic of Egypt"}),
     expect_reject=False, says="No figure changed"))
