@@ -1,6 +1,6 @@
 # Builds oecd.json: what the Gulf states report to the OECD about the aid they give.
 #
-#   "C:\Users\Ali Al Mokdad\AppData\Local\Python\bin\python.exe" build_oecd.py
+#   python tools/build-oecd/build_oecd.py
 #
 # THREE THINGS THIS SCRIPT EXISTS TO GET RIGHT, each of which was got WRONG first.
 #

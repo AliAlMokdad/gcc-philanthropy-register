@@ -3471,8 +3471,8 @@ document.addEventListener('DOMContentLoaded',function(){
 (function(){
 "use strict";
 
-/* Rows are positional arrays to keep the file small. Codex flagged that as a
-   maintenance trap, correctly, so index lookup happens in exactly one place: F is
+/* Rows are positional arrays to keep the file small. That is a
+   maintenance trap, so index lookup happens in exactly one place: F is
    built from the file's own keys[] and every read goes through val(). Both the key
    set and each row's length are validated at boot. */
 var REQUIRED=["name","type","focus","country","city","website","email","phone",

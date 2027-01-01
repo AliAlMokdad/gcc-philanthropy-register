@@ -1,7 +1,7 @@
 # Slices the search engine out of index.html into engine.gen.js so the test runs the code
 # that actually ships, not a copy of it. Regenerate after any edit to the search functions.
 #
-#   "C:\Users\Ali Al Mokdad\AppData\Local\Python\bin\python.exe" tools/search-test/extract-engine.py
+#   python tools/search-test/extract-engine.py
 #
 # The interpreter is not on PATH.
 import io, os, sys

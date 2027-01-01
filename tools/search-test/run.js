@@ -2,7 +2,7 @@
    Word pass only: no network, no reranker, so every number here is repeatable.
    Run:  node tools/search-test/run.js
    First regenerate the engine slice after any edit to the search functions:
-     "C:\Users\Ali Al Mokdad\AppData\Local\Python\bin\python.exe" tools/search-test/extract-engine.py */
+     python tools/search-test/extract-engine.py */
 const fs = require('fs');
 const E = require('./engine.gen.js');
 const path = require('path');
