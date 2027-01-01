@@ -158,13 +158,14 @@ document.addEventListener('DOMContentLoaded',function(){
       .then(function(r){ return r.json().catch(function(){ throw new Error('bad reply'); }); })
       .then(function(j){
         clearTimeout(clock); b.disabled=false;
-        /* SUCCESS IS WHAT THE RECEIVER CONFIRMS, never the fact that a request completed. */
+        /* SUCCESS IS WHAT THE RECEIVER CONFIRMS, never the fact that a request completed, and
+           NOT SENT IS WHAT IT DENIES. A dropped connection or an unreadable reply says neither. */
         if(j && j.ok){ say(true, 'Sent. A copy is on its way to connect@gccphilanthropy.org.'); f.reset(); t0.value=String(Date.now()); }
         else { say(false, 'Not sent. Nothing was delivered, so please write to connect@gccphilanthropy.org instead.'); }
       })
       .catch(function(){
         clearTimeout(clock); b.disabled=false;
-        say(false, late ? 'No answer after 20 seconds, so this page cannot tell whether your message arrived. Please write to connect@gccphilanthropy.org to be sure.' : 'Not sent. Nothing was delivered, so please write to connect@gccphilanthropy.org instead.');
+        say(false, late ? 'No answer after 20 seconds, so this page cannot tell whether your message arrived. Please write to connect@gccphilanthropy.org to be sure.' : 'Something went wrong, so this page cannot tell whether your message arrived. Please write to connect@gccphilanthropy.org to be sure.');
       });
   });
 })();

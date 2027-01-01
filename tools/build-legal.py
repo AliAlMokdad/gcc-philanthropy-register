@@ -381,7 +381,8 @@ FORM_JS = """<script>
       .then(function(r){ return r.json().catch(function(){ throw new Error('bad reply'); }); })
       .then(function(j){
         clearTimeout(clock); b.disabled=false;
-        /* SUCCESS IS WHAT THE RECEIVER CONFIRMS, never the fact that a request completed. */
+        /* SUCCESS IS WHAT THE RECEIVER CONFIRMS, never the fact that a request completed, and
+           NOT SENT IS WHAT IT DENIES. A dropped connection or an unreadable reply says neither. */
         if(j && j.ok){ say(true, '%s'); f.reset(); t0.value=String(Date.now()); }
         else { say(false, '%s'); }
       })
@@ -393,11 +394,7 @@ FORM_JS = """<script>
 })();
 </script>"""
 
-SENT, FAILED = C.FORM["sent"], C.FORM["failed"]
-# the content module may word these two as well; a copy of it that does not gets these
-SENDING = C.FORM.get("sending", "Sending...")
-LATE = C.FORM.get("late", "No answer after 20 seconds, so this page cannot tell whether your message "
-                  "arrived. Please write to " + C.CONTACT + " to be sure.")
+SENT, FAILED, SENDING, LATE, LOST = [C.FORM[k] for k in ("sent", "failed", "sending", "late", "lost")]
 
 # No version row here: this page is a form, not a notice with a date in force.
 # The email line sits BELOW the form, because it begins "Or" and therefore has to follow
@@ -419,7 +416,7 @@ CONNECT_BODY = (
     '<nav class="bio-soc" aria-label="Elsewhere">%s</nav>'
     '<p class="alt">%s</p>'
     '</aside></div>'
-) % (FORM, (FORM_JS % (E(SENDING), E(SENT), E(FAILED), E(LATE), E(FAILED))), SOCIAL_MARKS,
+) % (FORM, (FORM_JS % (E(SENDING), E(SENT), E(FAILED), E(LATE), E(LOST))), SOCIAL_MARKS,
      linkify(E(C.CONNECT_ALT)))
 
 page = (head(C.TITLE["connect"], C.CONNECT_ALT, C.TAB["connect"])

@@ -50,7 +50,13 @@ CONNECT_ALT = ("Or connect by email, at " + CONTACT + ". Corrections, sources an
 FORM = {"name": "Name", "email": "Email", "message": "Message", "trap": "Website",
         "send": "Send", "human": "I am not a robot", "version": "Version",
         "sent":   "Sent. A copy is on its way to " + CONTACT + ".",
-        "failed": "Not sent. Nothing was delivered, so please write to " + CONTACT + " instead."}
+        "failed": "Not sent. Nothing was delivered, so please write to " + CONTACT + " instead.",
+        # the page shows these two when it cannot know whether the message got through
+        "late":   "No answer after 20 seconds, so this page cannot tell whether your message "
+                  "arrived. Please write to " + CONTACT + " to be sure.",
+        "lost":   "Something went wrong, so this page cannot tell whether your message arrived. "
+                  "Please write to " + CONTACT + " to be sure.",
+        "sending": "Sending..."}
 
 PRIVACY = [
  # section 10 promises that a material change is described here, at the top
