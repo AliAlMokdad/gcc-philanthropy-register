@@ -259,10 +259,23 @@ AID_SIGNS = ["ifrc", "icrc", "red cross", "red crescent", "unhcr", "unicef", "un
              "distributed", "airlift", "convoy", "evacuates", "evacuated", "evacuation",
              "evacuations", "evacuating", "dispatches", "dispatched", "shipment", "shipments",
              "airdrop", "airdrops", "humanitarian corridor", "humanitarian corridors",
-             "field hospital", "field hospitals"] + ["humanitarian " + w for w in (
-                 "assistance supplies support response package bridge mission missions operation "
-                 "operations flight flights plane planes aircraft ship ships truck trucks convoys "
-                 "initiative team teams medical air project projects efforts campaign drive").split()]
+             "field hospital", "field hospitals"]
+# "humanitarian supplies" are aid, unless the headline only has people talking about them: ministers
+# who discuss them, or call for them, give nothing.
+HUMANITARIAN_THINGS = ["humanitarian " + w for w in (
+    "assistance supplies support response package bridge mission missions operation operations "
+    "flight flights plane planes aircraft ship ships truck trucks convoy convoys initiative team "
+    "teams medical air project projects efforts campaign drive warehouse hospital housing "
+    "water").split()]
+TALK = re.compile(
+    r"\b(?:discuss\w*|talk(?:s|ed|ing)?|call(?:s|ed|ing)?|urg(?:es?|ed|ing)|appeals? for|demand\w*"
+    r"|says?|said|tells?|told|stress\w*|affirm\w*|reaffirm\w*|reiterat\w*|emphasi[sz]\w*|underlin\w*"
+    r"|welcom\w*|prais\w*|hail(?:s|ed)?|laud(?:s|ed)?|thank\w*|applaud\w*|commend\w*|condemn\w*"
+    r"|denounc\w*|slam(?:s|med)?|warn\w*|alarm\w*|concern\w*|debat\w*|press(?:es|ed)? for"
+    r"|review\w*|explor\w*|stud(?:y|ies)|consider\w*|block(?:s|ed|ing)?|held up|letter|meet(?:s|ing)?"
+    r"|met|receives? (?:\w+ ){0,3}(?:call|envoy|minister|ambassador)|ministers|summit|forum|panel"
+    r"|conference|session|resolution|vote[sd]?|film|documentary|artist|exhibition|festival|book"
+    r"|seek\w*|brief\w*|regret\w*|essays?|court|fake|fraud|scam|podcast|opinion|explained|explainer)\b")
 # the same words where nothing is being given: an evacuation drill, a state fetching its own
 # citizens, officers dispatched somewhere
 NOT_AID = re.compile(
@@ -272,6 +285,14 @@ NOT_AID = re.compile(
     r"|(?:security|armed|special) (?:forces|personnel|teams?|guards?))\b"
     r"|\bevacuat\w+(?: \w+){0,3} (?:its|their|own) (?:own )?(?:citizens|nationals)\b"
     r"|\b(?:rehears\w+|practi[sc]\w+)(?: \w+){0,3} evacuat\w+")
+
+
+def aid_given(text_folded, title_folded):
+    """Aid is on its way somewhere, rather than being talked about."""
+    return bool(any_phrase(NOT_AID.sub(" ", text_folded), AID_SIGNS)) or bool(
+        any_phrase(text_folded, HUMANITARIAN_THINGS) and not TALK.search(title_folded))
+
+
 REFUGEES_FROM = {"Yemen": "yemeni", "Syria": "syrian", "Sudan": "sudanese",
                  "South Sudan": "south sudanese", "Afghanistan": "afghan", "Somalia": "somali",
                  "Iraq": "iraqi", "Ukraine": "ukrainian", "Eritrea": "eritrean",
@@ -1056,7 +1077,7 @@ def normalise(raw, register_index, source_lookup):
     # Prix, and "food security" alone a private farm investment. Either word counts beside a second
     # giving word, a named Gulf funder or a sign of aid being given, and always in the trade press.
     if len(set(phil)) == 1 and phil[0] in ("humanitarian", "food security") \
-            and not named_gulf_actor and not any_phrase(NOT_AID.sub(" ", gate_tf), AID_SIGNS) \
+            and not named_gulf_actor and not aid_given(gate_tf, fold(title)) \
             and raw.get("source_type_hint") != "trade_publication":
         return None, "only the word %r, with no funder and no aid given" % phil[0]
     # An organisation whose register country contradicts the story's state is a strong sign
