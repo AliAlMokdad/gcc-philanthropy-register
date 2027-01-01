@@ -63,6 +63,9 @@ jobs:
           git checkout -b "$BRANCH"
           git add oecd.json
           git commit -m "Refresh the OECD aid figures"
+          # a second run in one month finds the branch already there, and the lease needs to know
+          # what is on it or the push is refused
+          git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null || true
           git push --force-with-lease origin "$BRANCH"
           if gh pr list --head "$BRANCH" --state open --json number --jq 'length' | grep -q '^0$'; then
             gh pr create --head "$BRANCH" --base main \

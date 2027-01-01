@@ -6560,7 +6560,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     var band=el("section",{cls:"i-band oe-band"});
     band.appendChild(paneHead("Over time, one state at a time",
       "Grant equivalent, current US dollars. Each state is drawn against its own highest "
-      + "year, so these show direction rather than size. The darker column is that peak."));
+      + "year, so these show direction rather than size. The highlighted column is that peak."));
     var all=[];
     OE_STATES.forEach(function(d){ var y=oeYears(OE.oda[d]||{}); all=all.concat(y); });
     if(!all.length) return band;
@@ -7241,7 +7241,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       function(box){
       var items=[
         ["Most Gulf giving is absent.","Zakat, sadaqah, waqf, private and family giving, and "+
-          "domestic charity inside the six states are not reported to this system at all."],
+          "domestic charity inside the six states appear here only where they were reported."],
         ["Money given to global organisations is not attributed to a country.",usd(gUsd())+
           " went to UN agencies and global programmes such as WHO polio eradication, GAVI and "+
           "UNRWA core funding. These have no single recipient country, so they are held out of "+

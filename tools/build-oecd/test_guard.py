@@ -86,6 +86,23 @@ results.append(mutate("a headline year in the future",
     lambda d: d["oda"]["QAT"].update({"2031": 900.0})))
 results.append(mutate("units switched so a figure is absurd",
     lambda d: d["oda"]["SAU"].update({max(d["oda"]["SAU"], key=int): 95000.0})))
+results.append(mutate("every headline figure halved", lambda d: d["oda"].update(
+    {c: {y: v / 2 for y, v in d["oda"][c].items()} for c in d["oda"]})))
+
+
+def halve(o):
+    return {k: halve(v) for k, v in o.items()} if isinstance(o, dict) else o / 2
+
+
+results.append(mutate("every breakdown figure halved",
+    lambda d: d.update({k: halve(d[k]) for k in
+                        ("channels", "sectors", "crs_total", "recipients")})))
+results.append(mutate("the latest headline year is missing",
+    lambda d: d["oda"]["SAU"].pop(max(d["oda"]["SAU"], key=int))))
+results.append(mutate("the latest NGO observation is missing",
+    lambda d: d["channels"]["SAU"][max(d["channels"]["SAU"], key=int)].pop("20000")))
+results.append(mutate("all recipients are missing",
+    lambda d: d.update({"recipients": {}})))
 
 print("")
 if all(results):

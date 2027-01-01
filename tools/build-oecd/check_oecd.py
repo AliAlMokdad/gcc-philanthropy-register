@@ -113,6 +113,11 @@ for c in rep:
         # the cards read the latest channel year; if it is missing the page silently drops
         # the one number this panel exists to show
         bad("%s has no channel data for its latest composition year %d" % (c, latest))
+    elif ch[str(latest)].get("20000") is None:
+        # the page prints a missing NGO figure as 0.0%, which is a claim about a state
+        bad("%s has no NGO observation for %d, and the page would print it as zero" % (c, latest))
+    if not d["recipients"].get(c, {}).get(str(latest)):
+        bad("%s has no recipients for its latest composition year %d" % (c, latest))
     for y, split in ch.items():
         t = split.get("_T")
         if not t:
@@ -166,28 +171,35 @@ if missing:
 if PREV and os.path.exists(PREV):
     try:
         p = json.load(io.open(PREV, encoding="utf-8"))
-        moved, compared, worst = 0, 0, ""
-        for c in rep:
-            for y, v in d["oda"].get(c, {}).items():
-                o = p.get("oda", {}).get(c, {}).get(y)
-                if not o or not v:
-                    continue
-                compared += 1
-                ch = abs(v - o) / o
-                if ch > 0.5:
-                    moved += 1
-                    if not worst:
-                        worst = "%s %s went from %s to %s" % (c, y, o, v)
-        if compared and moved:
-            share = moved / compared
-            # a genuine revision touches a year or two. Half the series moving is a defect.
-            if share >= 0.35:
-                bad("%d of %d headline figures already published moved by more than half, "
-                    "for example %s. A whole series moving at once is a changed measure or "
-                    "unit, not news." % (moved, compared, worst))
-            else:
-                note("%d of %d headline figures moved by more than half, for example %s"
-                     % (moved, compared, worst))
+        # the breakdown totals as well as the headline: they come from a different query, so one
+        # can be halved while the other is right
+        for key, what in (("oda", "headline"), ("crs_total", "breakdown")):
+            moved, compared, worst = 0, 0, ""
+            for c in p.get(key, {}):
+                for y, o in p[key][c].items():
+                    v = d[key].get(c, {}).get(y)
+                    if v is None:
+                        # a published year does not disappear. A short response does this.
+                        bad("%s %s has lost its %s figure, which was %s" % (c, y, what, o))
+                        continue
+                    if not o or not v:
+                        continue
+                    compared += 1
+                    # a ratio, so that halving counts the same as doubling
+                    if max(v, o) / min(v, o) >= 1.5:
+                        moved += 1
+                        if not worst:
+                            worst = "%s %s went from %s to %s" % (c, y, o, v)
+            if compared and moved:
+                share = moved / compared
+                # a genuine revision touches a year or two. Half the series moving is a defect.
+                if share >= 0.35:
+                    bad("%d of %d %s figures already published moved by half or more, "
+                        "for example %s. A whole series moving at once is a changed measure or "
+                        "unit, not news." % (moved, compared, what, worst))
+                else:
+                    note("%d of %d %s figures moved by half or more, for example %s"
+                         % (moved, compared, what, worst))
     except Exception as e:
         note("could not compare with the previous file: %s" % e)
 elif PREV:
