@@ -7755,11 +7755,26 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
 
   function detail(r,domId){
     var box=el("div",{cls:"i-det",id:domId,role:"region"});
-    var a=dsec("Sectors funded","sector");
+    /* THE SOURCE FILE KEEPS THE LARGEST FIVE SECTORS AND SIX DESTINATIONS, not all of them.
+       Under "Countries reached" six names read as the whole list, while for some funders they are
+       half of the money. So a full list is called the largest ones, and any list that leaves money
+       out says how much it covers. A shorter list is complete: the rest has no sector or country. */
+    function share(list){
+      var s=0; (list||[]).forEach(function(p){ s+=p[1]; });
+      return (list&&list.length&&r.usd>0) ? s/r.usd : 1;
+    }
+    function covers(list){
+      return el("p",{cls:"i-t-meta",text:"These add up to "+Math.round(share(list)*100)+
+        "% of this funder's total."});
+    }
+    var partS=share(r.sector)<0.99, partD=share(r.dest)<0.99;
+    var a=dsec(partS&&r.sector.length>=5?"Largest sectors":"Sectors funded","sector");
     var ah=el("div"); a.appendChild(ah); barList(r.sector,ah,"sector");
+    if(partS) a.appendChild(covers(r.sector));
     box.appendChild(a);
-    var b=dsec("Countries reached","country");
+    var b=dsec(partD&&r.dest.length>=6?"Largest destinations":"Destinations","country");
     var bh=el("div"); b.appendChild(bh); barList(r.dest,bh,"country");
+    if(partD) b.appendChild(covers(r.dest));
     box.appendChild(b);
     var yrs=Object.keys(r.years||{});
     if(yrs.length){
