@@ -28,8 +28,8 @@ DAC1 = BASE + "/public/rest/data/OECD.DCD.FSD,DSD_DAC1@DF_DAC1,"
 # NO VERSION NUMBER, on purpose. The OECD removes old versions when it publishes new ones: 1.6 was
 # pinned here and became a 404 in December 2026, which stopped the monthly refresh just as the
 # final 2025 figures came out. Left empty, the API serves the current version. The version that
-# actually answered is read from the response and recorded in the file, and check_oecd.py still
-# refuses the build if a new version changes what the figures mean.
+# actually answered is read from the response and recorded with the figures it gave, and
+# check_oecd.py still refuses the build if a new version changes what the figures mean.
 CRS = BASE + "/dcd-public/rest/data/OECD.DCD.FSD,DSD_CRS@DF_CRS,"
 DSD_CRS = BASE + "/dcd-public/rest/datastructure/OECD.DCD.FSD/DSD_CRS/latest?references=children"
 STATES = ["SAU", "ARE", "QAT", "KWT", "OMN", "BHR"]
@@ -224,16 +224,22 @@ doc = {
 # stamp that moves on every run makes the file differ every month even when the OECD has
 # published nothing, which would turn the scheduled job into a stream of empty commits and
 # make a real change impossible to spot in the history.
+#
+# The recorded version belongs to that date: it is the one these figures were read from. So a new
+# version that returns the same figures moves neither, and only the figures are compared here. A
+# new version number on its own used to open a pull request saying the numbers were different.
+FIGURES = ("oda", "oda_net", "channels", "sectors", "crs_total", "recipients")
 if os.path.exists(OUT):
     try:
         prev = json.load(io.open(OUT, encoding="utf-8"))
-        a, b = dict(prev), dict(doc)
-        am, bm = dict(a.get("meta", {})), dict(b.get("meta", {}))
-        am.pop("built", None); bm.pop("built", None)
-        a["meta"], b["meta"] = am, bm
-        if json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True):
+        a, b = [json.dumps([x[k] for k in FIGURES], sort_keys=True) for x in (prev, doc)]
+        if a == b:
+            was = prev["meta"]["queries"]["composition"]["dataflow"]
             doc["meta"]["built"] = prev["meta"].get("built", doc["meta"]["built"])
+            doc["meta"]["queries"]["composition"]["dataflow"] = was
             print("   figures unchanged since %s, keeping that date" % doc["meta"]["built"])
+            if was != CRS_FLOW[0]:
+                print("   the OECD now serves %s with the same figures" % CRS_FLOW[0])
     except Exception:
         pass
 

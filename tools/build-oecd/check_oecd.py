@@ -1,6 +1,9 @@
 # Refuses to let a rebuilt oecd.json be published unless it still makes sense.
 #
-#   python tools/build-oecd/check_oecd.py [previous_oecd.json]
+#   python tools/build-oecd/check_oecd.py [previous_oecd.json] [notes.md]
+#
+# What changed, and every note, is also written to the second file when one is named. The
+# monthly job puts it in the pull request: a warning that stays in a run log warns nobody.
 #
 # The monthly job runs with nobody watching, so this is the only thing standing between a bad
 # API response and a public page. An earlier version of this file was adversarially tested by
@@ -15,6 +18,7 @@ import io, json, math, os, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PATH = os.path.join(ROOT, "oecd.json")
 PREV = sys.argv[1] if len(sys.argv) > 1 else None
+NOTES = sys.argv[2] if len(sys.argv) > 2 else None
 fail = []
 warn = []
 
@@ -145,6 +149,12 @@ for c in d["sectors"]:
             # multiplies every figure and looks entirely plausible on the page
             bad("%s %s sector parts %.1f do not sum to the total %.1f" % (c, y, parts, whole))
 
+# and the other way round, because groups that never arrived have no sum to get wrong
+for c in d["crs_total"]:
+    for y, whole in d["crs_total"][c].items():
+        if whole and not d["sectors"].get(c, {}).get(y):
+            bad("%s %s has a total but no sector groups" % (c, y))
+
 for c in d["recipients"]:
     for y, r in d["recipients"][c].items():
         t = d["crs_total"].get(c, {}).get(y)
@@ -162,44 +172,72 @@ missing = [c for cc in d["recipients"].values() for yy in cc.values() for c in y
            if c not in d["recipient_names"]]
 if missing:
     bad("%d recipient codes have no name" % len(set(missing)))
+# the build falls back to the code when a name is not found, so a list that did not load is
+# still full. _T is the total and is never printed.
+for k in ("recipient_names", "channel_names", "sector_names"):
+    bare = [c for c, n in d[k].items() if n == c and c != "_T"]
+    if bare:
+        bad("%d of the %s are only codes, for example %s" % (len(bare), k, bare[0]))
 
 # ---------------------------------------------------------------- against the previous file
 # THE ONLY THING THAT CATCHES A UNIFORM SHIFT. Every figure doubled is individually plausible:
 # it stays inside the range, the parts still sum, the shares are unchanged. Nothing inside a
 # single file contradicts it. Against last month's file it is obvious, and a whole series
 # moving at once is the signature of a changed measure or unit rather than of news.
+changed = "The comparison with the published file did not run, so what changed is not known."
+BIG = "rose by half or more, or fell by a third or more"
 if PREV and os.path.exists(PREV):
     try:
         p = json.load(io.open(PREV, encoding="utf-8"))
         # the breakdown totals as well as the headline: they come from a different query, so one
         # can be halved while the other is right
-        for key, what in (("oda", "headline"), ("crs_total", "breakdown")):
-            moved, compared, worst = 0, 0, ""
+        for key, what in (("oda", "headline figure"), ("crs_total", "breakdown total")):
+            moved, compared = [], []
             for c in p.get(key, {}):
                 for y, o in p[key][c].items():
                     v = d[key].get(c, {}).get(y)
                     if v is None:
                         # a published year does not disappear. A short response does this.
-                        bad("%s %s has lost its %s figure, which was %s" % (c, y, what, o))
+                        bad("%s %s has lost its %s, which was %s" % (c, y, what, o))
                         continue
-                    if not o or not v:
-                        continue
-                    compared += 1
-                    # a ratio, so that halving counts the same as doubling
-                    if max(v, o) / min(v, o) >= 1.5:
-                        moved += 1
-                        if not worst:
-                            worst = "%s %s went from %s to %s" % (c, y, o, v)
-            if compared and moved:
-                share = moved / compared
-                # a genuine revision touches a year or two. Half the series moving is a defect.
-                if share >= 0.35:
-                    bad("%d of %d %s figures already published moved by half or more, "
-                        "for example %s. A whole series moving at once is a changed measure or "
-                        "unit, not news." % (moved, compared, what, worst))
-                else:
-                    note("%d of %d %s figures moved by half or more, for example %s"
-                         % (moved, compared, what, worst))
+                    compared.append((c, y))
+                    # a ratio, so that halving counts the same as doubling, written without a
+                    # division so that a figure which became zero counts as well
+                    if v != o and max(v, o) >= 1.5 * min(v, o):
+                        moved.append((c, y, o, v))
+            named = lambda c, y: "%s %s" % (d["names"].get(c, c), y)
+            new = [named(c, y) + " is %s" % v for c in d[key] for y, v in d[key][c].items()
+                   if y not in p.get(key, {}).get(c, {})]
+            if new:
+                note("new %ss, with nothing published to compare them with: %s"
+                     % (what, "; ".join(new)))
+            if not moved:
+                note("none of the %d %ss already published %s" % (len(compared), what, BIG))
+                continue
+            before = len(fail)
+            # a genuine revision touches a year or two. Half the series moving is a defect.
+            if len(moved) >= 0.35 * len(compared):
+                bad("%d of %d %ss already published %s, for example %s %s went from %s to %s. "
+                    "A whole series moving at once is a changed measure or unit, not news."
+                    % ((len(moved), len(compared), what, BIG) + moved[0]))
+            # the same for half of one state's figures, and for three states in four in one year,
+            # where a defect is too small a share of all the figures to show above. One figure
+            # alone is never refused: preliminary figures are replaced every December, and one
+            # of them may move a lot. It goes in the note instead.
+            for i, limit in ((0, 0.5), (1, 0.75)):
+                for k in sorted({m[i] for m in moved}):
+                    n, of = sum(m[i] == k for m in moved), sum(x[i] == k for x in compared)
+                    if n > 1 and n >= limit * of:
+                        bad("%d of the %d %ss for %s %s" % (n, of, what, k, BIG))
+            if len(fail) == before:
+                note("%d of the %d %ss already published %s: %s"
+                     % (len(moved), len(compared), what, BIG,
+                        "; ".join(named(c, y) + " went from %s to %s" % (o, v)
+                                  for c, y, o, v in moved)))
+        same = all(p.get(k) == d[k] for k in
+                   ("oda", "oda_net", "channels", "sectors", "crs_total", "recipients"))
+        changed = ("No figure changed, only the names or the details kept beside the figures."
+                   if same else "The OECD returned different figures from the published ones.")
     except Exception as e:
         note("could not compare with the previous file: %s" % e)
 elif PREV:
@@ -212,5 +250,8 @@ if fail:
     for f in fail:
         print("   " + f)
     sys.exit(1)
+if NOTES:
+    io.open(NOTES, "w", encoding="utf-8", newline="\n").write(
+        changed + "\n\n" + "".join("- " + w + "\n" for w in warn))
 print("oecd.json passes: %d states, headline to %s, %d bytes"
       % (len(rep), max(max(int(y) for y in d["oda"][c]) for c in rep), size))

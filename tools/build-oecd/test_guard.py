@@ -14,17 +14,22 @@ good = json.load(io.open(LIVE, encoding="utf-8"))
 
 
 PREV = os.path.join(tempfile.gettempdir(), "oecd_prev_for_test.json")
+NOTES = os.path.join(tempfile.gettempdir(), "oecd_notes_for_test.md")
 
 
 def run():
     """The guard is given the previous file, exactly as the scheduled job gives it, because
     a uniform shift is invisible without history and that is the whole point of the check."""
-    r = subprocess.run([sys.executable, CHECK, PREV], capture_output=True, text=True, cwd=ROOT)
+    r = subprocess.run([sys.executable, CHECK, PREV, NOTES],
+                       capture_output=True, text=True, cwd=ROOT)
     return r.returncode, (r.stdout + r.stderr).strip()
 
 
-def mutate(name, fn, expect_reject=True):
+def mutate(name, fn, expect_reject=True, says=""):
+    """says is text the owner must find in the pull request when the build is accepted."""
     backup = LIVE + ".bak"
+    if os.path.exists(NOTES):
+        os.remove(NOTES)
     shutil.copy(LIVE, backup)
     try:
         d = json.loads(json.dumps(good))
@@ -34,12 +39,13 @@ def mutate(name, fn, expect_reject=True):
         io.open(LIVE, "w", encoding="utf-8", newline="\n").write(text)
         code, msg = run()
         rejected = code != 0
-        ok = rejected == expect_reject
+        notes = io.open(NOTES, encoding="utf-8").read() if os.path.exists(NOTES) else ""
+        ok = rejected == expect_reject and says in notes
         first = [l.strip() for l in msg.splitlines() if l.strip().startswith(("the ", "SAU", "ARE",
                  "QAT", "KWT", "file", "no ", "oecd", "%d" % 0 if False else "zz"))]
         why = ""
         if rejected:
-            lines = [l.strip() for l in msg.splitlines()[1:] if l.strip()]
+            lines = [l.strip() for l in msg.split("REFUSING", 1)[-1].splitlines()[1:] if l.strip()]
             why = lines[0][:78] if lines else ""
         print("  %-4s %-46s %s" % ("PASS" if ok else "FAIL", name,
               ("refused: " + why) if rejected else "ACCEPTED"))
@@ -103,6 +109,51 @@ results.append(mutate("the latest NGO observation is missing",
     lambda d: d["channels"]["SAU"][max(d["channels"]["SAU"], key=int)].pop("20000")))
 results.append(mutate("all recipients are missing",
     lambda d: d.update({"recipients": {}})))
+
+# ONE STATE OR ONE YEAR, which the share of all the figures together is too blunt to see
+SPLIT = ("channels", "sectors", "crs_total", "recipients")
+shared = max(y for y in good["oda"]["SAU"] if all(y in s for s in good["oda"].values()))
+
+
+def times(o, n):
+    return {k: times(v, n) for k, v in o.items()} if isinstance(o, dict) else round(o * n, 1)
+
+
+results.append(mutate("one state doubled in every year",
+    lambda d: d["oda"].update({"SAU": times(d["oda"]["SAU"], 2)})))
+results.append(mutate("one state ten times too high",
+    lambda d: d["oda"].update({"KWT": times(d["oda"]["KWT"], 10)})))
+results.append(mutate("one state reported as zero in every year",
+    lambda d: d["oda"].update({"QAT": times(d["oda"]["QAT"], 0)})))
+results.append(mutate("one state doubled in its breakdown only",
+    lambda d: [d[k].update({"SAU": times(d[k]["SAU"], 2)}) for k in SPLIT]))
+results.append(mutate("one year doubled for every state",
+    lambda d: [s.update({shared: s[shared] * 2}) for s in d["oda"].values()]))
+results.append(mutate("all sector groups are missing",
+    lambda d: d.update({"sectors": {}})))
+results.append(mutate("one state's latest sector groups are missing",
+    lambda d: d["sectors"]["SAU"].pop(max(d["sectors"]["SAU"], key=int))))
+for block in ("recipient_names", "channel_names", "sector_names"):
+    results.append(mutate("%s replaced by bare codes" % block,
+        lambda d: d.update({block: {k: k for k in d[block]}})))
+
+
+def december(d):
+    """A real release, which must NOT be refused: every state gains a year, and one figure
+    published earlier in the year as preliminary turns out to be half what it was."""
+    for k in ("oda", "oda_net") + SPLIT:
+        for s in d[k].values():
+            s[str(int(max(s, key=int)) + 1)] = json.loads(json.dumps(s[max(s, key=int)]))
+    d["oda"]["ARE"][shared] = round(d["oda"]["ARE"][shared] / 2, 1)
+
+
+results.append(mutate("a new year, and one earlier figure halved", december, expect_reject=False,
+    says="United Arab Emirates %s went from" % shared))
+results.append(mutate("a new year is named as one nothing can check", december, expect_reject=False,
+    says="new headline figures"))
+results.append(mutate("only a name changed, and the notes say so",
+    lambda d: d["recipient_names"].update({"EGY": "Arab Republic of Egypt"}),
+    expect_reject=False, says="No figure changed"))
 
 print("")
 if all(results):
