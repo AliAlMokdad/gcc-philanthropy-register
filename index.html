@@ -4597,6 +4597,14 @@ function pageWindow(cur,total){
   out.push(total);
   return out;
 }
+/* Where a turned page starts. The top of the page everywhere except the Atlas, where the list sits
+   under about 3,000px of briefing: a reader who was in the list goes to the top of the list. */
+function pageTop(){
+  var w=el("listwrap"), at=w.getBoundingClientRect().top;
+  if(current.kind==="a" && current.slug==="all" && !w.hidden
+     && at<window.innerHeight && at+window.scrollY>window.innerHeight) w.scrollIntoView();
+  else window.scrollTo(0,0);
+}
 function buildPager(){
   var nav=el("pager");
   clear(nav);
@@ -5247,6 +5255,8 @@ function route(){
      here is the one thing that is about this selection rather than about the URL: a route whose
      whole purpose is the list should not arrive behind a button offering to reveal it. */
   if(sel.kind==="a" && sel.slug==="list") listOpen = true;
+  /* and a link to page two of the list is a link to the list, so the Atlas opens it too */
+  if(page>1) listOpen = true;
   if(sel.kind==="c"){
     paintWash(sel.name); paintPage(sel.name); setPlate(sel.name);
   }else if(sel.kind==="a"){
@@ -5304,7 +5314,7 @@ function route(){
       }, 220);
     })(current);
   }
-  window.scrollTo(0,0);
+  if(sameSelection) pageTop(); else window.scrollTo(0,0);
   /* moving focus on every paging click would fight the reader, so the heading is
      only announced when the selection itself changes */
   if(!sameSelection) el("selname").focus();
@@ -5993,7 +6003,7 @@ function wire(){
     if(!aiRanked) filtered=computeFiltered(current,readControls());
     render();
     writeHash(false);
-    window.scrollTo(0,0);
+    pageTop();
   });
   /* THE WORDMARK IS A LINK HOME AND HAD NO LISTENER, so clicking the site's own name in the
      product bar only appended a # and scrolled to the top. It shares this handler now. */
