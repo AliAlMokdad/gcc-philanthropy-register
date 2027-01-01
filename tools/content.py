@@ -1,6 +1,13 @@
 # -*- coding: utf-8 -*-
 # The three documents, with the contact address filled in and the search-retention
 # question answered from the worker source rather than left as a placeholder.
+import io
+import json
+import os
+
+# the register's own counts, so that the FAQ cannot fall behind data.json
+with io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data.json"), encoding="utf-8") as _f:
+    _META = json.load(_f)["meta"]
 
 CONTACT = "connect@gccphilanthropy.org"
 DATED = "21 August 2026"
@@ -295,10 +302,10 @@ FAQ = [
  ("grp", "The register"),
  ("q", "What is this?"),
  ("a", "A free, public register of philanthropic funders across the six states of the Gulf "
-       "Cooperation Council: 1,862 organisations with their country, city, type, mandate and "
+       "Cooperation Council: {total:,} organisations with their country, city, type, mandate and "
        "published contact routes, and a funding intelligence layer built on two official "
-       "records. Of those entries, 1,448 carry a website, 1,169 a telephone number and 926 an "
-       "email address."),
+       "records. Of those entries, {withWebsite:,} carry a website, {withPhone:,} a telephone "
+       "number and {withEmail:,} an email address.".format(**_META)),
  ("q", "Who is behind it?"),
  ("a", "One person. It is compiled and maintained independently by Ali Al Mokdad, and it is "
        "not affiliated with the Cooperation Council, any member state, or any organisation "
@@ -326,9 +333,9 @@ FAQ = [
        "mandates drift, so treat the register as a starting point and confirm anything that "
        "matters against the organisation itself."),
  ("q", "Why are some fields blank?"),
- ("a", "Because the source left them blank. A field is shown empty rather than filled from a "
-       "guess or a different source, so an empty field means the underlying record is silent, "
-       "not that the entry is unfinished."),
+ ("a", "Because the source left them blank, or because the published address no longer works. A "
+       "field is shown empty rather than filled from a guess, so an empty field means there is "
+       "nothing reliable to show, not that the entry is unfinished."),
  ("q", "Can I download the whole dataset?"),
  ("a", "Not as a bulk export. You are welcome to read, quote and cite it, and the terms of use "
        "prohibit bulk extraction and republication of the dataset. If you have a research use "

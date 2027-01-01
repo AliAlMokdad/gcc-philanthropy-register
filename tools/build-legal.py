@@ -389,8 +389,9 @@ FORM_JS = """<script>
       .then(function(j){
         clearTimeout(clock); b.disabled=false;
         /* SUCCESS IS WHAT THE RECEIVER CONFIRMS, never the fact that a request completed, and
-           NOT SENT IS WHAT IT DENIES. A dropped connection or an unreadable reply says neither. */
-        if(j && j.ok){ say(true, '%s'); f.reset(); t0.value=String(Date.now()); }
+           NOT SENT IS WHAT IT DENIES. A dropped connection or any other reply says neither. */
+        if(!j || typeof j.ok !== 'boolean') throw new Error('bad reply');
+        if(j.ok){ say(true, '%s'); f.reset(); t0.value=String(Date.now()); }
         else { say(false, '%s'); }
       })
       .catch(function(){
