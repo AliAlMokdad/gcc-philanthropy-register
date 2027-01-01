@@ -6694,7 +6694,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
         var v=m[String(y)], before=(y<first), after=(y>last), col;
         if(before||after){
           col=el("span",{cls:"oe-tcol none"});
-          col.setAttribute("title", (OE.names[d]||d)+" "+y+": outside its reported range");
+          col.setAttribute("title", (OE.names[d]||d)+" "+y+": outside this series");
         }else if(v==null){
           inner.push(y);
           col=el("span",{cls:"oe-tcol gap"});
@@ -6719,7 +6719,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
           + " in " + pk + ".";
       box.appendChild(el("p",{cls:"oe-tmeta",text:line}));
       var extra=[];
-      if(first>lo) extra.push("Reporting begins in " + first + ".");
+      if(first>lo) extra.push("This series begins in " + first + ".");
       if(inner.length) extra.push("No figure for " +
         (inner.length===1 ? inner[0] : inner.slice(0,-1).join(", ")+" or "+inner[inner.length-1])
         + ".");
@@ -7069,8 +7069,14 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
         ? best+" was the largest year recorded"
         : "Reported funding peaked in "+best;
     })();
+    /* the day these figures were taken, from the file, so a rebuild moves it */
+    var bp=String(D.meta.built||"").slice(0,10).split("-");
+    var builtDay=bp.length===3
+      ? Number(bp[2])+" "+["January","February","March","April","May","June","July","August",
+          "September","October","November","December"][Number(bp[1])-1]+" "+bp[0]
+      : "the day these figures were taken";
     p1.appendChild(paneHead(yrHead,
-      "By usage year. "+(partial?partial+" is only part of a year in this snapshot, so its "+
+      "By usage year. "+(partial?partial+" runs only to "+builtDay+", so its "+
       "column is drawn open.":"")));
     var vals=yrs.map(function(y){ return D.years[y]; });
     var maxY=Math.max.apply(null,vals.concat([1]));
