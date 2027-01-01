@@ -9,7 +9,8 @@ import hashlib, re, unicodedata, urllib.parse
 import datetime as dt
 
 from registry import (GCC, REGIONAL_TERMS, DESTINATIONS, TOPICS, EVENT_TYPES,
-                      PHILANTHROPY_TERMS, NEGATIVE_PHRASES, ECONOMY_ADMIT, ECONOMY_VETO,
+                      PHILANTHROPY_TERMS, SECTOR_ONLY_TERMS, NEGATIVE_PHRASES,
+                      ECONOMY_ADMIT, ECONOMY_VETO,
                       MEDICAL_VETO, REGISTRY_VERSION, source_by_id,
                       publisher_type, PERIODIC_FORMATS, PERIODIC_TITLE_TERMS,
                       ADVOCACY_TITLE_TERMS, COMMEMORATIVE_TERMS)
@@ -262,12 +263,36 @@ def destinations_in(text_folded, primary):
     return [c for c in out if c != primary][:8]
 
 
-def philanthropy_signals(text_folded):
-    return any_phrase(text_folded, PHILANTHROPY_TERMS)
+# HOW FAR THE GATE READS. It used to read only the 280 characters the page shows, so a story cut
+# at "the Zakat, Tax and" got past the exclusion for "Zakat, Tax and Customs", and a Qatar
+# Charity agreement whose second giving word came one line later was refused. It does not read
+# everything either: ReliefWeb's feed carries whole reports, up to 181,000 characters, and
+# somewhere in a text that long there is always a "humanitarian". Measured on 339 current
+# stories, reading everything added one real story and three unrelated ones to what this finds.
+GATE_CHARS = 1200
 
 
-def relevance(text_folded, primary, regional, phil_hits):
-    """Both gates must pass. Returns (admitted, reason)."""
+def gate_text(desc):
+    """The opening of a description, ended at a full stop so that no phrase is cut in half."""
+    if len(desc) <= GATE_CHARS:
+        return desc
+    return desc[:GATE_CHARS].rsplit(". ", 1)[0]
+
+
+def philanthropy_signals(text_folded, names_funder=False):
+    """Policy and people words count only as a second signal beside a named Gulf funder."""
+    hits = any_phrase(text_folded, PHILANTHROPY_TERMS)
+    if hits and names_funder:
+        hits += any_phrase(text_folded, SECTOR_ONLY_TERMS)
+    return hits
+
+
+def relevance(text_folded, primary, regional, phil_hits, sector_press=False):
+    """Both gates must pass. Returns (admitted, reason).
+
+    In the philanthropy trade press the subject is given, so one weak word is enough there:
+    "Qatar and Gates Foundation deepen ties on maternal healthcare" was refused for having
+    only one."""
     if not primary:
         return False, "no GCC signal"
     if not phil_hits:
@@ -307,7 +332,8 @@ def relevance(text_folded, primary, regional, phil_hits):
         # it genuinely about the philanthropy ecosystem, and never if an economy veto fires.
         if any_phrase(text_folded, ECONOMY_VETO):
             return False, "reads as a market or corporate-results story"
-        if not any_phrase(text_folded, ECONOMY_ADMIT) and len(set(phil_hits)) < 2:
+        if not any_phrase(text_folded, ECONOMY_ADMIT) and \
+                len(set(phil_hits)) < (1 if sector_press else 2):
             return False, "single weak signal %r only" % phil_hits[0]
     return True, "ok"
 
@@ -878,8 +904,10 @@ def normalise(raw, register_index, source_lookup):
         desc = strip_repeated_title(desc, title)
         if jaccard(title_key(desc), title_key(title)) > 0.9:
             desc = ""
+    opening = ""
     if desc:
         desc = _WS.sub(" ", desc)
+        opening = gate_text(desc)          # what the gate reads, taken before the display cut
         if len(desc) > 280:
             cut = desc[:280]
             sp = cut.rfind(" ")
@@ -893,8 +921,10 @@ def normalise(raw, register_index, source_lookup):
     feed_country = raw.get("feed_country")
     primary, related, regional, evidence = gcc_signals(
         tf, feed_country, fold(title), bool(feed_country and feed_country in GCC))
-    phil = philanthropy_signals(tf)
-    ok, why = relevance(tf, primary, regional, phil)
+    gate_tf = fold(title + " · " + opening + " · " + " ".join(raw.get("categories") or []))
+    phil = philanthropy_signals(gate_tf, any(": organisation " in e for e in evidence))
+    ok, why = relevance(gate_tf, primary, regional, phil,
+                        raw.get("source_type_hint") == "trade_publication")
     if not ok:
         return None, why
 

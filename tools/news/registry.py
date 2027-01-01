@@ -12,7 +12,7 @@
 # terms, and the NEGATIVE terms that stop "building foundation" and "strong financial
 # foundation" from becoming philanthropy news.
 
-REGISTRY_VERSION = "2026-08-20.1"
+REGISTRY_VERSION = "2027-01-01.1"
 
 # --------------------------------------------------------------------------- geography
 # related[] are the strings that identify the state in a headline. Demonyms are included
@@ -226,7 +226,16 @@ EVENT_TYPES = [
 # philanthropy signals. Deliberately broader than the topic terms, because the topic
 # assignment can afford to be strict while the gate should not throw away a real story
 # whose vocabulary is unusual.
-PHILANTHROPY_TERMS = sorted({t for _, terms in TOPICS for t in terms} | {
+#
+# THE WORDS OF TWO TOPICS ARE NOT GIVING WORDS. "decree" and "law" admitted a tax law, "license"
+# and "licensing" admitted nursery rules, and both were on the public page. Policy and people
+# words still choose a topic, and they still count towards the gate when the story names a Gulf
+# funder (see philanthropy_signals), so a new chief executive at a foundation is not lost.
+# "awards" goes too: a prize is not a grant, and it paired with any second word.
+SECTOR_ONLY_TERMS = sorted({t for name, terms in TOPICS for t in terms
+                            if name in ("Policy & Regulation", "People & Leadership")})
+PHILANTHROPY_TERMS = sorted(({t for _, terms in TOPICS for t in terms}
+                             - set(SECTOR_ONLY_TERMS) - {"awards", "awarded"}) | {
     "philanthropy", "philanthropic", "charity", "charitable", "donor", "donation",
     "grant", "endowment", "waqf", "zakat", "sadaqah", "humanitarian", "relief",
     "nonprofit", "ngo", "civil society", "foundation", "giving", "fundraising",
@@ -257,6 +266,8 @@ NEGATIVE_PHRASES = [
     "impact of the", "impact on the economy", "environmental impact assessment",
     "impact crater", "high impact plastic",
     "aid station", "first aid", "hearing aid", "aid to navigation",
+    # the law of war, which every statement about a conflict cites
+    "humanitarian law",
     "endowment policy insurance", "endowment mortgage",
 ]
 
