@@ -121,6 +121,14 @@ def ensure_desc(src, desc):
                        % esc(desc)), True
 
 
+def refresh_desc(src, desc):
+    """The country pages' descriptions are this script's own sentence about the figures, so they
+    move with the figures. ensure_desc left the first one in place for good, which is how the
+    share card and the description of one page could quote two different counts."""
+    return re.sub(r'(<meta\s+name="description"\s+content=")[^"]*"',
+                  lambda m: m.group(1) + esc(desc) + '"', src, count=1)
+
+
 def drop_noindex(src):
     new = re.sub(r'\s*<meta\s+name="robots"\s+content="noindex"\s*>', "", src)
     return new, new != src
@@ -198,6 +206,7 @@ def main():
                                        "propertyID": "ISO 3166-1 alpha-3", "value": iso3}}}
         new = apply_block(src, block(url, t, d, ld))
         new, added = ensure_desc(new, d)
+        new = refresh_desc(new, d)
         new, lifted = drop_noindex(new)
         yield_edits.append((p, new))
         pages.append((p, url, src))
@@ -218,6 +227,7 @@ def main():
           "about": [{"@type": "Country", "name": c["label"]} for c in cat["countries"].values()]}
     new = apply_block(src, block(url, t, d, ld))
     new, added = ensure_desc(new, d)
+    new = refresh_desc(new, d)
     new, lifted = drop_noindex(new)
     yield_edits.append((p, new))
     pages.append((p, url, src))

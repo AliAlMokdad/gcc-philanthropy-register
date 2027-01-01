@@ -14,7 +14,6 @@
  "generated_from": {
   "data.json": 1862,
   "flows.json": "2026-08-19",
-  "news-feed.json": "2026-08-20T14:47:10Z",
   "oecd.json": "2027-01-01T12:55:54Z",
   "toolkit/notes.json": "2026-08-20"
  },
@@ -43,6 +42,11 @@
     {
      "slug": "registering-a-public-benefit-organization-in-the-uae-federal-and-emira",
      "title": "Registering a Public-Benefit Organization in the UAE: Federal and Emirate-Level Decision Paths",
+     "minutes": 2
+    },
+    {
+     "slug": "establishing-a-civil-or-charitable-organization-in-dubai-cda-and-iacad",
+     "title": "Establishing a Civil or Charitable Organization in Dubai: CDA and IACAD Routes",
      "minutes": 2
     },
     {
@@ -81,14 +85,9 @@
      "reported_usd": 6888966351,
      "reported_flows": 925
     },
-    "news": {
-     "status": "covered",
-     "count": 1,
-     "window_days": 180
-    },
     "toolkit": {
      "status": "covered",
-     "count": 5
+     "count": 6
     },
     "oecd": {
      "status": "covered"
@@ -151,11 +150,6 @@
      "reported_usd": 10394551759,
      "reported_flows": 2818
     },
-    "news": {
-     "status": "covered",
-     "count": 12,
-     "window_days": 180
-    },
     "toolkit": {
      "status": "covered",
      "count": 5
@@ -217,11 +211,6 @@
      "reported_usd": 5366650423,
      "reported_flows": 3037
     },
-    "news": {
-     "status": "covered",
-     "count": 28,
-     "window_days": 180
-    },
     "toolkit": {
      "status": "covered",
      "count": 5
@@ -254,11 +243,6 @@
      "itemised_rows": 25,
      "reported_usd": 767682370,
      "reported_flows": 4546
-    },
-    "news": {
-     "status": "covered",
-     "count": 2,
-     "window_days": 180
     },
     "toolkit": {
      "status": "not_authored",
@@ -293,11 +277,6 @@
      "reported_usd": 39877,
      "reported_flows": 1
     },
-    "news": {
-     "status": "no_observations",
-     "count": 0,
-     "window_days": 180
-    },
     "toolkit": {
      "status": "not_authored",
      "count": 0
@@ -330,11 +309,6 @@
      "itemised_rows": 1,
      "reported_usd": 2168698,
      "reported_flows": 10
-    },
-    "news": {
-     "status": "no_observations",
-     "count": 0,
-     "window_days": 180
     },
     "toolkit": {
      "status": "not_authored",

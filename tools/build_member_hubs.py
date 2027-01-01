@@ -93,7 +93,7 @@ def build(iso3, c, region_papers, reading):
     out.append('<h2 class="ch-h" id="ch-h-%s">%s in this register</h2>'
                % (iso3.lower(), esc(c["label"])))
 
-    # ---- the four figures
+    # ---- the three figures
     out.append('<div class="ch-metrics">')
     out.append(metric("{:,}".format(cv["register"]["count"]), "funders listed",
                       "../#/c/%s" % reg_slug))
@@ -117,14 +117,9 @@ def build(iso3, c, region_papers, reading):
     else:
         out.append(metric("none", "toolkit papers", note="not written yet"))
 
-    n = cv["news"]
-    if n["status"] == "covered":
-        out.append(metric(str(n["count"]), "news items", "../#/news",
-                          note="last %s days" % n["window_days"]))
-    else:
-        out.append(metric("none", "news items",
-                          note="nothing in the last %s days" % n["window_days"]))
     out.append('</div>')
+    # the news desk is a link and not a figure: the feed changes every day and this page does not
+    out.append('<p class="ch-news"><a href="../#/news">News &amp; Insights</a></p>')
 
     # ---- the papers, by title, because a count is not a way in
     papers = c["papers"]
@@ -198,9 +193,9 @@ def main():
             where = "inserted"
 
         n_papers = len(c["papers"])
-        print("  %-14s %-9s %4d funders  %d papers  flows %-14s news %d"
+        print("  %-14s %-9s %4d funders  %d papers  flows %s"
               % (slug, where, c["coverage"]["register"]["count"], n_papers,
-                 c["coverage"]["flows"]["status"], c["coverage"]["news"]["count"]))
+                 c["coverage"]["flows"]["status"]))
         if new != src:
             changed.append((path, new))
 
