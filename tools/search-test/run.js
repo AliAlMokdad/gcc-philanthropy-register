@@ -114,7 +114,11 @@ H('an organisation typed by its own name comes first');
      that was buried at 66 under other rows made of the same three words */
   const names = ROWS.map(r => val(r, 'name')).filter((_, i) => i % 20 === 0)
     .concat('Emirates Charitable Association');
-  const late = names.filter(name => top(name) !== name);
+  /* first is the entry that has this name, now or before */
+  const late = names.filter(name => {
+    const r = search(name).rows[0];
+    return !r || NORM.get(r).names.indexOf(E.norm(name)) < 0;
+  });
   ok('a listed name leads its own search', late.length === 0,
     names.length + ' names, ' + late.length + ' late: ' + late.slice(0, 3).join(' | '));
 }
