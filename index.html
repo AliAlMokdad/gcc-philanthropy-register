@@ -5305,7 +5305,10 @@ function route(){
   el("q").value=p.q||"";
   fillPick(sel);
   fillPick2(sel);
-  var want=p["in"]||"";
+  /* links made before 1 January 2027 carry the spelling the town had then */
+  var want={"Bu Sitin":"Busaiteen","Al Bukayriyah":"Al Bukairiyah","Al Madinah":"Madinah",
+    "Al Midhnab":"Al Mithnab","Al Quwaiiyah":"Al Quwaiyah","Al Safra":"Buraidah",
+    "Buraydah":"Buraidah","Hafar Al Batin":"Hafr Al Batin"}[p["in"]]||p["in"]||"";
   var ok=false, opts=el("pick").options, j;
   for(j=0;j<opts.length;j++) if(opts[j].value===want){ ok=true; break; }
   el("pick").value = ok ? want : "";
