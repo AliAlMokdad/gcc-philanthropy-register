@@ -7156,8 +7156,11 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
          under the words "Every country the data names is listed". */
       var below=ctyRanked.filter(function(r){ return r.v<floor; });
       var belowUsd=below.reduce(function(a,r){ return a+r.v; },0);
+      var oth=(D.dest_other||[]).reduce(function(a,r){ return a+r[1]; },0)-gUsd();
       var glob="What the country list does NOT hold is "+usd(gUsd())
-        + " to global programmes such as WHO, GAVI and UNRWA, which no single country receives.";
+        + " to global programmes such as WHO, GAVI and UNRWA, which no single country receives"
+        + (oth>0 ? ", and "+usd(oth)+" recorded for a region or with no single country stated."
+                 : ".");
       var scope = q
         ? "Filtered to \u201c"+fil.value.trim()+"\u201d. Clear it to see the rest. "
         : below.length
