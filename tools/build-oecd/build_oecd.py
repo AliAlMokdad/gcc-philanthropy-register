@@ -7,7 +7,7 @@
 # 1. THE MEASURE. Since 2018 the OECD headline for official development assistance is the
 #    GRANT EQUIVALENT (measure 11010, flow 1160), not net cash disbursements (1010, 1140).
 #    The first version used net cash and would have published that Kuwait's aid had "all but
-#    stopped", $11m in 2023. On the headline measure it was $82m that year and $218m in 2025:
+#    stopped", $11m in 2023. On the headline measure it was $82m that year and $266m in 2025:
 #    a steep decline, not a collapse. Both series are kept here, and the page must say which
 #    it is showing.
 #
@@ -25,8 +25,13 @@ import csv, io, json, os, subprocess, sys, time
 
 BASE = "https://sdmx.oecd.org"
 DAC1 = BASE + "/public/rest/data/OECD.DCD.FSD,DSD_DAC1@DF_DAC1,"
-CRS = BASE + "/dcd-public/rest/data/OECD.DCD.FSD,DSD_CRS@DF_CRS,1.6"
-DSD_CRS = BASE + "/dcd-public/rest/datastructure/OECD.DCD.FSD/DSD_CRS/1.6?references=children"
+# NO VERSION NUMBER, on purpose. The OECD removes old versions when it publishes new ones: 1.6 was
+# pinned here and became a 404 in December 2026, which stopped the monthly refresh just as the
+# final 2025 figures came out. Left empty, the API serves the current version. The version that
+# actually answered is read from the response and recorded in the file, and check_oecd.py still
+# refuses the build if a new version changes what the figures mean.
+CRS = BASE + "/dcd-public/rest/data/OECD.DCD.FSD,DSD_CRS@DF_CRS,"
+DSD_CRS = BASE + "/dcd-public/rest/datastructure/OECD.DCD.FSD/DSD_CRS/latest?references=children"
 STATES = ["SAU", "ARE", "QAT", "KWT", "OMN", "BHR"]
 NAME = {"SAU": "Saudi Arabia", "ARE": "United Arab Emirates", "QAT": "Qatar",
         "KWT": "Kuwait", "OMN": "Oman", "BHR": "Bahrain"}
@@ -45,7 +50,8 @@ def fetch(url, tag):
     for i in range(3):
         r = subprocess.run(["curl", "-s", "-m", "240", "-o", p, "-w", "%{http_code}", url],
                            capture_output=True, text=True)
-        if r.stdout.strip() == "200":
+        # both: a download cut off half way still says 200, and only the exit code shows it
+        if r.returncode == 0 and r.stdout.strip() == "200":
             rows = list(csv.DictReader(io.open(p, encoding="utf-8", errors="replace")))
             print("   %-22s %6d rows" % (tag, len(rows)))
             return rows
@@ -56,7 +62,7 @@ def fetch(url, tag):
 UNPARSED = []
 
 
-def val(r):
+def val(r, places=1):
     """A value that will not parse is RECORDED, not quietly turned into zero. Swallowing it
     meant a response that had gone wrong arrived as a page full of confident zeroes, which is
     indistinguishable from a state that gave nothing."""
@@ -71,7 +77,7 @@ def val(r):
     if v != v or v in (float("inf"), float("-inf")):
         UNPARSED.append("%s %s not finite" % (r.get("DONOR"), r.get("TIME_PERIOD")))
         return None
-    return round(v, 1)
+    return v if places is None else round(v, places)
 
 
 def series(rows, into):
@@ -123,7 +129,7 @@ for r in recp:
     c = r["RECIPIENT"]
     if c in AGG or len(c) != 3 or not c.isalpha():
         continue
-    v = val(r)
+    v = val(r, None)                 # unrounded, because these are ranked below
     if v is None:
         continue
     recipients.setdefault(r["DONOR"], {}).setdefault(int(r["TIME_PERIOD"]), {})[c] = v
@@ -133,6 +139,11 @@ for r in recp:
 if UNPARSED:
     raise SystemExit("%d observations would not parse, first few: %s"
                      % (len(UNPARSED), "; ".join(UNPARSED[:5])))
+
+# which version of the dataflow answered, and the three queries must agree on it
+CRS_FLOW = sorted({r.get("DATAFLOW", "") for r in (chan + sect + recp)})
+assert len(CRS_FLOW) == 1 and CRS_FLOW[0].startswith("OECD.DCD.FSD:DSD_CRS@DF_CRS("), \
+    "unexpected CRS dataflow: %s" % CRS_FLOW
 
 # what the OECD actually said about these observations, read rather than asserted
 OBS_SEEN = ", ".join(sorted({r.get("OBS_STATUS", "") for r in (chan + sect + recp)
@@ -180,7 +191,7 @@ doc = {
             "net_cash": {"dataflow": "OECD.DCD.FSD:DSD_DAC1@DF_DAC1", "measure": "1010",
                          "flow": "1140", "unit": "USD", "price": "V",
                          "label": "official development assistance, net disbursements, current USD million"},
-            "composition": {"dataflow": "OECD.DCD.FSD:DSD_CRS@DF_CRS(1.6)", "measure": "100",
+            "composition": {"dataflow": CRS_FLOW[0], "measure": "100",
                             "flow": "D", "unit": "USD", "price": "V",
                             "pinned": "MODALITY=_T, MD_DIM=_T, MD_ID=0",
                             "label": "gross bilateral ODA disbursements, current USD million"},
@@ -197,7 +208,11 @@ doc = {
     "channels": {d: {str(y): v for y, v in channels[d].items()} for d in channels},
     "sectors": {d: {str(y): v for y, v in sectors[d].items()} for d in sectors},
     "crs_total": {d: {str(y): v for y, v in crs_total[d].items()} for d in crs_total},
-    "recipients": {d: {str(y): dict(sorted(v.items(), key=lambda kv: -kv[1])[:12])
+    # ranked on the unrounded values and only then rounded. Rounding first made false ties:
+    # Kuwait's twelfth place in 2022 went to Lebanon, 10.07, over the Maldives, 10.14, or the
+    # other way round, by the row order of the response. A real tie is settled by code.
+    "recipients": {d: {str(y): {k: round(x, 1) for k, x in
+                                sorted(v.items(), key=lambda kv: (-kv[1], kv[0]))[:12]}
                        for y, v in recipients[d].items()} for d in recipients},
     "sector_names": {k: SEC.get(k, k) for k in SECTOR_GROUPS},
     "channel_names": {k: CHN.get(k, k) for k in

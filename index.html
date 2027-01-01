@@ -6292,7 +6292,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
      A NOTE ON THE HEADLINE FIGURE, because the first version of this got it wrong.
      Since 2018 the OECD headline for official development assistance is the GRANT
      EQUIVALENT, not net cash. On net cash Kuwait's 2023 aid reads $11m and the
-     obvious story is that it stopped. On the headline measure it is $82m, and $218m
+     obvious story is that it stopped. On the headline measure it is $82m, and $266m
      in 2025: a steep decline, not a collapse. Every figure here says which measure
      and which year it is, next to the number rather than in a footnote. */
 
@@ -6392,10 +6392,10 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       .filter(function(y,i,a){ return a.indexOf(y)===i; }).sort();
     band.appendChild(paneHead("What the six states report as official aid",
       seen.length+" of the "+OE_STATES.length+" states appear in this record at all. OECD, "
-      + "grant equivalent, current US dollars, and the latest year differs by state: "
+      + "grant equivalent, current US dollars"
       + (lastYears.length===1
-          ? "each of them reports to "+lastYears[0]+"."
-          : lastYears.join(" and ")+", which is why there is no regional total anywhere on "
+          ? ". Each of them reports to "+lastYears[0]+"."
+          : ", and the latest year differs by state: "+lastYears.join(" and ")+", which is why there is no regional total anywhere on "
             + "this page.")));
     var grid=el("div",{cls:"oe-grid"});
     OE_STATES.forEach(function(d){
@@ -6498,27 +6498,32 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
   function oeNotesBand(){
     var band=el("section",{cls:"i-band oe-band oe-notes"});
     var q=(OE.meta.queries||{});
+    /* read from the record, not typed: these two sentences named $218m and a Saudi series that
+       stopped at 2024, and both went stale the day the OECD published the final 2025 figures */
+    var kw=OE.oda.KWT||{}, kl=oeLast(kw);
+    var ends=OE_STATES.map(function(d){ return oeLast(OE.oda[d]); })
+      .filter(function(y,i,a){ return y && a.indexOf(y)===i; }).sort();
     var items=[
       ["Two of the six states are missing entirely.",
        "Oman and Bahrain report no development assistance to the OECD. Nothing here says "
        + "what they give, only that this record does not hold it."],
       ["The headline is the grant equivalent, not cash paid out.",
        "That has been the OECD's headline measure since 2018. On net cash Kuwait's 2023 "
-       + "figure reads $11m and looks like a stop. On the headline it is $82m, and $218m "
-       + "in 2025."],
+       + "figure reads $11m and looks like a stop. On the headline it is $82m"
+       + (kl && Number(kl)>2023 ? ", and "+oeAmt(kw[kl])+" in "+kl : "") + "."],
       ["The breakdowns are a different measure, not a share of the headline.",
        "Sector, destination and delivery are gross bilateral disbursements. Neither measure "
        + "contains the other, and for the UAE and Kuwait the breakdown total is larger than "
        + "the headline. They are not slices of the figure on the card."],
-      ["The latest year is not the same for everyone.",
-       "Saudi Arabia's headline stops at 2024 while the others reach 2025, which is why "
-       + "there is no regional total anywhere on this page."],
+      ends.length>1 ? ["The latest year is not the same for everyone.",
+       "Some headlines stop at "+ends[0]+" while others reach "+ends[ends.length-1]
+       + ", which is why there is no regional total anywhere on this page."] : null,
       ["This record holds state aid only.",
        "Zakat, sadaqah, waqf and private and family giving are outside it. They are not "
        + "outside the UN OCHA record on the Funders view, where charities and foundations are "
        + "most of the reporting bodies. How much of all Gulf giving either one captures is "
        + "unknown."]
-    ];
+    ].filter(Boolean);
     var ul=el("ul",{cls:"i-lim"});
     items.forEach(function(t){
       var li=el("li");
