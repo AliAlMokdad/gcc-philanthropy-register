@@ -6202,7 +6202,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
   /* ---------- small builders ---------- */
   function paneHead(title,meta){
     var h=el("header");
-    h.appendChild(el("h4",{cls:"i-t-panel",text:title}));
+    h.appendChild(el("h3",{cls:"i-t-panel",text:title}));
     if(meta) h.appendChild(el("p",{cls:"i-t-meta",text:meta}));
     return h;
   }
@@ -6401,7 +6401,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     OE_STATES.forEach(function(d){
       var card=el("article",{cls:"oe-card"});
       var ge=OE.oda[d], ly=oeLast(ge);
-      card.appendChild(el("h5",{cls:"oe-nm",text:OE.names[d]||d}));
+      card.appendChild(el("h4",{cls:"oe-nm",text:OE.names[d]||d}));
       if(!ly){
         /* Oman and Bahrain are SHOWN, not dropped. Leaving them out of a panel about
            six states would read as though they give nothing, which is not what an
@@ -6657,7 +6657,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
        band cannot be misread as a combined total. Large serif figure, one sentence, one source
        line for the whole band. No cards, no icons, no coloured boxes. */
     var sig=el("section",{cls:"i-sig","aria-labelledby":"i-sig-h"});
-    sig.appendChild(el("h4",{cls:"i-sig-h",id:"i-sig-h",text:"What the evidence shows"}));
+    sig.appendChild(el("h2",{cls:"i-sig-h",id:"i-sig-h",text:"What the evidence shows"}));
     var sigRow=el("div",{cls:"i-sig-row"});
 
     /* every figure is derived here, in front of the reader, from the fields the data contract
@@ -6867,7 +6867,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     var lede=el("div",{cls:"i-lede"});
     var L=el("div",{cls:"i-lede-l"});
     L.appendChild(el("p",{cls:"i-t-eye",text:"Funding intelligence"}));
-    L.appendChild(el("h4",{cls:"i-t-h",id:"intel-overview-h",tabindex:"-1",
+    L.appendChild(el("h3",{cls:"i-t-h",id:"intel-overview-h",tabindex:"-1",
       text:"Humanitarian funding reported from GCC sources"}));
     /* the figure and its three sub-facts are the first signal above the card, which is outside
        every view and therefore always on screen. Repeating them here put $23.42bn twice within
@@ -6905,7 +6905,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     /* BAND B: what it was spent on */
     var band=el("div",{cls:"i-band"});
     band.appendChild(el("div",{cls:"i-bandhead"},[
-      el("h4",{cls:"i-t-panel",text:"What reported funding supports"}),
+      el("h3",{cls:"i-t-panel",text:"What reported funding supports"}),
       el("p",{cls:"i-t-meta",text:m.sectors_count+" sectors reported"})
     ]));
     var all=D.sector_all.slice(), h6=all.slice(0,6);
@@ -7029,7 +7029,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
        ranking to compare against the first. */
     var allTop=sortedAll().slice(0,3);
     var src=el("section",{cls:"i-allsrc"});
-    src.appendChild(el("h4",{cls:"i-t-panel",text:"Largest reported sources overall"}));
+    src.appendChild(el("h3",{cls:"i-t-panel",text:"Largest reported sources overall"}));
     src.appendChild(el("p",{cls:"i-t-meta",
       text:"Every body that reported, states included, merged where one organisation reports "
          + "under more than one name. Shares are of the "+usd(T)+" recorded in total."}));
@@ -7051,7 +7051,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     VIEW.funders.appendChild(src);
 
     fl.appendChild(el("div",{cls:"i-lwhead"},[
-      el("h4",{cls:"i-t-panel",text:"Register organisations in humanitarian reporting"}),
+      el("h3",{cls:"i-t-panel",text:"Register organisations in humanitarian reporting"}),
       el("p",{cls:"i-t-meta",id:"i-lwnote"})
     ]));
     var th=el("div",{cls:"i-thead"});
@@ -7215,7 +7215,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       nm(m.countries_reached)+" countries",function(box){
       var two=el("div",{cls:"i-two"});
       var a=el("div"),b=el("div");
-      a.appendChild(el("h5",{cls:"i-dh sector"},[el("i"),document.createTextNode("Sectors")]));
+      a.appendChild(el("h4",{cls:"i-dh sector"},[el("i"),document.createTextNode("Sectors")]));
       /* focusable, or a keyboard cannot scroll past the first eleven of 21 sectors */
       var ah=el("div",{cls:"i-scroll",tabindex:"0",role:"region",
         "aria-label":"Sectors, scrollable"}); a.appendChild(ah);
@@ -7225,7 +7225,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       barList(secs,ah,"sector");
       a.appendChild(el("p",{cls:"i-note",text:"Every sector, plus "+
         usd(D.sector_unstated)+" reported without one."}));
-      b.appendChild(el("h5",{cls:"i-dh country"},[el("i"),
+      b.appendChild(el("h4",{cls:"i-dh country"},[el("i"),
         document.createTextNode("Countries that received GCC funding")]));
       var bh=el("div",{cls:"i-scroll",tabindex:"0",role:"region",
         "aria-label":"Countries reached, scrollable"}); b.appendChild(bh);
