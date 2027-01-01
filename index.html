@@ -5031,7 +5031,8 @@ function fillPick(sel){
 }
 
 /* ---------- routing ---------- */
-var SLUGS={c:{},t:{}};
+/* bare maps, so #/c/constructor finds nothing rather than what every object inherits */
+var SLUGS={c:Object.create(null),t:Object.create(null)};
 function buildSlugs(){
   function add(kind,list){
     list.forEach(function(item){
