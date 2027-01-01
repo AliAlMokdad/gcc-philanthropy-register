@@ -821,7 +821,9 @@ body:has(#news:not([hidden]) .n-load) main{min-height:100vh}
 :root[data-front] body:has(#state:not([hidden])) .pbar{display:none}
 [hidden]{display:none !important}
 @media (prefers-reduced-motion:reduce){
-  *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  /* none at all, not a very short one: a transition that lasts any time still holds every size
+     at its old value for a frame, and a phone turned in that frame measured the wrong page */
+  *{transition-duration:0s !important;transition-delay:0s !important;animation-duration:.01ms !important}
 }
 
 /* PRINT. Views exist for a screen reader with a scrollbar, not for paper. On paper every view
@@ -3024,7 +3026,7 @@ body:has(#l1:not([hidden])) .pbar{display:none}
 /* ---- respect the setting, and never animate anything that carries meaning ---- */
 @media (prefers-reduced-motion:reduce){
   #news *,.pbar *{animation-duration:.01ms !important;animation-delay:0s !important;
-    animation-iteration-count:1 !important;transition-duration:.01ms !important;
+    animation-iteration-count:1 !important;transition-duration:0s !important;
     transition-delay:0s !important}
 }
 
@@ -6174,10 +6176,13 @@ function wire(){
      page numbers, so 669 of 689 rows could not be reached. The list is redrawn for the new width
      at the row the reader had reached, and a record they had open is still open. Browsers lose
      the scroll position as the phone turns, some by a few rows and some back to the search bar,
-     so the row at the top of the screen is noted while the page is still. */
+     so the row being read is noted while the page is still: after a scroll, a click or a refill. */
   var line=window.matchMedia && window.matchMedia("(max-width:600px)"), upright=phoneList(), place=0;
   function notePlace(){
-    var rows=el("recs").children, lo=0, hi=el("listwrap").hidden ? 0 : rows.length-1, mid;
+    var rows=el("recs").children, lo=0, hi=rows.length-1, mid;
+    if(phoneList()!==upright) return;   /* mid-turn: what was noted stands */
+    place=0;
+    if(!current || el("listwrap").hidden) return;
     /* under the search bar, which stays on screen upright. A last sliver of a row does not count. */
     var bar=upright ? el("controls").getBoundingClientRect().height : 0;
     while(lo<hi){
@@ -6185,10 +6190,14 @@ function wire(){
       if(rows[mid].getBoundingClientRect().bottom<=bar+24) lo=mid+1; else hi=mid;
     }
     place=lo;
+    /* a record open further down the screen is what is being read, not the row above it */
+    for(mid=lo;mid<rows.length && rows[mid].getBoundingClientRect().top<window.innerHeight;mid++)
+      if(rows[mid].firstChild.getAttribute("aria-expanded")==="true"){ place=mid; return; }
   }
-  window.addEventListener("scroll",function(){
-    if(current && phoneList()===upright) notePlace();
-  },{passive:true});
+  window.addEventListener("scroll",notePlace,{passive:true});
+  el("recs").addEventListener("click",notePlace);
+  if(window.MutationObserver)
+    new MutationObserver(notePlace).observe(el("recs"),{childList:true});
   function crossed(){
     var phone=phoneList();
     /* printing lays the page out at paper width and back again, which is not a turn */
@@ -6200,9 +6209,9 @@ function wire(){
     var at=from+Math.min(place,Math.max(0,list.children.length-1));
     for(k=0;k<list.children.length;k++)
       if(list.children[k].firstChild.getAttribute("aria-expanded")==="true") open.push(from+k);
-    if(open.length && window.scrollY && Math.abs(open[0]-at)<PER_PAGE) at=open[0];
     page=askedPage=Math.floor(at/PER_PAGE)+1;
-    mShown=page*PER_PAGE;
+    /* upright: as many rows as they had before, and a screen of them below the one being read */
+    mShown=Math.max(mShown,Math.ceil((at+15)/PER_PAGE)*PER_PAGE);
     render();
     writeHash(true);
     from=phone ? 0 : (page-1)*PER_PAGE;
