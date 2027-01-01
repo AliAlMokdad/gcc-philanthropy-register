@@ -3886,24 +3886,38 @@ function buildL1(){
 }
 
 /* ---------- filtering ---------- */
-var SEARCH_FIELDS=["name","type","country","city","area","focus","contact","title"];
+var SEARCH_FIELDS=["name","type","country","city","area","focus","contact","title","also"];
 var VISIBLE_FIELDS=["name"];   /* only the name shows while a row is closed */
 
+/* the one-word short names in a name's brackets: "(ZHO)", "(GAA, Endowments)", "(formerly AMAF)".
+   A place or a programme in brackets is not a name. */
+function shortNames(s){
+  return (s.match(/\([^()]*\)/g)||[]).join(",").replace(/[()]/g,"").replace(/\bformerly\s+/gi,"")
+    .split(/\s*[,;]\s*/).filter(function(x){
+      return /^\S+$/.test(x) && !/^(uae|dubai|scholarships)$/i.test(x);
+    });
+}
+function normOf(r){
+  var all=norm(SEARCH_FIELDS.map(function(k){ return val(r,k); }).join(" "));
+  var name=val(r,"name"), nm=norm(name), also=val(r,"also").split(";");
+  /* every form a reader may type as the name, now or before it changed: the whole of it, the part
+     outside its brackets, and a short name inside one */
+  var names=[name].concat(also).reduce(function(a,s){
+    return a.concat([s, s.replace(/\s*\([^)]*\)/g," ")], shortNames(s));
+  },[]).map(norm).filter(Boolean);
+  /* padded with a space at each end so " word" is a word-START test and
+     " word " is a whole-word test, both by plain indexOf */
+  /* flen is the mandate on its own.  The divisor used to be the whole concatenated
+     record, so a long contact name or job title quietly lowered an organisation's
+     rank, which is not what the comment on it claimed. */
+  return { all: all, nm: nm, names: names, pad: " "+all+" ", npad: " "+norm(nm+" "+also.join(" "))+" ",
+    flen: norm(val(r,"focus")).length };
+}
 function buildNorm(){
   ROW_INDEX=new Map();
   ROWS.forEach(function(r,i){ ROW_INDEX.set(r,i); });
   NORM=new Map();
-  ROWS.forEach(function(r){
-    var all=norm(SEARCH_FIELDS.map(function(k){ return val(r,k); }).join(" "));
-    var nm=norm(val(r,"name"));
-    /* padded with a space at each end so " word" is a word-START test and
-       " word " is a whole-word test, both by plain indexOf */
-    /* flen is the mandate on its own.  The divisor used to be the whole concatenated
-       record, so a long contact name or job title quietly lowered an organisation's
-       rank, which is not what the comment on it claimed. */
-    NORM.set(r,{ all: all, nm: nm, pad: " "+all+" ", npad: " "+nm+" ",
-      flen: norm(val(r,"focus")).length });
-  });
+  ROWS.forEach(function(r){ NORM.set(r,normOf(r)); });
   buildDF();
 }
 /* ============================ SEARCH ENGINE ================================
@@ -4427,7 +4441,7 @@ function computeFiltered(sel,c){
   if(!P && c.q){
     var raw=el("q").value.trim().toLowerCase();
     var named=raw.length<2 ? [] : strict.filter(function(r){
-      return val(r,"name").toLowerCase().indexOf(raw)===0;
+      return (";"+val(r,"name")+";"+val(r,"also")).toLowerCase().replace(/;\s+/g,";").indexOf(";"+raw)>-1;
     });
     if(named.length) strict=named;
   }
@@ -4444,10 +4458,12 @@ function computeFiltered(sel,c){
        name happens to start with A.  With no query it stays alphabetical, because
        browsing order was a deliberate earlier decision and 1,862 rows are unfindable
        without it. */
+    /* an organisation typed by its exact name is the answer, however many others share its words.
+       Its short name or a former one counts too, one step behind. */
+    var exact=function(r){ var n=NORM.get(r); return n.nm===P.q ? 2 : n.names.indexOf(P.q)>-1 ? 1 : 0; };
     out.sort(function(a,b){
       var x=SC.get(a), y=SC.get(b);
-      /* an organisation typed by its exact name is the answer, however many others share its words */
-      return (NORM.get(b).nm===P.q)-(NORM.get(a).nm===P.q) || (y.s-x.s) || val(a,"name").localeCompare(val(b,"name"),"en",{sensitivity:"base"});
+      return exact(b)-exact(a) || (y.s-x.s) || val(a,"name").localeCompare(val(b,"name"),"en",{sensitivity:"base"});
     });
   }else{
     out.sort(function(a,b){
@@ -4555,7 +4571,7 @@ function routesFor(r){
   /* the label reads Website, never the raw address */
   if(w) line(link(w,"Website",true));
   if(l) line(link(l,"LinkedIn",true));
-  if(!box.firstChild) box.appendChild(make("span","none","No contact published in the source"));
+  if(!box.firstChild) box.appendChild(make("span","none","No working contact on record"));
   return box;
 }
 
@@ -8251,7 +8267,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
 "use strict";
 
 /* THE LIVE FEED FIRST, THE BUNDLED COPY SECOND.
-   The scheduled job publishes to the news-data branch every three hours. It publishes there
+   The scheduled job publishes to the news-data branch twelve times a day. It publishes there
    rather than to main because GitHub documents that a commit made with the automatic
    GITHUB_TOKEN does not trigger a Pages build, so a commit to main would update the file and
    leave the site serving the old one.
@@ -8261,7 +8277,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
 var FEED_LIVE = "https://raw.githubusercontent.com/AliAlMokdad/" +
                 "gcc-philanthropy-register/news-data/news-feed.json";
 var FEED_LOCAL = "news-feed.json";
-/* how old the NEWEST item may be before the page says so. The job runs every three hours, and
+/* how old the NEWEST item may be before the page says so. The job runs every two hours, and
    GitHub documents that scheduled runs can be delayed or dropped at peak load, so this is set
    wide enough not to cry wolf over a slow weekend and tight enough to notice a dead pipeline. */
 var STALE_DAYS = 6;
@@ -8336,6 +8352,14 @@ function parseAt(s){
   if(!s) return null;
   var d = new Date(s);
   return isNaN(d.getTime()) ? null : d;
+}
+/* WHEN A STORY IS DATED. A source that gives only a day means that day everywhere, so it is read
+   as that day on the reader's own calendar. Read as midnight UTC it became the day before for
+   everyone in the Americas. */
+function storyDate(it){
+  var m = it.published_precision === "date" &&
+          /^(\d{4})-(\d{2})-(\d{2})/.exec(txt(it.published_at));
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : parseAt(it.published_at);
 }
 function dayKey(d){
   return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
@@ -8621,6 +8645,9 @@ function writeUrl(){
   if(location.hash === h) return;
   if(history.replaceState) history.replaceState(null, "", h);
   else location.hash = h;
+  /* the watcher must not take our own change for a new route. It redrew the page half a second
+     later, the search field lost the cursor, and every letter typed after that was lost. */
+  lastKey = location.hash;
 }
 function anyFilter(){
   return !!(F.country || F.topic || F.source || F.q || F.period !== DEFAULT_PERIOD);
@@ -8654,9 +8681,12 @@ function matchesQuery(it, q){
 }
 function inPeriod(it, days){
   if(days === "all") return true;
-  var d = parseAt(it.published_at);
+  var d = storyDate(it);
   if(!d) return false;
-  return (Date.now() - d.getTime()) <= Number(days) * 86400000;
+  /* A SAVED COPY COUNTS FROM THE DAY IT WAS SAVED. Counted from today, its last 90 days shrink to
+     nothing while the page still says it is showing the copy. */
+  var at = FEED && FEED.saved && parseAt(FEED.feed_updated_at);
+  return ((at ? at.getTime() : Date.now()) - d.getTime()) <= Number(days) * 86400000;
 }
 function sourceMatches(it, f){
   if(!f) return true;
@@ -8768,12 +8798,13 @@ function headline(it, cls, tag){
   return h;
 }
 function metaLine(it){
-  var d = parseAt(it.published_at);
+  var d = storyDate(it);
   var p = el("p", {cls:"n-meta"});
   p.appendChild(el("span", {cls:"pub", text:it.publisher || it.publisher_domain}));
   if(d){
     p.appendChild(el("span", {cls:"dot", "aria-hidden":"true", text:"·"}));
-    var t = el("time", {datetime:it.published_at});
+    var t = el("time", {datetime:it.published_precision === "date" ?
+      txt(it.published_at).slice(0, 10) : it.published_at});
     /* a time is printed only where the feed knew one */
     t.textContent = (DTF_DAY ? DTF_DAY.format(d) : d.toDateString()) +
       (it.published_precision === "datetime" ? ", " + timeLabel(d) : "");
@@ -8885,12 +8916,12 @@ function streamSection(list){
   var page = list.slice(0, shown);
   var lastDay = null, ul = null, dayCount = {};
   page.forEach(function(it){
-    var d = parseAt(it.published_at);
+    var d = storyDate(it);
     var k = d ? groupKey(d) : "unknown";
     dayCount[k] = (dayCount[k] || 0) + 1;
   });
   page.forEach(function(it){
-    var d = parseAt(it.published_at);
+    var d = storyDate(it);
     var k = d ? groupKey(d) : "unknown";
     if(k !== lastDay){
       lastDay = k;
@@ -8948,27 +8979,31 @@ function controlsNode(idPrefix){
   var box = el("div", {cls:"n-ctrl"});
   box.appendChild(selectFor(idPrefix + "-country", "Country",
     [["", "All GCC states"]].concat(COUNTRIES.map(function(c){ return [c, c]; })),
-    F.country, function(v){ F.country = v; shown = PAGE_SIZE; writeUrl(); render(); },
+    F.country, function(v){ F.country = v; shown = PAGE_SIZE; writeUrl(); render(true); },
     false, "country"));
   box.appendChild(selectFor(idPrefix + "-topic", "Topic",
     [["", "All topics"]].concat(TOPICS.map(function(t){ return [t, t]; })),
-    F.topic, function(v){ F.topic = v; shown = PAGE_SIZE; writeUrl(); render(); },
+    F.topic, function(v){ F.topic = v; shown = PAGE_SIZE; writeUrl(); render(true); },
     false, "topic"));
   box.appendChild(selectFor(idPrefix + "-period", "Period", PERIODS,
-    F.period, function(v){ F.period = v; shown = PAGE_SIZE; writeUrl(); render(); },
+    F.period, function(v){ F.period = v; shown = PAGE_SIZE; writeUrl(); render(true); },
     false, "period"));
   box.appendChild(selectFor(idPrefix + "-source", "Source", SOURCE_FILTER,
-    F.source, function(v){ F.source = v; shown = PAGE_SIZE; writeUrl(); render(); },
+    F.source, function(v){ F.source = v; shown = PAGE_SIZE; writeUrl(); render(true); },
     false, "source"));
   return box;
 }
+var typed = "";
 function searchNode(id){
   var wrap = el("div", {cls:"n-f wide"});
   wrap.appendChild(el("label", {"for":id, text:"Search developments"}));
   var inp = el("input", {id:id, type:"search", autocomplete:"off", spellcheck:"false",
     maxlength:"200", placeholder:"Organisation, person, country, programme"});
-  inp.value = F.q;
+  /* the field keeps what was typed, spaces and all. Only the search is trimmed: written back
+     trimmed, "Qatar " lost its space at the first pause and became "Qatarcharity". */
+  inp.value = typed.trim().slice(0, 200) === F.q ? typed : F.q;
   inp.addEventListener("input", function(){
+    typed = inp.value;
     clearTimeout(searchTimer);
     /* THE TIMER IS TRACKED AT LANE SCOPE so leaving the route can cancel it. Held in a
        closure, a debounce begun 200ms before the reader clicked Register still fired, called
@@ -8997,26 +9032,7 @@ function announce(msg){
   liveTimer = setTimeout(function(){ liveNode.textContent = msg; }, 260);
 }
 
-function render(keepFocus){
-  if(!host) return;
-  var active = keepFocus && document.activeElement ? document.activeElement.id : null;
-  var caret = null;
-  if(active && document.activeElement.tagName === "INPUT"){
-    try{ caret = document.activeElement.selectionStart; }catch(e){}
-  }
-  clear(host);
-
-  if(failed){
-    host.appendChild(el("p", {cls:"n-load", text:
-      "News and developments is temporarily unavailable (" + failed + "). The register " +
-      "and the intelligence pages are unaffected."}));
-    return;
-  }
-  if(!FEED){
-    host.appendChild(el("p", {cls:"n-load", text:"Loading the latest developments..."}));
-    return;
-  }
-
+function mastNode(){
   /* the masthead. The ampersand is set apart so the name reads as two halves rather than
      three words, and the six states are NAMED: a reader should not have to know what the GCC
      stands for to know whether this page covers their country. */
@@ -9043,6 +9059,35 @@ function render(keepFocus){
   sub.appendChild(el("b", {text:"Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain and Oman"}));
   sub.appendChild(document.createTextNode("."));
   mast.appendChild(sub);
+  return mast;
+}
+function render(keepFocus){
+  if(!host) return;
+  var active = keepFocus && document.activeElement ? document.activeElement.id : null;
+  var caret = null;
+  if(active && document.activeElement.tagName === "INPUT"){
+    try{ caret = document.activeElement.selectionStart; }catch(e){}
+  }
+  /* the phone's fold stays open while choices are being made in it */
+  var unfolded = keepFocus && !!host.querySelector(".n-fold[open]");
+  clear(host);
+
+  /* the heading comes first in every state, so a page whose news is late or missing is still
+     named, and nothing jumps when it arrives */
+  var mast = mastNode();
+  if(failed || !FEED) host.appendChild(mast);
+
+  if(failed){
+    host.appendChild(el("p", {cls:"n-load", text:
+      "News and developments is temporarily unavailable (" + failed + "). The register " +
+      "and the intelligence pages are unaffected."}));
+    return;
+  }
+  if(!FEED){
+    host.appendChild(el("p", {cls:"n-load", text:"Loading the latest developments..."}));
+    return;
+  }
+
   /* ONLY WHEN SOMETHING IS WRONG. There is no status line: it was removed on request. But a
      page that updates itself and is never checked needs to be able to say when it has stopped
      updating, or a dead pipeline shows months-old news indefinitely and looks current. */
@@ -9093,7 +9138,7 @@ function render(keepFocus){
   /* latest developments */
   var sec = el("section", {cls:"n-sec", "aria-labelledby":"n-latest-h"});
   var head = el("div", {cls:"n-sh"});
-  head.appendChild(el("h2", {id:"n-latest-h", text:"Latest developments"}));
+  head.appendChild(el("h2", {id:"n-latest-h", tabindex:"-1", text:"Latest developments"}));
   sec.appendChild(head);
 
   /* the desktop control row, and the same controls folded on a phone. The search field
@@ -9104,6 +9149,7 @@ function render(keepFocus){
   sec.appendChild(deskCtrl);
 
   var fold = el("details", {cls:"n-fold"});
+  fold.open = unfolded;
   var n = 0;
   ["country", "topic", "source"].forEach(function(k){ if(F[k]) n++; });
   if(F.period !== DEFAULT_PERIOD) n++;
@@ -9131,7 +9177,7 @@ function render(keepFocus){
       F = {country:"", topic:"", period:DEFAULT_PERIOD, source:"", q:""};
       shown = PAGE_SIZE;
       writeUrl();
-      render();
+      render(true);
     });
     res.appendChild(rb);
     sec.appendChild(res);
@@ -9171,7 +9217,7 @@ function render(keepFocus){
       var wb = el("button", {type:"button", cls:"n-reset",
         text:"Search all dates instead"});
       wb.addEventListener("click", function(){
-        F.period = "all"; shown = PAGE_SIZE; writeUrl(); render();
+        F.period = "all"; shown = PAGE_SIZE; writeUrl(); render(true);
       });
       e.appendChild(wb);
       e.appendChild(el("p", {cls:"n-org", text:"or"}));
@@ -9186,7 +9232,7 @@ function render(keepFocus){
     var cb = el("button", {type:"button", cls:"n-reset", text:"Clear filters"});
     cb.addEventListener("click", function(){
       F = {country:"", topic:"", period:DEFAULT_PERIOD, source:"", q:""};
-      shown = PAGE_SIZE; writeUrl(); render();
+      shown = PAGE_SIZE; writeUrl(); render(true);
     });
     e.appendChild(cb);
     main.appendChild(e);
@@ -9197,10 +9243,11 @@ function render(keepFocus){
   sec.appendChild(grid);
   host.appendChild(sec);
 
-  if(active){
-    var back = document.getElementById(active);
+  if(keepFocus){
+    /* a button that cleared itself away leaves the reader at the heading of the list it changed */
+    var back = document.getElementById(active || "n-latest-h");
     if(back){
-      back.focus();
+      back.focus({preventScroll:!active});
       if(caret != null && back.setSelectionRange){
         try{ back.setSelectionRange(caret, caret); }catch(e){}
       }
@@ -9253,7 +9300,7 @@ function load(){
   render();
   /* the live branch, then the copy beside the page, which is marked so the page can say so */
   fetchFeed(FEED_LIVE, 8000).catch(function(){
-    return fetchFeed(FEED_LOCAL).then(function(j){ j.saved = true; return j; });
+    return fetchFeed(FEED_LOCAL, 20000).then(function(j){ j.saved = true; return j; });
   }).then(function(j){
     j.items = usableItems(j);
     FEED = j;

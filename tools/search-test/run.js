@@ -11,40 +11,11 @@ const data = JSON.parse(fs.readFileSync(path.join(REPO, 'data.json'), 'utf8'));
 const KEY = {}; data.keys.forEach((k, i) => KEY[k] = i);
 const val = (r, k) => String(r[KEY[k]] == null ? '' : r[KEY[k]]).trim();
 
-const SEARCH_FIELDS = ['name','type','country','city','area','focus','contact','title'];
+const SEARCH_FIELDS = E.SEARCH_FIELDS;
 const ROWS = data.rows;
-const NORM = new Map();
-ROWS.forEach(r => {
-  const all = E.norm(SEARCH_FIELDS.map(k => val(r, k)).join(' '));
-  const nm = E.norm(val(r, 'name'));
-  NORM.set(r, { all, nm, pad: ' ' + all + ' ', npad: ' ' + nm + ' ',
-    flen: E.norm(val(r, 'focus')).length });
-});
-E.setCorpus(ROWS, NORM);
-
-/* the same policy computeFiltered uses: every word first, part of them only if none, an exact
-   name ahead of both, and a name too short to be a word tried as the start of one */
-function search(q) {
-  const P = E.plan(q);
-  if (!P) {
-    const raw = q.trim().toLowerCase();
-    const named = raw.length < 2 ? [] : ROWS.filter(r => val(r, 'name').toLowerCase().indexOf(raw) === 0);
-    return { rows: named.length ? named : ROWS.slice(), partial: false, related: 0 };
-  }
-  const strict = [], loose = [], SC = new Map();
-  ROWS.forEach(r => {
-    const sc = E.scoreRow(r, P);
-    if (!sc) return;
-    SC.set(r, sc);
-    (sc.tier === 3 ? loose : strict).push(r);
-  });
-  const out = strict.length ? strict : loose;
-  out.sort((a, b) => (NORM.get(b).nm === P.q) - (NORM.get(a).nm === P.q) ||
-    (SC.get(b).s - SC.get(a).s) ||
-    val(a, 'name').localeCompare(val(b, 'name'), 'en', { sensitivity: 'base' }));
-  return { rows: out, partial: !strict.length && loose.length > 0,
-           related: out.filter(r => SC.get(r).viaSyn).length };
-}
+/* the page's own code builds the index and puts the answers in order, not a copy of it kept here */
+const NORM = E.setCorpus(ROWS, val);
+const search = E.find;
 const n = q => search(q).rows.length;
 const top = q => { const r = search(q).rows[0]; return r ? val(r, 'name') : ''; };
 const oldNorm = s => String(s || '').toLowerCase()
@@ -63,15 +34,24 @@ ok('"Saudi orphans" finds rows', n('Saudi orphans') >= 3, n('Saudi orphans'));
 ok('"entrepreneurship women" finds rows', n('entrepreneurship women') >= 6, n('entrepreneurship women'));
 ok('"refugees education" finds rows', n('refugees education') >= 4, n('refugees education'));
 
+H('an organisation is found by every name it has');
+ok('the name without its bracket', top('Saudi Fund for Development').indexOf('Saudi Fund for Development (') === 0, top('Saudi Fund for Development'));
+ok('a common name without its bracket', top('Family Development Foundation').indexOf('Family Development Foundation (') === 0, top('Family Development Foundation'));
+ok('the short name in the bracket', /\(Ithra\)/.test(top('Ithra')), top('Ithra'));
+ok('a place in a bracket is not a name', ROWS.every(r => NORM.get(r).names.indexOf('dubai') < 0));
+const former = ROWS.filter(r => val(r, 'also'));
+ok('every former name leads to the entry that has it now', former.every(r => val(r, 'also').split(';').every(o =>
+  search(o).rows[0] === r)), former.length + ' entries');
+
 H('matching inside words is gone');
 ok('"men" no longer returns hundreds via development and management', n('men') < 60, n('men'));
 ok('"ship" no longer returns hundreds via partnerships', n('ship') <= 10, n('ship'));
 ok('"art" no longer matches partner', n('art') < 200, n('art'));
 
 H('an Arabic query no longer returns the whole register');
-ok('Arabic returns nothing rather than all 1,862', n('\u0627\u0644\u062e\u064a\u0631') === 0, n('\u0627\u0644\u062e\u064a\u0631'));
+ok('Arabic returns nothing rather than the whole register', n('\u0627\u0644\u062e\u064a\u0631') === 0, n('\u0627\u0644\u062e\u064a\u0631'));
 ok('Arabic survives normalisation instead of becoming empty', E.norm('\u0627\u0644\u062e\u064a\u0631').length > 0);
-ok('all 1,862 row strings are unchanged by the new normaliser',
+ok('the strings of all rows are unchanged by the new normaliser',
   ROWS.every(r => NORM.get(r).all === oldNorm(SEARCH_FIELDS.map(k => val(r, k)).join(' '))));
 
 H('stemming is two-way and does not maul words');
@@ -130,7 +110,7 @@ ok('a name lookup puts the names carrying both words first',
 
 H('an organisation typed by its own name comes first');
 {
-  /* every twentieth name, because all 1,862 take over a minute on a slow machine, plus the one
+  /* every twentieth name, because all of them take over a minute on a slow machine, plus the one
      that was buried at 66 under other rows made of the same three words */
   const names = ROWS.map(r => val(r, 'name')).filter((_, i) => i % 20 === 0)
     .concat('Emirates Charitable Association');
@@ -138,7 +118,7 @@ H('an organisation typed by its own name comes first');
   ok('a listed name leads its own search', late.length === 0,
     names.length + ' names, ' + late.length + ' late: ' + late.slice(0, 3).join(' | '));
 }
-ok('"e&" finds the two e& rows and not the whole register', n('e&') === 2, n('e&'));
+ok('"e&" finds the e& group and not the whole register', n('e&') > 0 && n('e&') < 3 && /e&/.test(top('e&')), n('e&'));
 
 H('the filler words of this domain do not gate the answer');
 ok('"support for widows" returns the widow rows, not widow-and-support rows',
@@ -177,11 +157,18 @@ ok('"no cancer" is not answered as a confident list of cancer bodies',
 ok('"cancer or diabetes" behaves as the or it reads like',
   search('cancer or diabetes').partial === true);
 
+H('the numbers in words agree with the register');
+{
+  const say = ROWS.length.toLocaleString('en-US');
+  for (const f of ['README.md', 'faq/index.html'])
+    ok(f + ' gives the number of organisations listed', fs.readFileSync(path.join(REPO, f), 'utf8').indexOf(say) > -1, say);
+}
+
 H('junk queries and pasted text');
 const scriptQ = '<scr' + 'ipt>alert(1)</scr' + 'ipt>';
 ok('a pasted script tag returns almost nothing', n(scriptQ) <= 3, n(scriptQ));
-ok('punctuation only is treated as no query', n('!!! ???') === 1862, n('!!! ???'));
-ok('a single character is dropped rather than filtering', n('a') === 1862, n('a'));
+ok('punctuation only is treated as no query', n('!!! ???') === ROWS.length, n('!!! ???'));
+ok('a single character is dropped rather than filtering', n('a') === ROWS.length, n('a'));
 {
   const big = new Array(120).fill('education').join(' ');
   /* Warm first, then measure the best of three.

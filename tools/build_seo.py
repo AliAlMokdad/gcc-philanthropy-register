@@ -144,7 +144,9 @@ def last_changed(rel, today):
                               check=True).stdout.strip()
     files = (rel,) + FED_BY.get(rel, ())
     try:
-        if git("status", "--porcelain", "--", *files):
+        # not "status": with Windows line endings it lists pages nobody touched
+        if git("diff", "--name-only", "HEAD", "--", *files) or \
+                git("ls-files", "--others", "--exclude-standard", "--", *files):
             return today
         return git("log", "-1", "--format=%cs", "--", *files) or today
     except (OSError, subprocess.CalledProcessError):
@@ -182,7 +184,7 @@ def main():
          "url": SITE + "/", "inLanguage": "en-GB",
          "creator": {"@type": "Person", "name": "Ali Al Mokdad"},
          "isAccessibleForFree": True,
-         "variableMeasured": [k for k in reg["keys"]],
+         "variableMeasured": [k for k in reg["keys"] if k != "also"],
          "spatialCoverage": [{"@type": "Country", "name": c["label"]}
                              for c in cat["countries"].values()]}]}
     pages.append((p, SITE + "/", src))
