@@ -6235,9 +6235,11 @@ function wire(){
       if(again) again.focus({preventScroll:true});
     }
     if(where===2) window.scrollBy(0,wrap.getBoundingClientRect().bottom-end);
-    else if(!wrap.hidden && (where || at && wrap.getBoundingClientRect().top<window.innerHeight))
+    else if(!wrap.hidden && (where || at && wrap.getBoundingClientRect().top<window.innerHeight)){
+      where=1;
       window.scrollTo(0,list.children[at-from].getBoundingClientRect().top+window.scrollY-8
         -(phone ? el("controls").getBoundingClientRect().height : 0));
+    }
     if(where){ place=at-from; still=Math.round(window.scrollY); } else notePlace();
   }
   if(line && line.addEventListener) line.addEventListener("change",crossed);
