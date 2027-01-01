@@ -383,8 +383,10 @@ SOURCES = [
     # VERIFIED FROM A GITHUB RUNNER: 200, 50 items. A Qatari daily a scheduled job can
     # actually read, which matters because the source that carried most of Qatar's coverage
     # cannot be read from there at all.
+    # FEED 8 IS THE QATAR NEWS SECTION. Feed 1, used until January 2027, is the video section:
+    # interviews and daily "News Update!" digests, so Qatar's daily news never came in.
     {"id": "gulftimes_qa", "name": "Gulf Times", "provider": "rss",
-     "url": "https://www.gulf-times.com/rssFeed/1",
+     "url": "https://www.gulf-times.com/rssFeed/8",
      "type": "independent_media", "official": False, "enabled": True,
      "country": "Qatar", "lang": "en", "tier": 1, "note": "", "queries": []},
 
