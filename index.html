@@ -7567,7 +7567,9 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       window.scrollBy(0,nb.getBoundingClientRect().top-at);
     });
     panel.querySelector("#i-more").addEventListener("click",function(){
+      var at=this.getBoundingClientRect().top;
       showAll=!showAll; renderList();
+      if(!showAll) window.scrollBy(0,this.getBoundingClientRect().top-at);
     });
 
     /* ?view=countries in the QUERY, never the hash. The register is hash-routed and an anchor
