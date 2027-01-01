@@ -5000,7 +5000,7 @@ function render(){
        second or two later */
     el("emptymsg").textContent = aiPending
       ? "Still looking for what you meant."
-      : "Nothing in "+current.name+" matches that.";
+      : "Nothing in "+(current.kind==="a"?"the register":current.name)+" matches that.";
     el("empty").hidden=false;
   }
   buildPager();
@@ -9147,10 +9147,10 @@ function render(keepFocus){
       e.appendChild(wb);
       e.appendChild(el("p", {cls:"n-org", text:"or"}));
     }else if(F.topic || F.country){
-      /* nothing at all, in any period. That is a real gap in what the monitored sources
-         published, and saying so is more use than repeating that the filter is empty. */
+      /* nothing at all, in any period. That is a gap in what THIS PAGE holds and not in what was
+         published: the sources do carry Oman and Bahrain, and the desk admitted none of it. */
       e.appendChild(el("p", {cls:"n-note", text:
-        "The monitored sources have published nothing in this selection at all, in any " +
+        "This page holds nothing for this selection, in any " +
         "period. Coverage depends on what is reported publicly, and absence here is not " +
         "evidence that nothing happened."}));
     }
