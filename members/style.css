@@ -166,7 +166,10 @@ body[data-bg="members"]::after{content:"";flex:1 1 auto;min-height:120px;
 @media print{ body[data-bg="members"]::after{display:none !important} }
 body[data-bg="uae"]::before{background-image:url("img/Emblem_Emirates.png")}
 body[data-bg="bahrain"]::before{background-image:url("img/Emblem_Bahrain.png")}
-body[data-bg="ksa"]::before{background-image:url("../flag-saudi-arabia.webp");filter:none}
+/* the other five are a flag blurred into a wash of its colours. Saudi Arabia's carries the
+   shahada, which may never be cropped, and a flag stretched over a page is cropped at every width
+   and then covered by the card. So this one is the wash alone, in the flag's green. */
+body[data-bg="ksa"]::before{background-color:#006c35;filter:none}
 body[data-bg="oman"]::before{background-image:url("img/Emblem_Oman.png")}
 body[data-bg="qatar"]::before{background-image:url("img/Emblem_Qatar.png")}
 body[data-bg="kuwait"]::before{background-image:url("img/Emblem_Kuwait.png")}
