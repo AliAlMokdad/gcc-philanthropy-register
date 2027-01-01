@@ -7533,12 +7533,15 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     panel.querySelector("#i-list").addEventListener("click",function(e){
       var b=e.target.closest(".i-row");
       if(!b) return;
-      var i=Number(b.parentNode.getAttribute("data-i"));
+      var i=Number(b.parentNode.getAttribute("data-i")), at=b.getBoundingClientRect().top;
       sel=(sel===i)?null:i;
       renderList();
       /* the list was rebuilt, so the button that was pressed is gone and focus with it */
       var nb=panel.querySelector('#i-list [data-i="'+i+'"] .i-row');
-      if(nb) nb.focus({preventScroll:true});
+      if(!nb) return;
+      nb.focus({preventScroll:true});
+      /* a funder open further up has just closed, which pulled this row up and off the screen */
+      window.scrollBy(0,nb.getBoundingClientRect().top-at);
     });
     panel.querySelector("#i-more").addEventListener("click",function(){
       showAll=!showAll; renderList();
