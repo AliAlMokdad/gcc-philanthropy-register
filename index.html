@@ -5915,6 +5915,9 @@ function sigChime(){
   }catch(e){}
 }
 
+/* a click asking for a new tab or window is the browser's, not ours: the href is real */
+function modified(e){ return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey; }
+
 function wire(){
   /* the home search is an explicit submit, not typeahead: it navigates once to the
      all-register results and lets that page run the meaning search, so the free Worker
@@ -5980,6 +5983,7 @@ function wire(){
     if(!e.target.closest) return;
     var a=e.target.closest("a[data-page]");
     if(!a || !current) return;
+    if(modified(e)) return;
     e.preventDefault();
     clearTimeout(timer);
     page=askedPage=Math.max(1,parseInt(a.getAttribute("data-page"),10)||1);
@@ -5997,6 +6001,7 @@ function wire(){
     var a=document.getElementById(id);
     if(!a) return;
     a.addEventListener("click",function(e){
+      if(modified(e)) return;
       e.preventDefault();
       /* showL1(true) both renders the portal and replaceStates the fragment away. Setting
          location.hash="" is what left the bare #, so it is not used here. */
