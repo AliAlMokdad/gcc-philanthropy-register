@@ -4331,7 +4331,9 @@ function fillPick3(sel){
     loadThemes().then(function(ok){
       if(!ok || current !== sel) return;
       fillPick3(sel);
-      if(el("pick3").value) apply(false);
+      /* refreshSearch and not apply, because a meaning search may already be running on controls
+         that had no focus in them, and its answer would land over this one unfiltered */
+      if(el("pick3").value) refreshSearch(false);
     });
     return;
   }
@@ -5485,6 +5487,7 @@ function inScope(r, sel, c){
   var field = (sel.kind === "c") ? "city" : "country";
   if(c.pick && val(r, field) !== c.pick) return false;
   if(c.pick2 && val(r, "type") !== c.pick2) return false;
+  if(c.theme && !rowHasTheme(r, c.theme)) return false;
   if(c.email && !val(r, "email")) return false;
   if(c.phone && !val(r, "phone")) return false;
   if(c.website && !val(r, "website")) return false;
@@ -5593,9 +5596,9 @@ function abandonSearch(){
    for a question they had asked in meaning, with their words still in the box and nothing
    saying the ranking had been thrown away. Every route back into a filtered list goes
    through here, so the two can no longer drift apart. */
-function refreshSearch(){
+function refreshSearch(resetPage){
   abandonSearch();
-  apply(true);
+  apply(resetPage);
   if(el("q").value.trim().length >= AI_MIN_CHARS){
     aiPending = true;
     render();                       /* so the empty state says looking, not nothing */
