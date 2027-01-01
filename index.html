@@ -3475,6 +3475,10 @@ var PER_PAGE=20, page=1, current=null, filtered=[], writing=false;
    results and is reset whenever the results themselves change, which is the difference
    between appending to a list and appending to a different list. */
 var mShown=0;
+/* the page the reader asked for, which can be further on than the one on screen: a shared link to
+   page two of a meaning search is first drawn from the word matches, and those can be fewer. page
+   is clamped to what is there, this is not, so the ranked answer can still open where it was sent. */
+var askedPage=1;
 var timer=null, seq=0;
 
 function el(id){ return document.getElementById(id); }
@@ -4463,7 +4467,7 @@ function snippetFor(r){
 }
 function apply(resetPage){
   if(!current) return;
-  if(resetPage!==false) page=1;
+  if(resetPage!==false) page=askedPage=1;
   /* A NEW SET OF RESULTS IS A NEW LIST. Keeping the window open across a filter change would show
      240 rows of a 30-row answer and read as though the filter had not worked. */
   if(resetPage!==false) mShown=0;
@@ -5232,7 +5236,7 @@ function route(){
   el("f-email").checked=has.indexOf("email")>-1;
   el("f-phone").checked=has.indexOf("phone")>-1;
   el("f-website").checked=has.indexOf("website")>-1;
-  page=Math.max(1,parseInt(p.p,10)||1);
+  page=askedPage=Math.max(1,parseInt(p.p,10)||1);
 
   el("l1").hidden=true;
   el("l2").hidden=false;
@@ -5733,10 +5737,11 @@ function runMeaningSearch(){
           aiPending = false;
           aiRanked = true;
           filtered = rowsOut;
-          page = 1;
+          page = askedPage;
           seq++;
           clear(el("recs"));
           render();
+          writeHash(true);             /* the page on screen and the page in the address agree */
           var extra = rowsOut.length - ranked;
           /* computeFiltered has just told us whether anything carried the whole query, and
              that fact has to survive into this note: the tally said "these match part of it"
@@ -5976,7 +5981,7 @@ function wire(){
     if(!a || !current) return;
     e.preventDefault();
     clearTimeout(timer);
-    page=Math.max(1,parseInt(a.getAttribute("data-page"),10)||1);
+    page=askedPage=Math.max(1,parseInt(a.getAttribute("data-page"),10)||1);
     /* Only recompute when the list on screen IS the word-match list. When a meaning
        search has ranked it, recomputing threw that ranking away, so page two of an
        answer quietly became page two of a different list. */
