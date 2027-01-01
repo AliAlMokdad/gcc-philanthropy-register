@@ -809,6 +809,10 @@ footer.sig .sig-cols p{justify-content:center}
 #state button:hover{border-color:var(--accent)}
 noscript p{padding:var(--s5) 0;font:400 15px/1.6 var(--sans);color:var(--ink-2);margin:0}
 main{padding-bottom:var(--s5)}
+/* ONE SCREEN HELD WHILE LOADING, so the footer does not first appear under the loading line and
+   then get pushed down by the page it was waiting for. Gone as soon as there is content. */
+body:has(#state:not([hidden])) main,
+body:has(#news:not([hidden]) .n-load) main{min-height:100vh}
 [hidden]{display:none !important}
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms !important;animation-duration:.01ms !important}
