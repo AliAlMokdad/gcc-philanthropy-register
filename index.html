@@ -813,6 +813,12 @@ main{padding-bottom:var(--s5)}
    then get pushed down by the page it was waiting for. Gone as soon as there is content. */
 body:has(#state:not([hidden])) main,
 body:has(#news:not([hidden]) .n-load) main{min-height:100vh}
+/* The front page has no masthead and no product bar, but the rules that say so wait for the register
+   to be drawn. Until then both stood there, and their leaving pulled the whole page up. The attribute
+   is set before the first paint by the small script above the product bar, only on the front page, and
+   taken away if the register cannot load, so a reader who is stuck still has the menu. */
+:root[data-front] body:has(#state:not([hidden])) header.top,
+:root[data-front] body:has(#state:not([hidden])) .pbar{display:none}
 [hidden]{display:none !important}
 @media (prefers-reduced-motion:reduce){
   *{transition-duration:.01ms !important;animation-duration:.01ms !important}
@@ -3212,6 +3218,12 @@ document.addEventListener('DOMContentLoaded',function(){
     m.scrollIntoView({block:"start"});
   });
 })();
+</script>
+
+<script>
+/* The front page is drawn without masthead and product bar. Known here, before anything is painted. */
+if(!/[?&]search=/.test(location.search) && /^#?\/?(\?.*)?$/.test(location.hash))
+  document.documentElement.setAttribute("data-front","");
 </script>
 
 <!-- NEWS BLOCK 2 of 4: the product bar. ABOVE the big masthead, not inside it, because the
@@ -6157,6 +6169,7 @@ function wire(){
 /* ---------- boot ---------- */
 function fail(msg){
   var s=el("state");
+  document.documentElement.removeAttribute("data-front");   /* stuck on the front page: give the menu back */
   clear(s);
   s.hidden=false;
   s.appendChild(document.createTextNode(msg));
