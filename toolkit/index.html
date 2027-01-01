@@ -250,7 +250,7 @@ h1.doc-t:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-
   font:400 11px/1.4 var(--mono);color:var(--ink-3)}
 .doc-kw i{font-style:normal}
 .doc-sec{margin:var(--s4) 0 0}
-h3.doc-h{margin:0;font:600 18px/1.3 var(--sans);letter-spacing:.01em;color:var(--ink)}
+h2.doc-h{margin:0;font:600 18px/1.3 var(--sans);letter-spacing:.01em;color:var(--ink)}
 .doc-sec p{margin:10px 0 0;max-width:88ch;font:400 15px/1.55 var(--sans);color:var(--ink-2)}
 
 table.fw{border-collapse:collapse;width:100%;max-width:88ch;margin:var(--s3) 0 0}
@@ -267,7 +267,7 @@ table.fw tr:first-child th,table.fw tr:first-child td{border-top:2px solid var(-
 
 /* the references section keeps ALI'S OWN heading word, References, not a synonym of mine */
 .doc-refs{margin:var(--s5) 0 0;padding-top:var(--s4);border-top:2px solid var(--slate)}
-.doc-refs h3{margin:0 0 var(--s3);font:600 18px/1.3 var(--sans);color:var(--ink)}
+.doc-refs h2{margin:0 0 var(--s3);font:600 18px/1.3 var(--sans);color:var(--ink)}
 .doc-refs ol{list-style:none;margin:0;padding:0}
 .doc-refs li{margin:0 0 10px;max-width:92ch;padding-left:1.4em;text-indent:-1.4em;
   font:400 13.5px/1.5 var(--sans);color:var(--ink-2)}
@@ -433,12 +433,12 @@ document.addEventListener('DOMContentLoaded',function(){
 
 <nav class="sections" aria-label="Toolkit sections"><div class="container" id="secnav"></div></nav>
 
-<div class="container">
+<main class="container">
   <p class="crumb" id="crumb"></p>
   <div class="sheet">
     <div class="sheet-in" id="sheet"></div>
   </div>
-</div>
+</main>
 
 
 <script>
@@ -1136,7 +1136,8 @@ document.addEventListener('DOMContentLoaded',function(){
       ".rd-j{display:flex;align-items:center;gap:13px;margin:var(--s5) 0 var(--s3);"+
         "font:600 19px/1.25 var(--display);letter-spacing:-.005em;text-transform:none;"+
         "color:var(--ink);font-optical-sizing:auto}"+
-      ".rd-j-t{flex:none}"+
+      /* it may wrap: at flex:none the longest name, 310px, held the page at 410px on every phone */
+      ".rd-j-t{flex:0 1 auto;min-width:0}"+
       ".rd-j::after{content:\"\";flex:1 1 auto;height:1px;min-width:16px;"+
         "background:linear-gradient(90deg,var(--accent-line),transparent)}"+
       ".rd{list-style:none;margin:0;padding:0}"+
@@ -1227,7 +1228,7 @@ document.addEventListener('DOMContentLoaded',function(){
       gut.appendChild(el("span",{cls:"ch-m",text:mins(n)}));
       a.appendChild(gut);
       var col=el("div");
-      col.appendChild(el("h3",{cls:"ch-t",text:n.title}));
+      col.appendChild(el("h2",{cls:"ch-t",text:n.title}));
       col.appendChild(el("p",{cls:"ch-ab",text:n.abstract}));
       a.appendChild(col);
       ol.appendChild(el("li",null,[a]));
@@ -1265,7 +1266,7 @@ document.addEventListener('DOMContentLoaded',function(){
       var box=el("section",{cls:"doc-sec",id:"s"+i});
       /* HIS HEADING, and nothing above it. The slot labels that used to sit here, Framing and
          Evidence limits and Framework, were mine. */
-      box.appendChild(el("h3",{cls:"doc-h",text:s.heading}));
+      box.appendChild(el("h2",{cls:"doc-h",text:s.heading}));
       s.paras.forEach(function(p){ box.appendChild(el("p",{text:p})); });
       /* the framework keeps its table. Its header row read "Element | Operational question or
          action" identically on all 35, the one place the shared template was undisguised, so the
@@ -1295,7 +1296,7 @@ document.addEventListener('DOMContentLoaded',function(){
   function refs(n){
     var box=el("section",{cls:"doc-refs",id:"refs"});
     /* HIS word: the heading in his document is References. */
-    box.appendChild(el("h3",{text:"References"}));
+    box.appendChild(el("h2",{text:"References"}));
     var ol=el("ol");
     n.refs.forEach(function(r){
       var li=el("li");
