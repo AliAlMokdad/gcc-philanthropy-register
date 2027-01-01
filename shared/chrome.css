@@ -398,6 +398,11 @@ footer.sig .sig-rights{margin:10px 0 0;padding-top:11px;
   box-shadow:0 1px 3px rgba(20,24,36,.10);
   transition:border-color .16s ease-out, transform .16s ease-out, box-shadow .16s ease-out}
 @media (min-width:900px){ .themetoggle{display:grid;place-items:center} }
+/* ROOM FOR IT IN THE BAR. The note above measured the gap at 1440. On a narrower window the bar
+   reaches the edge, and the button sat on the last 10px of "GCC Countries" and took its clicks.
+   78 is the button's 26 + 32 and 20 clear. It stops at 1295, where the bar's own margin is enough
+   even with a 17px scrollbar, which this query counts as part of the width. */
+@media (min-width:900px) and (max-width:1295px){ .pbar .wrap{padding-right:78px} }
 .themetoggle:hover{border-color:var(--accent);transform:translateY(-1px);
   box-shadow:0 3px 9px rgba(20,24,36,.16)}
 .themetoggle:active{transform:translateY(0)}
