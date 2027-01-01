@@ -252,19 +252,37 @@ def gcc_signals(text_folded, feed_country=None, title_folded=None, feed_is_gulf=
     return "GCC / Regional", [], True, evidence
 
 
+# what a lone "humanitarian" or "food security" has to stand beside: an aid body, or aid on its way
+AID_SIGNS = ["ifrc", "icrc", "red cross", "red crescent", "unhcr", "unicef", "unrwa", "unfpa",
+             "wfp", "world food programme", "world food program", "ocha", "iom", "undp",
+             "world health organization", "sends", "delivers", "delivered", "distributes",
+             "distributed", "airlift", "convoy"]
+REFUGEES_FROM = {"Yemen": "yemeni", "Syria": "syrian", "Sudan": "sudanese",
+                 "South Sudan": "south sudanese", "Afghanistan": "afghan", "Somalia": "somali",
+                 "Iraq": "iraqi", "Ukraine": "ukrainian", "Eritrea": "eritrean",
+                 "Ethiopia": "ethiopian", "Myanmar": "rohingya"}
+
+
 def destinations_in(text_folded, primary):
     """Countries named in the headline and the description the reader sees. NOT in the source's
     tags: ReliefWeb tags a story with every country it touches, which printed Myanmar under
     cooking gas delivered in Bangladesh."""
     out = []
-    # Niger State is in Nigeria, and South Sudan is not Sudan
-    text_folded = re.sub(r"\bniger states?\b", " ", text_folded)
+    # Niger State is in Nigeria, Lake Chad is a lake four countries share, and South Sudan is
+    # not Sudan
+    text_folded = re.sub(r"\bniger states?\b|\blake chad\b", " ", text_folded)
     not_south = re.sub(r"\bsouth sudan\b", " ", text_folded)
     for c in DESTINATIONS:
         if has_phrase(not_south if c == "Sudan" else text_folded, c):
             if c in ("Turkey", "Turkiye") and "Turkiye" in out:
                 continue
             out.append(c)
+    # WHOSE refugees is not WHERE. "Yemeni refugees reach Djibouti" is about Djibouti, and the
+    # fighting they fled is usually named one line later.
+    if not re.search(r"\breturn", text_folded):
+        fled = [c for c, who in REFUGEES_FROM.items()
+                if re.search(r"(?<!south )\b%s refugees?\b" % who, text_folded)]
+        out = [c for c in out if c not in fled] or out
     # a GCC state is never its own destination
     return [c for c in out if c != primary][:8]
 
@@ -489,6 +507,11 @@ def build_register_index(register):
                "type": (row[ki["type"]] or "").strip()}
         # last one wins on a duplicate folded name; they are the same institution
         idx[f] = rec
+        # the names it had before two entries were joined lead to the same entry
+        for old in (row[ki["also"]] if "also" in ki else "").split(";"):
+            g = fold(old)
+            if len(g) >= 11 and len(g.split()) >= 2 and g not in GENERIC_NAMES:
+                idx.setdefault(g, rec)
     return idx, skipped
 
 
@@ -972,6 +995,13 @@ def normalise(raw, register_index, source_lookup):
     named_gulf_actor = bool(orgs) or any(": organisation " in e for e in evidence)
     if periodic and not named_gulf_actor:
         return None, "periodic report with no named Gulf actor"
+    # ONE WORD IS NOT A SUBJECT. "humanitarian" alone let in a podcast and a remark at the Grand
+    # Prix, and "food security" alone a private farm investment. Either word counts beside a second
+    # giving word, a named Gulf funder or a sign of aid being given, and always in the trade press.
+    if len(set(phil)) == 1 and phil[0] in ("humanitarian", "food security") \
+            and not named_gulf_actor and not any_phrase(gate_tf, AID_SIGNS) \
+            and raw.get("source_type_hint") != "trade_publication":
+        return None, "only the word %r, with no funder and no aid given" % phil[0]
     # An organisation whose register country contradicts the story's state is a strong sign
     # the geography was read from the wrong actor, so the organisation's own state wins.
     pub_orgs = [o for o in orgs if o.get("publishable")]

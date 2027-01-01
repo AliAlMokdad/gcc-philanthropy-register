@@ -108,14 +108,12 @@ jobs:
 
       - name: Fetch the sources and rebuild the feed
         id: build
-        # THREE OUTCOMES, not two. 0 means a feed was built and should be published. 3 means the
-        # script DECLINED on purpose, because no provider answered or the item count collapsed,
-        # and the previous feed stands: that is the guard working, so it is reported as a notice
-        # and the remaining steps are skipped. Anything else is a real fault and fails the run.
-        #
-        # The distinction matters because ReliefWeb blocks datacentre addresses, so until its
-        # API appname is in place this job will decline every time, and a red cross twelve times
-        # a day for a known cause is a signal nobody reads.
+        # THREE OUTCOMES, not two. 0 means a feed was built and should be published, and that
+        # includes a run in which no source answered: the known stories go out again under their
+        # old date. 3 means the script DECLINED on purpose, because the feed it built would have
+        # been damaged or far smaller, and the previous feed stands: that is the guard working, so
+        # it is reported as a notice and the remaining steps are skipped. Anything else is a real
+        # fault and fails the run.
         env:
           PYTHONIOENCODING: utf-8
           PYTHONUTF8: "1"

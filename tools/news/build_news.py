@@ -271,6 +271,10 @@ def merge_items(previous, fresh):
         it["description"] = P.strip_post_tail(it.get("description"), t)
         it["destination_countries"] = P.destinations_in(
             P.fold(t + " " + (it["description"] or "")), it.get("primary_gcc_country"))
+        # exactly midnight was a date that had been taken for a time
+        if it.get("published_precision") == "datetime" \
+                and str(it.get("published_at") or "").endswith("T00:00:00Z"):
+            it["published_precision"] = "date"
         it.setdefault("_title_key", P.title_key(t))
         it.setdefault("_title_letters", P.title_key_letters(t))
         it.setdefault("_periodic", bool(P.any_phrase(P.fold(t), PERIODIC_TITLE_TERMS)))

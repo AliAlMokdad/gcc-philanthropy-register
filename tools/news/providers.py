@@ -192,6 +192,10 @@ def rfc822(s):
         return None, None
     if dt is None:
         return None, None
+    # MIDNIGHT ON THE SOURCE'S OWN CLOCK IS A DATE, NOT A TIME. Gulf Times stamps most stories
+    # "00:00:00 +0300", and turned into UTC that became nine in the evening of the day before.
+    if re.search(r"\b00:00(?::00)?\b(?!:)", s) and (dt.hour, dt.minute, dt.second) == (0, 0, 0):
+        return dt.strftime("%Y-%m-%dT00:00:00Z"), "date"
     try:
         import datetime as _d
         if dt.tzinfo is None:
@@ -199,8 +203,7 @@ def rfc822(s):
         dt = dt.astimezone(_d.timezone.utc)
     except Exception:
         return None, None
-    # Midnight usually means the feed published only a date, but ONLY when the original
-    # string carried no clock at all. Testing the CONVERTED time labelled
+    # No clock at all is a date too. Never test the CONVERTED time: that labelled
     # "Wed, 20 Aug 2026 04:00:00 +0400" as date-only, throwing away a time the source gave.
     has_clock = bool(re.search(r"\d{1,2}:\d{2}", s))
     precision = "datetime" if has_clock else "date"
