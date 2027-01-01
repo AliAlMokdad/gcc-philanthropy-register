@@ -6004,7 +6004,11 @@ function wire(){
       if(modified(e)) return;
       e.preventDefault();
       /* showL1(true) both renders the portal and replaceStates the fragment away. Setting
-         location.hash="" is what left the bare #, so it is not used here. */
+         location.hash="" is what left the bare #, so it is not used here. The push comes first
+         so that what it replaces is a new step and not the page the reader was on: without it
+         Back skipped that page, or left the site when it was the first one. */
+      if(location.hash && history.pushState)
+        history.pushState(null,"",location.pathname+location.search);
       showL1(true);
     });
   });
@@ -6059,6 +6063,16 @@ function wire(){
     }
   });
   window.addEventListener("hashchange",route);
+  /* Back and Forward raise no hashchange when the two addresses also differ before the #, which
+     they do when one of them is an Atlas view (?view=) and the other is not: the address moved and
+     the page under it did not. So a step is checked against what is on screen once hashchange has
+     had its turn. */
+  window.addEventListener("popstate",function(){
+    setTimeout(function(){
+      var shown=current ? hashFor(page) : el("l1").hidden ? null : "";
+      if(location.hash!==shown) route();
+    },50);
+  });
 }
 
 /* ---------- boot ---------- */
