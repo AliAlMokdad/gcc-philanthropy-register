@@ -6177,12 +6177,12 @@ function wire(){
      at the row the reader had reached, and a record they had open is still open. Browsers lose
      the scroll position as the phone turns, some by a few rows and some back to the search bar,
      so the row being read is noted while the page is still: after a scroll, a click or a refill. */
-  var line=window.matchMedia && window.matchMedia("(max-width:600px)"), upright=phoneList(), place=0;
+  var line=window.matchMedia && window.matchMedia("(max-width:600px)"), upright=phoneList(), place=0, where=0, still=-1, end=0;   /* where: 1 in the list, 2 under it, 0 above it */
   function notePlace(){
     var rows=el("recs").children, lo=0, hi=rows.length-1, mid;
     if(phoneList()!==upright) return;   /* mid-turn: what was noted stands */
-    place=0;
-    if(!current || el("listwrap").hidden) return;
+    place=where=0; still=-1;
+    if(!current || el("listwrap").hidden || !rows.length) return;
     /* under the search bar, which stays on screen upright. A last sliver of a row does not count. */
     var bar=upright ? el("controls").getBoundingClientRect().height : 0;
     while(lo<hi){
@@ -6190,14 +6190,17 @@ function wire(){
       if(rows[mid].getBoundingClientRect().bottom<=bar+24) lo=mid+1; else hi=mid;
     }
     place=lo;
+    where=rows[lo].getBoundingClientRect().bottom<=bar+24 ? 2 : rows[0].getBoundingClientRect().top<=bar+24 ? 1 : 0;
+    if(where===2){ end=el("listwrap").getBoundingClientRect().bottom; return; }
     /* a record open further down the screen is what is being read, not the row above it */
     for(mid=lo;mid<rows.length && rows[mid].getBoundingClientRect().top<window.innerHeight;mid++)
-      if(rows[mid].firstChild.getAttribute("aria-expanded")==="true"){ place=mid; return; }
+      if(rows[mid].firstChild.getAttribute("aria-expanded")==="true"){ place=mid; where=1; return; }
   }
-  window.addEventListener("scroll",notePlace,{passive:true});
+  /* where the turn itself put the page, the row is the one it was turned at */
+  window.addEventListener("scroll",function(){ if(Math.round(window.scrollY)!==still) notePlace(); },{passive:true});
   el("recs").addEventListener("click",notePlace);
-  if(window.MutationObserver)
-    new MutationObserver(notePlace).observe(el("recs"),{childList:true});
+  var filled=window.MutationObserver && new MutationObserver(notePlace);
+  if(filled) filled.observe(el("recs"),{childList:true});
   function crossed(){
     var phone=phoneList();
     /* printing lays the page out at paper width and back again, which is not a turn */
@@ -6207,24 +6210,32 @@ function wire(){
     var wrap=el("listwrap"), list=el("recs");
     var from=phone ? (page-1)*PER_PAGE : 0, open=[], k;
     var at=from+Math.min(place,Math.max(0,list.children.length-1));
-    for(k=0;k<list.children.length;k++)
+    var was=from, had=list.children.length, f=document.activeElement, fr=-1, fi=0;
+    for(k=0;k<list.children.length;k++){
       if(list.children[k].firstChild.getAttribute("aria-expanded")==="true") open.push(from+k);
+      if(list.children[k].contains(f)){ fr=from+k; fi=[].indexOf.call(list.children[k].querySelectorAll("a,button"),f); }
+    }
     page=askedPage=Math.floor(at/PER_PAGE)+1;
     /* upright: as many rows as they had before, and a screen of them below the one being read */
-    mShown=Math.max(mShown,Math.ceil((at+15)/PER_PAGE)*PER_PAGE);
+    mShown=Math.max(mShown,Math.ceil((at+(where===2 ? 1 : 15))/PER_PAGE)*PER_PAGE);
     render();
+    if(filled) filled.takeRecords();
     writeHash(true);
     from=phone ? 0 : (page-1)*PER_PAGE;
-    open.forEach(function(n){
-      var row=list.children[n-from];
-      if(!row) return;
-      row.firstChild.setAttribute("aria-expanded","true");
-      row.lastChild.hidden=false;
-    });
-    if(at && !wrap.hidden && (place || wrap.getBoundingClientRect().top<window.innerHeight))
+    for(k=Math.max(from,was);k<Math.min(from+list.children.length,was+had);k++){
+      var row=list.children[k-from], on=open.indexOf(k)>-1;
+      row.firstChild.setAttribute("aria-expanded",on ? "true" : "false");
+      row.lastChild.hidden=!on;
+    }
+    if(fr>=from && list.children[fr-from]){
+      var again=list.children[fr-from].querySelectorAll("a,button")[fi];
+      if(again) again.focus({preventScroll:true});
+    }
+    if(where===2) window.scrollBy(0,wrap.getBoundingClientRect().bottom-end);
+    else if(!wrap.hidden && (where || at && wrap.getBoundingClientRect().top<window.innerHeight))
       window.scrollTo(0,list.children[at-from].getBoundingClientRect().top+window.scrollY-8
         -(phone ? el("controls").getBoundingClientRect().height : 0));
-    notePlace();
+    if(where){ place=at-from; still=Math.round(window.scrollY); } else notePlace();
   }
   if(line && line.addEventListener) line.addEventListener("change",crossed);
   else if(line && line.addListener) line.addListener(crossed);
