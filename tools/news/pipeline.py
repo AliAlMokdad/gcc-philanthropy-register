@@ -263,6 +263,16 @@ REFUGEES_FROM = {"Yemen": "yemeni", "Syria": "syrian", "Sudan": "sudanese",
                  "South Sudan": "south sudanese", "Afghanistan": "afghan", "Somalia": "somali",
                  "Iraq": "iraqi", "Ukraine": "ukrainian", "Eritrea": "eritrean",
                  "Ethiopia": "ethiopian", "Myanmar": "rohingya"}
+# beside a country's name these say why people left it, and not that help is going there
+WHY_THEY_LEFT = {"fled", "flee", "fleeing", "escaped", "escaping", "fighting", "war", "conflict",
+                 "violence", "clashes", "crisis", "escalation", "hostilities", "persecution"}
+
+
+def help_goes_to(country, text_folded):
+    """The country itself is named as a place being helped, and not only as the place left."""
+    return any(not WHY_THEY_LEFT & set(m.group(1).split()) for m in re.finditer(
+        r"((?:\w+ ){0,4})(?:in|into|to|inside|across|throughout|for) (?:\w+ )?%s\b"
+        % re.escape(fold(country)), text_folded))
 
 
 def destinations_in(text_folded, primary):
@@ -280,11 +290,11 @@ def destinations_in(text_folded, primary):
                 continue
             out.append(c)
     # WHOSE refugees is not WHERE. "Yemeni refugees reach Djibouti" is about Djibouti, and the
-    # fighting they fled is usually named one line later.
+    # fighting they fled is usually named one line later. "and operations in Yemen" is not that.
     if not re.search(r"\breturn", text_folded):
         fled = [c for c, who in REFUGEES_FROM.items()
                 if re.search(r"(?<!south )\b%s refugees?\b" % who, text_folded)]
-        out = [c for c in out if c not in fled] or out
+        out = [c for c in out if c not in fled or help_goes_to(c, text_folded)] or out
     # a GCC state is never its own destination
     return [c for c in out if c != primary][:8]
 
