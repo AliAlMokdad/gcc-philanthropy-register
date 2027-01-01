@@ -2275,8 +2275,10 @@ body:has(#l1:not([hidden])) .pbar{display:none}
 @media (max-width:600px){
   .l2head{padding-top:14px;margin-bottom:20px}
   .l2head .inner{padding-top:22px;padding-bottom:16px}
-  /* 16 above and 16 below plus 16 of padding is three gaps doing one gap's work */
-  #selname{margin-top:8px;margin-bottom:6px;padding-bottom:0}
+  /* 16 above and 16 below plus 16 of padding is three gaps doing one gap's work. The padding
+     keeps 12 because the coloured bar is drawn inside it: at 0 it ran through the g of Register
+     and the Q of Qatar. */
+  #selname{margin-top:8px;margin-bottom:6px;padding-bottom:12px}
   .pagetab{margin-top:8px}
 }
 
