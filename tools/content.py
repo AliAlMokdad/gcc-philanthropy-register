@@ -15,6 +15,10 @@ RECEIVER = "https://alialmokdadleadership.com/gccp-connect.php"
 # A partner review caught it. One home, both renderers read it from here.
 NOTICE = ("This register is an independent reference work. It is not affiliated with, endorsed by, sponsored by or connected to the Cooperation Council for the Arab States of the Gulf, its General Secretariat or any of its member states, and it is not an official or governmental publication of any of them. Nothing published here is an official act, statement or record of any government, ministry, regulator or listed organisation, and it must not be relied upon as one.")
 
+# The line a search result shows for a page whose standfirst is empty.
+DESC = {"faq": "What the register is, who runs it, where the data comes from, how the numbers "
+               "are counted, and how to use, cite and correct it."}
+
 STANDFIRST = {
     "privacy": "How the register handles data, what it does not collect, and your rights.",
     "terms":   "The terms on which the register may be read, quoted, cited and reused.",
