@@ -78,11 +78,28 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Keep the published feed to compare against
+      - name: Bring back the feed this job published last time
+        # THROUGH GIT, NOT THROUGH THE RAW FILE SERVER. On 25 November 2026 that server answered
+        # this job 429, the build merged into the old copy in the checkout instead, and two thirds
+        # of the published news was gone. The checkout and the push use git already, so this adds
+        # nothing new that can fail. Before the very first publish there is no branch, and then
+        # the copy in the checkout is the seed.
         run: |
-          if [ -f news-feed.json ]; then
-            cp news-feed.json "${RUNNER_TEMP}/previous.json"
-          fi
+          for pause in 10 30 0; do
+            rc=0
+            git ls-remote --exit-code --heads origin news-data > /dev/null || rc=$?
+            if [ $rc -eq 2 ]; then
+              echo "There is no news-data branch yet, so this is the first run."
+              exit 0
+            fi
+            if [ $rc -eq 0 ] && git fetch -q --depth 1 origin news-data; then
+              git show FETCH_HEAD:news-feed.json > "${RUNNER_TEMP}/last-feed.json"
+              exit 0
+            fi
+            sleep $pause
+          done
+          echo "::error title=The published feed could not be read::Nothing was changed."
+          exit 1
 
       - name: Fetch the sources and rebuild the feed
         id: build
@@ -103,9 +120,12 @@ jobs:
           # finds five new items publishes the union of those five and everything already
           # known, rather than a feed of five. That is what lets this survive sources that
           # answer thinly, and it is why a blocked source degrades coverage slowly instead of
-          # all at once. On the first run the branch does not exist and the build falls back to
-          # the copy in the checkout, which is the seed laid down by a local build.
-          python tools/news/build_news.py             --seed "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/news-data/news-feed.json"
+          # all at once.
+          seed=()
+          if [ -f "${RUNNER_TEMP}/last-feed.json" ]; then
+            seed=(--seed "${RUNNER_TEMP}/last-feed.json")
+          fi
+          python tools/news/build_news.py "${seed[@]}"
           rc=$?
           set -e
           if [ $rc -eq 0 ]; then

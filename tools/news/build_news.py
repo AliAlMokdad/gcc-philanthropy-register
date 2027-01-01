@@ -23,7 +23,8 @@
 # Run:  python tools/news/build_news.py            (fetch live, merge, write candidates + feed)
 #       python tools/news/build_news.py --offline  (rebuild the feed from existing candidates)
 #       python tools/news/build_news.py --dry      (fetch and report, write nothing)
-#       python tools/news/build_news.py --seed URL (merge into the feed at URL, for CI)
+#       python tools/news/build_news.py --seed X   (merge into the feed at X, a file or a URL,
+#                                                   for CI. If X cannot be read, decline.)
 #       python tools/news/build_news.py --fresh    (do not merge: rebuild from this run alone)
 
 import hashlib, io, json, os, sys, time
@@ -164,25 +165,41 @@ def apply_decisions(items, dec):
 
 # --------------------------------------------------------------------------- the run
 def load_previous(argv):
-    """The feed to accumulate into: a URL if one was given, otherwise the local copy.
+    """The feed to accumulate into: the seed if one was given, otherwise the local copy.
 
-    A URL is how the scheduled job reaches the feed it published last time, which lives on a
-    branch rather than in the checkout. A failure to read it is not fatal: the run falls back
-    to the committed copy, and the worst case is that a few already-known items are re-added,
-    which the id merge absorbs."""
+    The seed is how the scheduled job reaches the feed it published last time, which lives on a
+    branch rather than in the checkout. Returns None when a seed was given and cannot be read,
+    and the run then declines.
+
+    IT USED TO FALL BACK TO THE COMMITTED COPY, and that is how two thirds of the published
+    news was lost. On 25 November 2026 one read answered HTTP 429, the run merged into the
+    August copy instead, and 33 items replaced 104. The guard compared 33 with the 43 in the
+    August copy and saw nothing wrong. Only a 404 still falls back, because that is the very
+    first run, when nothing has been published yet."""
     for i, a in enumerate(argv):
         if a == "--seed" and i + 1 < len(argv):
-            url = argv[i + 1]
-            try:
-                import urllib.request
-                req = urllib.request.Request(url, headers={"User-Agent": "gccphilanthropy-build"})
-                with urllib.request.urlopen(req, timeout=45) as f:
-                    d = json.loads(f.read().decode("utf-8"))
-                print("seed: read %d items from %s" % (len(d.get("items") or []), url))
-                return d
-            except Exception as e:
-                print("seed: could not read %s (%s). Falling back to the local copy."
-                      % (url, e))
+            src, is_url = argv[i + 1], "://" in argv[i + 1]
+            for pause in ((10, 30, 0) if is_url else (0,)):
+                try:
+                    if is_url:
+                        import urllib.request
+                        req = urllib.request.Request(
+                            src, headers={"User-Agent": "gccphilanthropy-build"})
+                        with urllib.request.urlopen(req, timeout=45) as f:
+                            d = json.loads(f.read().decode("utf-8"))
+                    else:
+                        d = jload(src) or {}
+                    if not d.get("items"):
+                        raise ValueError("it holds no items")
+                    print("seed: read %d items from %s" % (len(d["items"]), src))
+                    return d
+                except Exception as e:
+                    print("seed: could not read %s (%s)." % (src, e))
+                    if getattr(e, "code", None) == 404:
+                        break
+                    if not pause:
+                        return None
+                    time.sleep(pause)
             break
     d = jload(FEED) or {}
     if d:
@@ -280,6 +297,10 @@ def main(argv):
         added = newly_found
     else:
         prev_feed = load_previous(argv)
+        if prev_feed is None:
+            print("\nNOT PUBLISHED: the feed published last time could not be read, and merging "
+                  "into anything older would delete what is only held there.")
+            return 3
         prev_items_for_guard = prev_feed.get("items") or []
         items, added = merge_items(prev_items_for_guard, items)
         print("accumulate: %d already known, %d new this run, %d in the union"
