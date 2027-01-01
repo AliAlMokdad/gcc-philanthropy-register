@@ -291,7 +291,7 @@ FAQ = [
  ("a", "A free, public register of philanthropic funders across the six states of the Gulf "
        "Cooperation Council: 1,862 organisations with their country, city, type, mandate and "
        "published contact routes, and a funding intelligence layer built on two official "
-       "records. Of those entries, 1,448 carry a website, 1,169 a telephone number and 927 an "
+       "records. Of those entries, 1,448 carry a website, 1,169 a telephone number and 926 an "
        "email address."),
  ("q", "Who is behind it?"),
  ("a", "One person. It is compiled and maintained independently by Ali Al Mokdad, and it is "
