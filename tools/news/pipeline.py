@@ -253,9 +253,15 @@ def gcc_signals(text_folded, feed_country=None, title_folded=None, feed_is_gulf=
 
 
 def destinations_in(text_folded, primary):
+    """Countries named in the headline and the description the reader sees. NOT in the source's
+    tags: ReliefWeb tags a story with every country it touches, which printed Myanmar under
+    cooking gas delivered in Bangladesh."""
     out = []
+    # Niger State is in Nigeria, and South Sudan is not Sudan
+    text_folded = re.sub(r"\bniger states?\b", " ", text_folded)
+    not_south = re.sub(r"\bsouth sudan\b", " ", text_folded)
     for c in DESTINATIONS:
-        if has_phrase(text_folded, c):
+        if has_phrase(not_south if c == "Sudan" else text_folded, c):
             if c in ("Turkey", "Turkiye") and "Turkiye" in out:
                 continue
             out.append(c)
@@ -605,6 +611,14 @@ def strip_repeated_title(desc, title):
     return desc[pos:].lstrip(" -\u2013\u2014:.,;\u00b7)]")
 
 
+def strip_post_tail(desc, title):
+    """Remove "The post <headline> appeared first on <site>", which WordPress adds to every
+    description it syndicates. Found by the headline, so an ordinary sentence that opens with
+    "The post" is never touched, and so it also works on one already cut for display."""
+    i = (desc or "").rfind("The post " + title[:24])
+    return desc[:i].rstrip() if i > 0 else desc
+
+
 def title_key(title):
     t = [w for w in tokens(title) if len(w) > 2]
     return " ".join(sorted(set(t)))
@@ -913,7 +927,7 @@ def normalise(raw, register_index, source_lookup):
     desc = (raw.get("description") or "").strip()
     # Section 57: strip the duplicated headline, and never invent a summary.
     if desc:
-        desc = strip_repeated_title(desc, title)
+        desc = strip_post_tail(strip_repeated_title(desc, title), title)
         if jaccard(title_key(desc), title_key(title)) > 0.9:
             desc = ""
     opening = ""
@@ -987,7 +1001,7 @@ def normalise(raw, register_index, source_lookup):
         "translation": None,
         "primary_gcc_country": primary,
         "related_gcc_countries": related[:5],
-        "destination_countries": destinations_in(tf, primary),
+        "destination_countries": destinations_in(fold(title + " " + desc), primary),
         "primary_topic": topic,
         "related_topics": related_topics(tf, topic),
         "event_type": event_of(tf),

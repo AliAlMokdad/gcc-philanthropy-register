@@ -127,6 +127,8 @@ DESTINATIONS = [
     "Djibouti", "Eritrea", "South Sudan", "Central African Republic", "Burkina Faso",
     "Philippines", "India", "Maldives", "Comoros", "Mauritania", "Senegal", "Gambia",
     "Sierra Leone", "Guinea", "Tajikistan", "Kyrgyzstan", "Kazakhstan", "Azerbaijan",
+    # "$11m to UN humanitarian funds for Colombia and Nepal" listed only Nepal
+    "Colombia", "Venezuela", "Ecuador", "Peru", "Brazil", "Panama",
 ]
 
 # --------------------------------------------------------------------------- taxonomy

@@ -266,6 +266,11 @@ def merge_items(previous, fresh):
         # All three come from the title, so nothing is guessed and nothing internal has to be
         # published to every reader in order to make this work.
         t = it.get("title") or ""
+        # these two are read from the text again on every run, so a better rule also reaches the
+        # stories that were already published
+        it["description"] = P.strip_post_tail(it.get("description"), t)
+        it["destination_countries"] = P.destinations_in(
+            P.fold(t + " " + (it["description"] or "")), it.get("primary_gcc_country"))
         it.setdefault("_title_key", P.title_key(t))
         it.setdefault("_title_letters", P.title_key_letters(t))
         it.setdefault("_periodic", bool(P.any_phrase(P.fold(t), PERIODIC_TITLE_TERMS)))
