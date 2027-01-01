@@ -7493,10 +7493,11 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       /* keep the larger half's descriptive fields, add the money and the flows */
       if(r.usd>cur.usd){
         var keep={usd:cur.usd, flows:cur.flows, paid:cur.paid, commitment:cur.commitment,
-                  names:cur.names};
+                  names:cur.names, dest:cur.dest, sector:cur.sector, years:cur.years};
         for(var k2 in r) cur[k2]=r[k2];
         cur.usd=keep.usd; cur.flows=keep.flows; cur.paid=keep.paid;
         cur.commitment=keep.commitment; cur.names=keep.names;
+        cur.dest=keep.dest; cur.sector=keep.sector; cur.years=keep.years;
       }
       cur.usd=(cur.usd||0)+(r.usd||0);
       cur.flows=(cur.flows||0)+(r.flows||0);
@@ -7505,7 +7506,7 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
       cur.names.push(r.fts);
       /* the breakdowns merge too, or the panel opens on a total of $46.6m above a list of
          sectors and countries adding to $43.4m, and the reader is right to trust neither */
-      ["dest","sector","years"].forEach(function(f){
+      ["dest","sector"].forEach(function(f){
         if(!Array.isArray(r[f])) return;
         var by={}, out=[];
         (cur[f]||[]).concat(r[f]).forEach(function(pair){
@@ -7516,6 +7517,13 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
         out.sort(function(a,b){ return b[1]-a[1]; });
         cur[f]=out;
       });
+      /* years is an object, not a list of pairs, and it still points at D.rows on the first
+         merge. A new object, or the money would grow on every redraw. */
+      var ys={};
+      [cur.years,r.years].forEach(function(o){
+        for(var y in (o||{})) ys[y]=(ys[y]||0)+(o[y]||0);
+      });
+      cur.years=ys;
     });
     var rows=order;
     rows.sort(function(x,y){
@@ -7629,7 +7637,8 @@ fetch("data.json",{cache:"no-cache"}).then(function(r){
     kv.appendChild(document.createTextNode(" total. Paid "+fullUsd(r.paid)+
       ". Commitment "+fullUsd(r.commitment)+"."));
     kv.appendChild(el("br"));
-    kv.appendChild(document.createTextNode("Reported to the source as “"+r.fts+"”."));
+    kv.appendChild(document.createTextNode("Reported to the source as “"+
+      (r.names||[r.fts]).join("” and “")+"”."));
     if(r.reg&&r.reg!==r.fts){
       kv.appendChild(el("br"));
       kv.appendChild(document.createTextNode(
