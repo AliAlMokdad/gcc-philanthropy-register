@@ -24,7 +24,7 @@ legitimate rows. It is the only name in the register that repeats, and export_si
 keys its region lookup by (name, country) for exactly this row. Measured across all 1,862 rows:
 (name, country) is unique, name alone collides once.
 
-WHY THE NORMALISER IS THIS TIMID. PROJECT-BRIEF.md records that a stronger one, stripping country
+WHY THE NORMALISER IS THIS TIMID. The project's own notes record that a stronger one, stripping country
 words and legal forms, reduced "Oman Charitable Organization" to the empty string, and every
 all-stopword name then keyed to "" and deduped away. Case and whitespace are the only safe
 reductions, so they are the only ones made.
