@@ -2523,6 +2523,8 @@ body:has(#l1:not([hidden])) .pbar{display:none}
   .routes .r{min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .routes a{padding:2px 0}
   .routes .copy{min-height:36px;padding:0 12px}
+  /* a link row brings its own space below it; this line has none, and the next heading touched it */
+  .routes .none{margin-bottom:var(--s3)}
 
   .rowbtn .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
     overflow:hidden}
@@ -8973,7 +8975,9 @@ function selectFor(id, label, options, value, onChange, wide, countField){
     if(o[0] === value) op.setAttribute("selected", "selected");
     s.appendChild(op);
   });
-  s.addEventListener("change", function(){ onChange(s.value); });
+  s.addEventListener("change", function(){
+    onChange(s.value); shown = PAGE_SIZE; writeUrl(); render(id);
+  });
   wrap.appendChild(s);
   return wrap;
 }
@@ -8981,17 +8985,17 @@ function controlsNode(idPrefix){
   var box = el("div", {cls:"n-ctrl"});
   box.appendChild(selectFor(idPrefix + "-country", "Country",
     [["", "All GCC states"]].concat(COUNTRIES.map(function(c){ return [c, c]; })),
-    F.country, function(v){ F.country = v; shown = PAGE_SIZE; writeUrl(); render(true); },
+    F.country, function(v){ F.country = v; },
     false, "country"));
   box.appendChild(selectFor(idPrefix + "-topic", "Topic",
     [["", "All topics"]].concat(TOPICS.map(function(t){ return [t, t]; })),
-    F.topic, function(v){ F.topic = v; shown = PAGE_SIZE; writeUrl(); render(true); },
+    F.topic, function(v){ F.topic = v; },
     false, "topic"));
   box.appendChild(selectFor(idPrefix + "-period", "Period", PERIODS,
-    F.period, function(v){ F.period = v; shown = PAGE_SIZE; writeUrl(); render(true); },
+    F.period, function(v){ F.period = v; },
     false, "period"));
   box.appendChild(selectFor(idPrefix + "-source", "Source", SOURCE_FILTER,
-    F.source, function(v){ F.source = v; shown = PAGE_SIZE; writeUrl(); render(true); },
+    F.source, function(v){ F.source = v; },
     false, "source"));
   return box;
 }
@@ -9063,15 +9067,20 @@ function mastNode(){
   mast.appendChild(sub);
   return mast;
 }
-function render(keepFocus){
+/* keep: the id of the control just used, or true for whatever holds the cursor. Everything here
+   is rebuilt, so that control is put back at the same height on the screen with the cursor in it.
+   A button that removed itself hands over to the heading of the list it changed. */
+function render(keep){
   if(!host) return;
-  var active = keepFocus && document.activeElement ? document.activeElement.id : null;
-  var caret = null;
-  if(active && document.activeElement.tagName === "INPUT"){
-    try{ caret = document.activeElement.selectionStart; }catch(e){}
+  var cur = document.activeElement, caret = null, height = null;
+  var used = keep === true ? cur && cur.id : keep;
+  if(used && cur && cur.id === used && cur.tagName === "INPUT"){
+    try{ caret = cur.selectionStart; }catch(e){}
   }
+  var spot = keep && document.getElementById(used || "n-latest-h");
+  if(spot && host.contains(spot)) height = spot.getBoundingClientRect().top;
   /* the phone's fold stays open while choices are being made in it */
-  var unfolded = keepFocus && !!host.querySelector(".n-fold[open]");
+  var unfolded = keep && !!host.querySelector(".n-fold[open]");
   clear(host);
 
   /* the heading comes first in every state, so a page whose news is late or missing is still
@@ -9245,11 +9254,15 @@ function render(keepFocus){
   sec.appendChild(grid);
   host.appendChild(sec);
 
-  if(keepFocus){
-    /* a button that cleared itself away leaves the reader at the heading of the list it changed */
-    var back = document.getElementById(active || "n-latest-h");
+  if(keep){
+    var back = document.getElementById(used || "n-latest-h");
     if(back){
-      back.focus({preventScroll:!active});
+      /* choosing a country takes the top stories away, and the reader was left in mid-list */
+      if(height !== null && back.getClientRects().length)
+        window.scrollBy(0, back.getBoundingClientRect().top - height);
+      /* on a touch screen a menu is not given the cursor again, because a phone may open it */
+      if(back.tagName !== "SELECT" || !window.matchMedia || !matchMedia("(pointer:coarse)").matches)
+        back.focus({preventScroll:true});
       if(caret != null && back.setSelectionRange){
         try{ back.setSelectionRange(caret, caret); }catch(e){}
       }
