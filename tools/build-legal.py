@@ -322,27 +322,43 @@ FORM_JS = """<script>
   if(!f) return;
   t0.value = String(Date.now());
   function say(ok,msg){ o.className='cf-out on '+(ok?'ok':'bad'); o.textContent=msg; }
+  /* a new message is being written, so the line about the last one goes */
+  f.addEventListener('input', function(){
+    if(o.classList.contains('ok')){ o.className='cf-out'; o.textContent=''; }
+  });
   f.addEventListener('submit', function(e){
     /* the browser's own validation runs first. A form marked novalidate with no check of its own
        posts empty fields, which is a defect this pattern has shipped before. */
     if(!f.reportValidity()) { e.preventDefault(); return; }
     if(!window.fetch) return;               /* no fetch: let the real POST happen */
     e.preventDefault();
-    b.disabled = true; o.className='cf-out'; o.textContent='';
-    var d = new FormData(f);
-    fetch(f.action, {method:'POST', body:d})
+    b.disabled = true; o.className='cf-out on'; o.textContent='%s';
+    /* A LIMIT, AND ITS OWN SENTENCE. The receiver may have sent the message and only been slow to
+       say so, so after the limit the page does not know, and must not claim it was not delivered. */
+    var d = new FormData(f), late = false,
+        stop = window.AbortController ? new AbortController() : null,
+        clock = setTimeout(function(){ if(stop){ late = true; stop.abort(); } }, 20000);
+    fetch(f.action, {method:'POST', body:d, signal:stop ? stop.signal : undefined})
       .then(function(r){ return r.json().catch(function(){ throw new Error('bad reply'); }); })
       .then(function(j){
+        clearTimeout(clock); b.disabled=false;
         /* SUCCESS IS WHAT THE RECEIVER CONFIRMS, never the fact that a request completed. */
         if(j && j.ok){ say(true, '%s'); f.reset(); t0.value=String(Date.now()); }
-        else { say(false, '%s'); b.disabled=false; }
+        else { say(false, '%s'); }
       })
-      .catch(function(){ say(false, '%s'); b.disabled=false; });
+      .catch(function(){
+        clearTimeout(clock); b.disabled=false;
+        say(false, late ? '%s' : '%s');
+      });
   });
 })();
 </script>"""
 
 SENT, FAILED = C.FORM["sent"], C.FORM["failed"]
+# the content module may word these two as well; a copy of it that does not gets these
+SENDING = C.FORM.get("sending", "Sending...")
+LATE = C.FORM.get("late", "No answer after 20 seconds, so this page cannot tell whether your message "
+                  "arrived. Please write to " + C.CONTACT + " to be sure.")
 
 # No version row here: this page is a form, not a notice with a date in force.
 # The email line sits BELOW the form, because it begins "Or" and therefore has to follow
@@ -364,7 +380,7 @@ CONNECT_BODY = (
     '<nav class="bio-soc" aria-label="Elsewhere">%s</nav>'
     '<p class="alt">%s</p>'
     '</aside></div>'
-) % (FORM, (FORM_JS % (E(SENT), E(FAILED), E(FAILED))), SOCIAL_MARKS,
+) % (FORM, (FORM_JS % (E(SENDING), E(SENT), E(FAILED), E(LATE), E(FAILED))), SOCIAL_MARKS,
      linkify(E(C.CONNECT_ALT)))
 
 page = (head(C.TITLE["connect"], C.CONNECT_ALT, C.TAB["connect"])
