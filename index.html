@@ -5641,6 +5641,12 @@ function setAiNote(text, state){
   n.className = "ainote" + (state ? " " + state : "");
 }
 
+/* the word matches are only mentioned when there are some. With none, the line said "these are
+   word matches" directly above "Nothing in this selection matches that". */
+function wordNote(why){
+  setAiNote(why + (filtered.length ? ", so these are word matches." : "."), "quiet");
+}
+
 function runMeaningSearch(){
   if(!current) return;
   var c = readControls(), q = el("q").value.trim().slice(0, Q_MAX);
@@ -5663,7 +5669,7 @@ function runMeaningSearch(){
       if(mySeq !== aiSeq || current !== sel) return;
       if(!ready){
         aiPending = false; render();
-        setAiNote("Meaning search is unavailable, so these are word matches.","quiet");
+        wordNote("Meaning search is unavailable");
         return;
       }
       if(mySeq !== aiSeq || current !== sel) return;
@@ -5686,8 +5692,7 @@ function runMeaningSearch(){
         aiPending = false; render();
         /* distinct wording on purpose: the reranker has its own refusal, and when both
            said the same thing a diagnosis blamed the wrong gate for a whole round */
-        setAiNote("That does not look like something this register covers, so these "
-          + "are word matches.","quiet");
+        wordNote("That does not look like something this register covers");
         return;
       }
       /* the vector pass is only a shortlist; the cross-encoder decides */
@@ -5811,8 +5816,7 @@ function runMeaningSearch(){
         if(mySeq === aiSeq && current === sel){
           aiPending = false;
           render();
-          setAiNote("Meaning search is unavailable just now, so these are word matches.",
-            "quiet");
+          wordNote("Meaning search is unavailable just now");
         }
       });
   }
@@ -5831,8 +5835,7 @@ function runMeaningSearch(){
       if(mySeq === aiSeq && current === sel){
         aiPending = false;
         render();
-        setAiNote("Meaning search is unavailable just now, so these are word matches.",
-          "quiet");
+        wordNote("Meaning search is unavailable just now");
       }
     });
 }
