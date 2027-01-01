@@ -259,20 +259,32 @@ AID_SIGNS = ["ifrc", "icrc", "red cross", "red crescent", "unhcr", "unicef", "un
              "distributed", "airlift", "convoy", "evacuates", "evacuated", "evacuation",
              "evacuations", "evacuating", "dispatches", "dispatched", "shipment", "shipments",
              "airdrop", "airdrops", "humanitarian corridor", "humanitarian corridors"]
+# the same words where nothing is being given: an evacuation drill, officers dispatched somewhere
+NOT_AID = re.compile(
+    r"\bevacuations?(?: \w+){0,2} (?:drills?|exercises?|simulations?|training)\b"
+    r"|\b(?:drills?|exercises?|simulations?|mock)\b(?: \w+){0,4} evacuat\w+"
+    r"|\bdispatch(?:es|ed)(?: \w+){0,3} (?:police|officers?|troops|soldiers|delegations?|envoys?"
+    r"|(?:security|armed|special) (?:forces|personnel|teams?|guards?))\b")
 REFUGEES_FROM = {"Yemen": "yemeni", "Syria": "syrian", "Sudan": "sudanese",
                  "South Sudan": "south sudanese", "Afghanistan": "afghan", "Somalia": "somali",
                  "Iraq": "iraqi", "Ukraine": "ukrainian", "Eritrea": "eritrean",
                  "Ethiopia": "ethiopian", "Myanmar": "rohingya"}
-# beside a country's name these say why people left it, and not that help is going there
-WHY_THEY_LEFT = {"fled", "flee", "fleeing", "escaped", "escaping", "fighting", "war", "conflict",
-                 "violence", "clashes", "crisis", "escalation", "hostilities", "persecution"}
+# help being given, as opposed to a war, a crisis or a shortage that people left
+HELP = re.compile(
+    r"\b(?:aids?|relief|assist\w*|help\w*|support\w*|deliver\w*|distribut\w*|sends?|sent|sending"
+    r"|provid\w*|donat\w*|fund(?:s|ed|ing)?|grants?|builds?|rebuild\w*|clinics?|projects?"
+    r"|program(?:me)?s?|convoys?|airlifts?|beneficiaries"
+    r"|humanitarian (?:operations?|work|response|efforts?))\b")
 
 
 def help_goes_to(country, text_folded):
-    """The country itself is named as a place being helped, and not only as the place left."""
-    return any(not WHY_THEY_LEFT & set(m.group(1).split()) for m in re.finditer(
-        r"((?:\w+ ){0,4})(?:in|into|to|inside|across|throughout|for) (?:\w+ )?%s\b"
-        % re.escape(fold(country)), text_folded))
+    """Help is said to be going to the country itself, and it is not only the place people left."""
+    for m in re.finditer(r"((?:\w+ ){0,7})(?:in|into|to|inside|across|throughout|for) (?:\w+ )?%s\b"
+                         % re.escape(fold(country)), text_folded):
+        said = re.split(r"\b(?:refugees?|fled|flee|fleeing|escap\w+|displaced)\b", m.group(1))[-1]
+        if HELP.search(said) and not re.search(r"\bfrom(?: \w+){0,2} $", said):
+            return True
+    return False
 
 
 def destinations_in(text_folded, primary):
@@ -1011,7 +1023,7 @@ def normalise(raw, register_index, source_lookup):
     # Prix, and "food security" alone a private farm investment. Either word counts beside a second
     # giving word, a named Gulf funder or a sign of aid being given, and always in the trade press.
     if len(set(phil)) == 1 and phil[0] in ("humanitarian", "food security") \
-            and not named_gulf_actor and not any_phrase(gate_tf, AID_SIGNS) \
+            and not named_gulf_actor and not any_phrase(NOT_AID.sub(" ", gate_tf), AID_SIGNS) \
             and raw.get("source_type_hint") != "trade_publication":
         return None, "only the word %r, with no funder and no aid given" % phil[0]
     # An organisation whose register country contradicts the story's state is a strong sign
