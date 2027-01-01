@@ -4382,6 +4382,15 @@ function computeFiltered(sel,c){
     SC.set(r,sc);
     (sc.tier===3 ? loose : strict).push(r);
   });
+  /* "e&" is a whole name and leaves plan() no word to look for, so what was typed is tried as the
+     start of a name before the answer is everything. Two characters or more: one is mid-word. */
+  if(!P && c.q){
+    var raw=el("q").value.trim().toLowerCase();
+    var named=raw.length<2 ? [] : strict.filter(function(r){
+      return val(r,"name").toLowerCase().indexOf(raw)===0;
+    });
+    if(named.length) strict=named;
+  }
   /* Every word beats some of the words.  The partial set is offered only when nothing
      at all carries the whole query, and it is labelled when it is: without that rule a
      search for "clean water" abandoned its 3 real answers and returned 56 rows that
@@ -4397,7 +4406,8 @@ function computeFiltered(sel,c){
        without it. */
     out.sort(function(a,b){
       var x=SC.get(a), y=SC.get(b);
-      return (y.s-x.s) || val(a,"name").localeCompare(val(b,"name"),"en",{sensitivity:"base"});
+      /* an organisation typed by its exact name is the answer, however many others share its words */
+      return (NORM.get(b).nm===P.q)-(NORM.get(a).nm===P.q) || (y.s-x.s) || val(a,"name").localeCompare(val(b,"name"),"en",{sensitivity:"base"});
     });
   }else{
     out.sort(function(a,b){
@@ -5742,6 +5752,10 @@ function runMeaningSearch(){
              deciding what to read FIRST.  It is not entitled to decide what the register
              contains.  So the ranked ones lead and every remaining word match follows. */
           var words = computeFiltered(sel, c);
+          /* and an exact name leads even when the model never shortlisted it */
+          words.forEach(function(r){
+            if(lexicalPin(r, q) === 0 && rowsOut.indexOf(r) < 0) rowsOut.unshift(r);
+          });
           var seen = new Set(rowsOut);
           var ranked = rowsOut.length;
           words.forEach(function(r){ if(!seen.has(r)){ seen.add(r); rowsOut.push(r); } });
