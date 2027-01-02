@@ -12,7 +12,7 @@ with io.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "dat
 CONTACT = "connect@gccphilanthropy.org"
 DATED = "21 August 2026"
 # A notice carries the day its own words last changed. One that is not named here keeps DATED.
-DATED_BY = {"privacy": "1 January 2027", "faq": "1 January 2027"}
+DATED_BY = {"privacy": "2 January 2027", "faq": "2 January 2027"}
 
 # The connect form posts here. gccphilanthropy.org is served by GitHub Pages, which cannot run
 # a script, so the receiver lives on the cPanel that already holds the connect@ mailbox. Same
@@ -67,7 +67,7 @@ FORM = {"name": "Name", "email": "Email", "message": "Message", "trap": "Website
 
 PRIVACY = [
  # section 10 promises that a material change is described here, at the top
- ("p", "Changed on 1 January 2027. Section 3 now says that your choice of light or dark is kept in your "
+ ("p", "Changed on 2 January 2027. Section 3 now says that your choice of light or dark is kept in your "
        "browser. Section 4 now says that search words are sent as you type them, and that the "
        "news page takes its feed from GitHub. Sections 6 and 8 now say that some entries are "
        "about people."),
