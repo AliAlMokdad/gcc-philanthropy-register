@@ -1,6 +1,6 @@
 # GCC Philanthropy, Donors and Funders
 
-A directory of 1,862 philanthropic funders, foundations, corporate giving programmes,
+A directory of 1,811 philanthropic funders, foundations, corporate giving programmes,
 family offices and endowments in the United Arab Emirates, Saudi Arabia, Qatar,
 Kuwait, Bahrain and Oman.
 
