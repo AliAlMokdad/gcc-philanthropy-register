@@ -1,0 +1,44 @@
+{
+ "last_run_utc": "2027-01-02T17:32:59Z",
+ "feed_updated_at": "2027-01-02T17:32:59Z",
+ "items": 94,
+ "publishers": 15,
+ "sources": {
+  "reliefweb_rss": {
+   "last_ok": "2027-01-02T17:32:59Z",
+   "count_from": "2027-01-02T17:32:59Z",
+   "reported": null
+  },
+  "thenational_ae": {
+   "last_ok": "2027-01-02T17:32:59Z",
+   "count_from": "2027-01-02T17:32:59Z",
+   "reported": null
+  },
+  "saudigazette": {
+   "last_ok": "2027-01-02T17:32:59Z",
+   "count_from": "2027-01-02T17:32:59Z",
+   "reported": null
+  },
+  "unocha": {
+   "last_ok": "2027-01-02T17:32:59Z",
+   "count_from": "2027-01-02T17:32:59Z",
+   "reported": null
+  },
+  "gulftimes_qa": {
+   "last_ok": "2027-01-02T17:32:59Z",
+   "count_from": "2027-01-02T17:32:59Z",
+   "reported": null
+  },
+  "chronicle_phil": {
+   "last_ok": "2027-01-02T17:32:59Z",
+   "count_from": "2027-01-02T17:32:59Z",
+   "reported": null
+  },
+  "alliance_mag": {
+   "last_ok": "2027-01-02T17:32:59Z",
+   "count_from": "2027-01-02T17:32:59Z",
+   "reported": null
+  }
+ },
+ "run": "53332539316"
+}
